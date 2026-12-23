@@ -263,44 +263,13 @@
     @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
 
     .card-body {
-      padding: 24px 22px 20px;
+      padding: 26px 22px 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       gap: 14px;
     }
-
-    .avatar-btn {
-      position: relative;
-      width: 98px;
-      height: 98px;
-      padding: 3px;
-      border: 1px solid var(--accent);
-      background: var(--panel);
-      transition: transform 140ms ease, border-color 140ms ease;
-    }
-    .avatar-btn:hover { transform: translateY(-1px); }
-    .avatar-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .avatar-hint {
-      position: absolute;
-      bottom: -8px;
-      right: -8px;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      color: var(--dim);
-      font-size: 8.5px;
-      padding: 1px 4px;
-      opacity: 0;
-      transition: opacity 150ms;
-      pointer-events: none;
-    }
-    .avatar-btn:hover .avatar-hint { opacity: 1; }
 
     .display-name {
       margin: 0;
@@ -385,8 +354,16 @@
       border: 1px solid var(--line);
       flex-shrink: 0;
       background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
     }
-    .d-av-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .d-av-wrap img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .d-av-wrap.has-img img { display: block; }
+    .d-av-wrap.has-img .d-av-fallback { display: none; }
     .d-status-dot {
       position: absolute;
       right: -2px;
@@ -657,11 +634,6 @@
     </div>
 
     <div class="card-body">
-      <button class="avatar-btn" id="avatar-btn" type="button" title="Click to toggle system24 / Discord avatar">
-        <img id="avatar-img" src="/bio/assets/avatar-cyan.png" alt="Grey Shadow avatar" />
-        <span class="avatar-hint">SWAP</span>
-      </button>
-
       <h1 class="display-name">
         <span id="display-name-text">GREY SHADOW</span>
         <span class="cursor-block" aria-hidden="true"></span>
@@ -677,8 +649,9 @@
 
       <a class="discord-card" id="discord-link" href="https://discord.com/users/534623987406340106" target="_blank" rel="noopener noreferrer">
         <div class="d-left">
-          <div class="d-av-wrap">
-            <img id="discord-avatar" src="/bio/assets/avatar-cyan.png" alt="Discord avatar" />
+          <div class="d-av-wrap" id="discord-av-wrap">
+            <span class="d-av-fallback">&gt;_</span>
+            <img id="discord-avatar" alt="Discord avatar" />
             <span class="d-status-dot" id="discord-dot"></span>
           </div>
           <div class="d-meta">
@@ -734,11 +707,8 @@
 
     let currentAccent = "cyan";
     let bioConfig = null;
-    let discordAvatarUrl = null;
-    let useDiscordAvatar = false;
 
     const bgLayer = document.getElementById("bg-layer");
-    const avatarImg = document.getElementById("avatar-img");
     const swatchesEl = document.getElementById("swatches");
     const footerAccentEl = document.getElementById("footer-accent");
     const toastEl = document.getElementById("toast");
@@ -767,9 +737,6 @@
       document.documentElement.style.setProperty("--accent-bg", a.bg);
       bgLayer.style.backgroundImage = `url('/bio/assets/background-${key}.png')`;
       document.body.style.cursor = `url('/bio/assets/cursors/cursor-${key}.png') 0 0, auto`;
-      if (!useDiscordAvatar || !discordAvatarUrl) {
-        avatarImg.src = `/bio/assets/avatar-${key}.png`;
-      }
       footerAccentEl.textContent = key;
       updateFavicon(a.hex);
       swatchesEl.querySelectorAll(".sw").forEach((el) => {
@@ -791,19 +758,6 @@
         localStorage.setItem("s24:bio:accent", key);
       });
       swatchesEl.appendChild(btn);
-    });
-
-    // Click avatar to toggle system24 emblem / live Discord avatar
-    document.getElementById("avatar-btn").addEventListener("click", () => {
-      if (!discordAvatarUrl) {
-        showToast("Using system24 emblem avatar");
-        return;
-      }
-      useDiscordAvatar = !useDiscordAvatar;
-      avatarImg.src = useDiscordAvatar
-        ? discordAvatarUrl
-        : `/bio/assets/avatar-${currentAccent}.png`;
-      showToast(useDiscordAvatar ? "Switched to live Discord avatar" : "Switched to system24 emblem");
     });
 
     // Tabs ([1] UPLINKS / [2] PROJECTS)
@@ -1040,8 +994,9 @@
         dot.className = `d-status-dot ${status}`;
 
         if (u.avatar) {
-          discordAvatarUrl = `https://cdn.discordapp.com/avatars/${discordId}/${u.avatar}.png?size=128`;
-          document.getElementById("discord-avatar").src = discordAvatarUrl;
+          const avImg = document.getElementById("discord-avatar");
+          avImg.src = `https://cdn.discordapp.com/avatars/${discordId}/${u.avatar}.png?size=128`;
+          document.getElementById("discord-av-wrap").classList.add("has-img");
         }
 
         const display = u.global_name || u.display_name || u.username || "SHADOW";
