@@ -9,7 +9,7 @@
   "motto": "Vibe Coding ^_^",
   "hireable": true,
   "accent": "cyan",
-  "vercelUrl": "",
+  "vercelUrl": "https://shadowgrey000.vercel.app",
   "autoRotateDaily": false,
   "accents": {
     "cyan":   { "hex": "#79c7d6", "bg": "#203338", "label": "cyan" },

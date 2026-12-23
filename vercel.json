@@ -5,6 +5,13 @@
       "maxDuration": 10
     }
   },
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://github.com/ShadowGrey000",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/api/(.*)",
