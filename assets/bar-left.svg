@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="396" height="32" viewBox="0 0 396 32">
+      <rect width="396" height="32" fill="#0c0c0c"/>
+      <line x1="0" y1="0.75" x2="396" y2="0.75" stroke="#323232" stroke-width="1.5"/>
+      <line x1="0.75" y1="0" x2="0.75" y2="32" stroke="#323232" stroke-width="1.5"/>
+      <line x1="0" y1="31.25" x2="396" y2="31.25" stroke="#242424" stroke-width="1"/>
+      <text x="14" y="20" fill="#969696" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11">SESSION: <tspan fill="#79c7d6" font-weight="700">SHADOWGREY000</tspan>  <tspan fill="#444">│</tspan>  HOST: moon  <tspan fill="#444">│</tspan>  GPG: ssh-ok</text>
+    </svg>

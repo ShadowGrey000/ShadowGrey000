@@ -1,0 +1,12 @@
+{
+  "name": "shadowgrey000-profile",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/generate-profile.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

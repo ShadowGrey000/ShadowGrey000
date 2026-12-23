@@ -1,0 +1,64 @@
+name: Update system24 Profile
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      accent:
+        description: "Optional accent override (cyan, red, green, purple, amber)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Read active accent color
+        id: accent
+        run: |
+          ARG=""
+          if [[ "${{ github.event.inputs.accent }}" =~ ^(cyan|red|green|purple|amber)$ ]]; then
+            ARG="--accent=${{ github.event.inputs.accent }}"
+          fi
+          node scripts/generate-profile.mjs $ARG
+          HEX=$(node --input-type=module -e "import fs from 'node:fs'; const c=JSON.parse(fs.readFileSync('./config.json','utf8')); console.log(c.accents[c.accent]?.hex || '#79c7d6')")
+          NAME=$(node --input-type=module -e "import fs from 'node:fs'; const c=JSON.parse(fs.readFileSync('./config.json','utf8')); console.log(c.accent || 'cyan')")
+          echo "hex=$HEX" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate system24 contribution snake
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ShadowGrey000
+          outputs: |
+            dist/github-contribution-grid-snake.svg?palette=github-light&color_snake=${{ steps.accent.outputs.hex }}
+            dist/github-contribution-grid-snake-dark.svg?palette=github-dark&color_snake=${{ steps.accent.outputs.hex }}&color_dots=#141414,#242424,#363636,#4a4a4a,#666666
+
+      - name: Publish snake to output branch
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit updated assets and README
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/ README.md config.json
+          git diff --cached --quiet || (git commit -m "chore(system24): refresh profile [${{ steps.accent.outputs.name }}]" && git push)

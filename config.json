@@ -1,0 +1,65 @@
+{
+  "username": "ShadowGrey000",
+  "displayName": "Grey Shadow",
+  "discordId": "534623987406340106",
+  "discordHandle": ".grey_shadow.",
+  "discordDisplayName": "SHADOW",
+  "location": "moon",
+  "coordinates": "0.67°N 23.47°E",
+  "motto": "Vibe Coding ^_^",
+  "hireable": true,
+  "accent": "cyan",
+  "vercelUrl": "",
+  "autoRotateDaily": false,
+  "accents": {
+    "cyan":   { "hex": "#79c7d6", "bg": "#203338", "label": "cyan" },
+    "red":    { "hex": "#ff4545", "bg": "#351c1c", "label": "red" },
+    "green":  { "hex": "#50c878", "bg": "#183123", "label": "green" },
+    "purple": { "hex": "#b388ff", "bg": "#281f38", "label": "purple" },
+    "amber":  { "hex": "#ffab40", "bg": "#362614", "label": "amber" }
+  },
+  "featuredRepos": [
+    {
+      "name": "CrackOrTrap",
+      "short": "CrackOrTrap",
+      "category": "security",
+      "desc": "Cloud + offline scanners (VT, YARA-X, FLOSS, DIE) + AI malware vs false-positive verdicts.",
+      "tags": ["egui", "yara-x", "ai-sec"]
+    },
+    {
+      "name": "T3-Model-Router",
+      "short": "T3-Model-Router",
+      "category": "ai-routing",
+      "desc": "AI model routing for T3 Code: task splitting, token budgets, failover, GUI + CLI + MCP.",
+      "tags": ["mcp", "multi-agent", "rust"]
+    },
+    {
+      "name": "wallpaper-creator",
+      "short": "wallpaper-creator",
+      "category": "media-gpu",
+      "desc": "Video to editable Wallpaper Engine scenes with GLSL looks, clocks, weather & visualizer.",
+      "tags": ["egui", "glsl", "ffmpeg"]
+    },
+    {
+      "name": "yt-dlp-studio",
+      "short": "yt-dlp-studio",
+      "category": "media-ext",
+      "desc": "Local authenticated desktop UI & Chrome/Edge MV3 extension for background yt-dlp downloads.",
+      "tags": ["yt-dlp", "mv3", "ffmpeg"]
+    },
+    {
+      "name": "Discord-system24-And-Vertical-Servers-Theme-For-Browser",
+      "short": "Discord-system24",
+      "category": "tui-theme",
+      "desc": "Chrome/Edge extension bringing square TUI system24 + vertical servers to Discord Web.",
+      "tags": ["system24", "discord", "mv3"]
+    },
+    {
+      "name": "YTMusic-system24-Theme-For-Browser",
+      "short": "YTMusic-system24",
+      "category": "tui-theme",
+      "desc": "Terminal-inspired YouTube Music theme with shelf legends, sliders & Media-only view.",
+      "tags": ["system24", "ytmusic", "tui"]
+    }
+  ]
+}
