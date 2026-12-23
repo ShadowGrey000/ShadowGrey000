@@ -3,6 +3,7 @@
 export const GH_USER = "ShadowGrey000";
 export const DISCORD_ID = "534623987406340106";
 export const REDIS_KEY = "system24:accent";
+export const VIEWS_KEY = "system24:bio:views";
 
 export const ACCENTS = {
   cyan:   { key: "cyan",   hex: "#79c7d6", bg: "#203338", label: "cyan" },
@@ -69,6 +70,26 @@ export async function setActiveAccent(accentKey) {
     return { ok: res.ok, accent: ACCENTS[k] };
   } catch (err) {
     return { ok: false, reason: err.message };
+  }
+}
+
+export async function incrementBioViews(shouldIncrement = true) {
+  const { url, readToken, writeToken } = getRedisCreds();
+  if (!url || !readToken) return null;
+
+  try {
+    const endpoint = shouldIncrement && writeToken ? "incr" : "get";
+    const token = endpoint === "incr" ? writeToken : readToken;
+    const res = await fetch(`${url}/${endpoint}/${encodeURIComponent(VIEWS_KEY)}`, {
+      method: endpoint === "incr" ? "POST" : "GET",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const num = Number(json?.result);
+    return Number.isFinite(num) ? num : null;
+  } catch {
+    return null;
   }
 }
 

@@ -1,0 +1,95 @@
+{
+  "profile": {
+    "username": "ShadowGrey000",
+    "displayName": "GREY SHADOW",
+    "discordId": "534623987406340106",
+    "discordHandle": ".grey_shadow.",
+    "discordDisplayName": "SHADOW",
+    "location": "moon · 0.67°N 23.47°E",
+    "hireable": true,
+    "enterText": "[ click anywhere to initialize session // system24 ]",
+    "audioFile": "",
+    "audioLabel": "SIGNAL // AMBIENT-PAD",
+    "badges": ["RUST", "EGUI", "GLSL", "AI-SEC", "SYSTEM24"],
+    "typewriterLines": [
+      "$ echo \"Vibe Coding ^_^\"",
+      "rust · egui · glsl · ai · sec · system24",
+      "host: moon // 0.67°N 23.47°E // hireable"
+    ]
+  },
+  "links": [
+    {
+      "label": "GitHub",
+      "sub": "@ShadowGrey000",
+      "url": "https://github.com/ShadowGrey000",
+      "icon": "github",
+      "hotkey": "1"
+    },
+    {
+      "label": "Discord",
+      "sub": ".grey_shadow.",
+      "url": "https://discord.com/users/534623987406340106",
+      "copy": ".grey_shadow.",
+      "icon": "discord",
+      "hotkey": "2"
+    },
+    {
+      "label": "Repositories",
+      "sub": "6 public repos",
+      "url": "https://github.com/ShadowGrey000?tab=repositories",
+      "icon": "code",
+      "hotkey": "3"
+    },
+    {
+      "label": "GitHub Profile Theme",
+      "sub": "system24 source",
+      "url": "https://github.com/ShadowGrey000/ShadowGrey000",
+      "icon": "terminal",
+      "hotkey": "4"
+    }
+  ],
+  "projects": [
+    {
+      "name": "CrackOrTrap",
+      "category": "security",
+      "desc": "Cloud + offline scanners (VT, YARA-X, FLOSS, DIE) + AI malware vs false-positive verdicts.",
+      "tags": ["rust", "egui", "yara-x"],
+      "url": "https://github.com/ShadowGrey000/CrackOrTrap"
+    },
+    {
+      "name": "T3-Model-Router",
+      "category": "ai-routing",
+      "desc": "AI model routing for T3 Code: task splitting, token budgets, failover, GUI + CLI + MCP.",
+      "tags": ["rust", "mcp", "multi-agent"],
+      "url": "https://github.com/ShadowGrey000/T3-Model-Router"
+    },
+    {
+      "name": "wallpaper-creator",
+      "category": "media-gpu",
+      "desc": "Video to editable Wallpaper Engine scenes with GLSL looks, clocks, weather & visualizer.",
+      "tags": ["rust", "egui", "glsl"],
+      "url": "https://github.com/ShadowGrey000/wallpaper-creator"
+    },
+    {
+      "name": "yt-dlp-studio",
+      "category": "media-ext",
+      "desc": "Local authenticated desktop UI & Chrome/Edge MV3 extension for background yt-dlp downloads.",
+      "tags": ["rust", "yt-dlp", "mv3"],
+      "url": "https://github.com/ShadowGrey000/yt-dlp-studio"
+    },
+    {
+      "name": "Discord-system24",
+      "category": "tui-theme",
+      "desc": "Chrome/Edge extension bringing square TUI system24 + vertical servers to Discord Web.",
+      "tags": ["system24", "discord", "css"],
+      "url": "https://github.com/ShadowGrey000/Discord-system24-And-Vertical-Servers-Theme-For-Browser"
+    },
+    {
+      "name": "YTMusic-system24",
+      "category": "tui-theme",
+      "desc": "Terminal-inspired YouTube Music theme with shelf legends, sliders & Media-only view.",
+      "tags": ["system24", "ytmusic", "tui"],
+      "url": "https://github.com/ShadowGrey000/YTMusic-system24-Theme-For-Browser"
+    }
+  ]
+}

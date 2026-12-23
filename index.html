@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GREY SHADOW // system24</title>
+  <meta name="description" content='$ echo "Vibe Coding ^_^" │ rust · egui · glsl · ai · sec · system24' />
+  <meta name="theme-color" id="meta-theme-color" content="#79c7d6" />
+
+  <!-- OpenGraph & Discord / Social Embed -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://shadowgrey000.vercel.app/" />
+  <meta property="og:title" content="GREY SHADOW // system24" />
+  <meta property="og:description" content='$ echo "Vibe Coding ^_^" │ rust · egui · glsl · ai · sec · system24 — moon · 0.67°N 23.47°E' />
+  <meta property="og:image" content="https://shadowgrey000.vercel.app/bio/assets/template-preview-cyan.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="GREY SHADOW // system24" />
+  <meta name="twitter:description" content='$ echo "Vibe Coding ^_^" │ rust · egui · glsl · ai · sec · system24' />
+  <meta name="twitter:image" content="https://shadowgrey000.vercel.app/bio/assets/template-preview-cyan.png" />
+
+  <link rel="icon" id="dynamic-favicon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230c0c0c'/%3E%3Crect x='2' y='2' width='28' height='28' fill='none' stroke='%2379c7d6' stroke-width='2'/%3E%3Crect x='10' y='9' width='12' height='14' fill='%2379c7d6'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #0c0c0c;
+      --panel: #141414;
+      --raised: #1c1c1c;
+      --line: #323232;
+      --line-dim: #242424;
+      --text: #cecece;
+      --muted: #969696;
+      --dim: #666666;
+      --accent: #79c7d6;
+      --accent-bg: #203338;
+      --mono: 'Cascadia Mono', 'DM Mono', 'JetBrains Mono', Consolas, ui-monospace, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 16px 48px;
+      overflow-x: hidden;
+      cursor: url('/bio/assets/cursors/cursor-cyan.png') 0 0, auto;
+    }
+
+    a, button {
+      font-family: inherit;
+      cursor: inherit;
+    }
+
+    /* Fullscreen system24 wallpaper + subtle vignette + scanline grain */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-color: var(--bg);
+      background-image: url('/bio/assets/background-cyan.png');
+      background-size: cover;
+      background-position: center;
+      transition: background-image 220ms ease;
+    }
+    .bg-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at center, rgba(12, 12, 12, 0.14) 0%, rgba(12, 12, 12, 0.62) 100%),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.014) 0px, rgba(255, 255, 255, 0.014) 1px, transparent 1px, transparent 3px);
+    }
+
+    /* Click-to-enter TUI boot overlay */
+    .enter-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(10, 10, 10, 0.94);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 320ms ease, visibility 320ms ease;
+      user-select: none;
+    }
+    .enter-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .enter-box {
+      position: relative;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      padding: 22px 30px;
+      max-width: 520px;
+      width: 100%;
+    }
+    .enter-box::before,
+    .enter-box::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--accent);
+      border-style: solid;
+    }
+    .enter-box::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .enter-box::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+    .enter-meta {
+      font-size: 10.5px;
+      color: var(--dim);
+      letter-spacing: 0.12em;
+      margin-bottom: 10px;
+    }
+    .enter-prompt {
+      font-size: 13.5px;
+      color: var(--text);
+      letter-spacing: 0.04em;
+    }
+    .enter-prompt .acc { color: var(--accent); font-weight: 700; }
+    .enter-sub {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--dim);
+    }
+
+    /* Floating top controls */
+    .hud-top {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .hud-top > * { pointer-events: auto; }
+
+    .audio-btn {
+      background: rgba(20, 20, 20, 0.88);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      padding: 6px 11px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(8px);
+      transition: border-color 140ms, color 140ms, background 140ms;
+    }
+    .audio-btn:hover,
+    .audio-btn.playing {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .audio-btn.playing { background: var(--accent-bg); }
+    .eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+    }
+    .eq span {
+      width: 2px;
+      height: 3px;
+      background: var(--accent);
+      transition: height 160ms;
+    }
+    .audio-btn.playing .eq span { animation: eq 0.85s ease-in-out infinite; }
+    .audio-btn.playing .eq span:nth-child(2) { animation-delay: 0.18s; }
+    .audio-btn.playing .eq span:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes eq { 0%, 100% { height: 3px; } 50% { height: 11px; } }
+
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+    .sw {
+      background: rgba(20, 20, 20, 0.88);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 10.5px;
+      padding: 5px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      backdrop-filter: blur(8px);
+      transition: border-color 120ms, background 120ms, color 120ms;
+    }
+    .sw:hover { border-color: var(--sw); color: var(--text); }
+    .sw.active {
+      background: var(--sw-bg);
+      border-color: var(--sw);
+      color: var(--sw);
+      font-weight: 700;
+    }
+    .sw i { width: 7px; height: 7px; background: var(--sw); display: inline-block; }
+
+    /* Main system24 Profile Card */
+    .card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 590px;
+      background: rgba(12, 12, 12, 0.87);
+      border: 1px solid var(--line);
+      box-shadow: 0 0 0 1px var(--line-dim), 0 28px 72px rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(8px);
+    }
+
+    .card-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: rgba(20, 20, 20, 0.86);
+      border-bottom: 1px solid var(--line-dim);
+      font-size: 10.5px;
+      color: var(--dim);
+    }
+    .card-topbar .acc { color: var(--accent); font-weight: 700; }
+    .hire-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background: var(--accent);
+      margin-right: 6px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+    .card-body {
+      padding: 24px 22px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .avatar-btn {
+      position: relative;
+      width: 98px;
+      height: 98px;
+      padding: 3px;
+      border: 1px solid var(--accent);
+      background: var(--panel);
+      transition: transform 140ms ease, border-color 140ms ease;
+    }
+    .avatar-btn:hover { transform: translateY(-1px); }
+    .avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .avatar-hint {
+      position: absolute;
+      bottom: -8px;
+      right: -8px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--dim);
+      font-size: 8.5px;
+      padding: 1px 4px;
+      opacity: 0;
+      transition: opacity 150ms;
+      pointer-events: none;
+    }
+    .avatar-btn:hover .avatar-hint { opacity: 1; }
+
+    .display-name {
+      margin: 0;
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cursor-block {
+      display: inline-block;
+      width: 11px;
+      height: 22px;
+      background: var(--accent);
+      animation: blink 1s steps(1) infinite;
+    }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    .badge {
+      font-size: 10px;
+      padding: 3px 8px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }
+
+    .bio-line {
+      min-height: 21px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .bio-line .tw-caret {
+      display: inline-block;
+      width: 7px;
+      height: 13px;
+      margin-left: 3px;
+      vertical-align: -2px;
+      background: var(--accent);
+      animation: blink 0.9s steps(1) infinite;
+    }
+
+    .location {
+      font-size: 11px;
+      color: var(--dim);
+      letter-spacing: 0.03em;
+    }
+
+    /* Live Discord presence panel */
+    .discord-card {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 140ms, background 140ms;
+    }
+    .discord-card:hover {
+      border-color: var(--accent);
+      background: var(--raised);
+    }
+    .d-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .d-av-wrap {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--line);
+      flex-shrink: 0;
+      background: var(--bg);
+    }
+    .d-av-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .d-status-dot {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 10px;
+      height: 10px;
+      background: #666666;
+      border: 2px solid var(--panel);
+    }
+    .d-status-dot.online { background: #50c878; }
+    .d-status-dot.idle   { background: #ffab40; }
+    .d-status-dot.dnd    { background: #ff4545; }
+    .d-meta { min-width: 0; }
+    .d-name {
+      font-size: 12px;
+      color: var(--text);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .d-name span { color: var(--dim); font-weight: 400; font-size: 11px; margin-left: 6px; }
+    .d-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .d-pill {
+      font-size: 9.5px;
+      color: var(--accent);
+      background: var(--accent-bg);
+      border: 1px solid var(--accent);
+      padding: 3px 7px;
+      flex-shrink: 0;
+      letter-spacing: 0.05em;
+    }
+
+    /* Section tabs */
+    .tabs {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .tab-btn {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 7px 10px;
+      letter-spacing: 0.06em;
+      transition: border-color 120ms, background 120ms, color 120ms;
+    }
+    .tab-btn:hover { border-color: var(--accent); color: var(--text); }
+    .tab-btn.active {
+      background: var(--accent-bg);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Links list */
+    .panel-view { width: 100%; display: none; }
+    .panel-view.active { display: block; }
+
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+    .link-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: var(--text);
+      text-decoration: none;
+      text-align: left;
+      transition: border-color 130ms, background 130ms, transform 130ms;
+    }
+    .link-card:hover {
+      background: var(--accent-bg);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .link-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .link-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--accent);
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .link-icon svg { width: 18px; height: 18px; fill: currentColor; }
+    .link-text { min-width: 0; }
+    .link-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .link-sub {
+      font-size: 10.5px;
+      color: var(--dim);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .link-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .link-key {
+      font-size: 10px;
+      color: var(--accent);
+      opacity: 0.85;
+      flex-shrink: 0;
+    }
+    .copy-chip {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 9.5px;
+      padding: 3px 6px;
+      letter-spacing: 0.05em;
+      transition: border-color 120ms, color 120ms;
+    }
+    .copy-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Projects grid */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+    .proj-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 11px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      text-decoration: none;
+      text-align: left;
+      transition: border-color 130ms, background 130ms, transform 130ms;
+    }
+    .proj-card:hover {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+      transform: translateY(-1px);
+    }
+    .proj-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .proj-name { font-size: 11.5px; font-weight: 700; color: var(--accent); }
+    .proj-cat { font-size: 9.5px; color: var(--dim); }
+    .proj-desc {
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .proj-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; }
+    .proj-tags span {
+      font-size: 9px;
+      color: var(--dim);
+      border: 1px solid var(--line-dim);
+      padding: 1px 5px;
+      background: var(--bg);
+    }
+
+    /* Footer statusline */
+    .card-footer {
+      border-top: 1px solid var(--line-dim);
+      background: rgba(20, 20, 20, 0.82);
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10.5px;
+      color: var(--dim);
+    }
+    .card-footer .acc { color: var(--accent); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 60;
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 11.5px;
+      padding: 7px 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms, transform 180ms;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 580px) {
+      body { padding: 78px 12px 32px; }
+      .hud-top { flex-direction: column; align-items: stretch; }
+      .swatches { justify-content: flex-start; }
+      .links-grid, .projects-grid { grid-template-columns: 1fr; }
+      .display-name { font-size: 22px; }
+      .card-topbar { font-size: 9.5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer" id="bg-layer"></div>
+  <div class="bg-scrim"></div>
+
+  <!-- Click-to-enter TUI boot overlay -->
+  <div class="enter-screen" id="enter-screen" role="button" tabindex="0" aria-label="Initialize session">
+    <div class="enter-box">
+      <div class="enter-meta">SYSTEM24 // SHADOWGREY000 // MOON</div>
+      <div class="enter-prompt" id="enter-text">[ click anywhere to initialize session // <span class="acc">system24</span> ]</div>
+      <div class="enter-sub">press ENTER or click · audio muted until toggled</div>
+    </div>
+  </div>
+
+  <!-- Top HUD Controls -->
+  <div class="hud-top">
+    <button class="audio-btn" id="audio-btn" type="button" title="Toggle ambient audio">
+      <span class="eq"><span></span><span></span><span></span></span>
+      <span id="audio-label">AUDIO // OFF</span>
+    </button>
+    <div class="swatches" id="swatches" aria-label="Accent color switcher"></div>
+  </div>
+
+  <!-- Main system24 Bio Card -->
+  <main class="card">
+    <div class="card-topbar">
+      <span>SESSION: <span class="acc" id="top-user">SHADOWGREY000</span> │ HOST: moon</span>
+      <span id="top-hire"><span class="hire-dot"></span><span class="acc">HIREABLE</span></span>
+    </div>
+
+    <div class="card-body">
+      <button class="avatar-btn" id="avatar-btn" type="button" title="Click to toggle system24 / Discord avatar">
+        <img id="avatar-img" src="/bio/assets/avatar-cyan.png" alt="Grey Shadow avatar" />
+        <span class="avatar-hint">SWAP</span>
+      </button>
+
+      <h1 class="display-name">
+        <span id="display-name-text">GREY SHADOW</span>
+        <span class="cursor-block" aria-hidden="true"></span>
+      </h1>
+
+      <div class="badges" id="badges"></div>
+
+      <div class="bio-line" aria-live="polite">
+        <span id="typewriter"></span><span class="tw-caret" aria-hidden="true"></span>
+      </div>
+
+      <div class="location" id="location">⌖ moon · 0.67°N 23.47°E</div>
+
+      <a class="discord-card" id="discord-link" href="https://discord.com/users/534623987406340106" target="_blank" rel="noopener noreferrer">
+        <div class="d-left">
+          <div class="d-av-wrap">
+            <img id="discord-avatar" src="/bio/assets/avatar-cyan.png" alt="Discord avatar" />
+            <span class="d-status-dot" id="discord-dot"></span>
+          </div>
+          <div class="d-meta">
+            <div class="d-name" id="discord-name">SHADOW <span>.grey_shadow.</span></div>
+            <div class="d-sub" id="discord-sub">Connecting to live presence…</div>
+          </div>
+        </div>
+        <span class="d-pill" id="discord-pill">DISCORD</span>
+      </a>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" id="tab-links" type="button" role="tab" aria-selected="true">[1] UPLINKS</button>
+        <button class="tab-btn" id="tab-projects" type="button" role="tab" aria-selected="false">[2] PROJECTS (6)</button>
+      </div>
+
+      <section class="panel-view active" id="view-links" role="tabpanel">
+        <div class="links-grid" id="links-grid"></div>
+      </section>
+
+      <section class="panel-view" id="view-projects" role="tabpanel">
+        <div class="projects-grid" id="projects-grid"></div>
+      </section>
+    </div>
+
+    <div class="card-footer">
+      <span>👁 <span id="view-count">—</span> views</span>
+      <span>accent: <span class="acc" id="footer-accent">cyan</span> · radius: 0px</span>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const ACCENTS = {
+      cyan:   { hex: "#79c7d6", bg: "#203338", label: "cyan" },
+      red:    { hex: "#ff4545", bg: "#351c1c", label: "red" },
+      green:  { hex: "#50c878", bg: "#183123", label: "green" },
+      purple: { hex: "#b388ff", bg: "#281f38", label: "purple" },
+      amber:  { hex: "#ffab40", bg: "#362614", label: "amber" },
+    };
+
+    const ICONS = {
+      github:   '<svg viewBox="0 0 24 24"><path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.01c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></svg>',
+      discord:  '<svg viewBox="0 0 24 24"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.3 18.3 0 0 0-5.48 0c-.17-.39-.41-.87-.62-1.25a.08.08 0 0 0-.08-.04A19.7 19.7 0 0 0 3.67 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01c.12.1.24.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.8 19.8 0 0 0 6-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z"/></svg>',
+      youtube:  '<svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>',
+      tiktok:   '<svg viewBox="0 0 24 24"><path d="M19.6 6.7a4.8 4.8 0 0 1-3.8-4.7h-3.4v13.7a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.4a6.4 6.4 0 1 0 5.4 6.3V8.9a8.2 8.2 0 0 0 4.8 1.5V7a4.9 4.9 0 0 1-1-.3Z"/></svg>',
+      instagram:'<svg viewBox="0 0 24 24"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9Zm4.5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.3-2.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></svg>',
+      x:        '<svg viewBox="0 0 24 24"><path d="M18.2 2.25h3.3l-7.2 8.23L22.8 21.75h-6.6l-5.2-6.8-5.9 6.8H1.8l7.7-8.8L1.3 2.25h6.8l4.7 6.2 5.4-6.2Zm-1.2 17.5h1.8L7.1 4.15H5.2l11.8 15.6Z"/></svg>',
+      code:     '<svg viewBox="0 0 24 24"><path d="M8.7 16.7 4 12l4.7-4.7 1.4 1.4L6.8 12l3.3 3.3-1.4 1.4Zm6.6 0-1.4-1.4 3.3-3.3-3.3-3.3 1.4-1.4L20 12l-4.7 4.7ZM11 19l2-14h2l-2 14h-2Z"/></svg>',
+      terminal: '<svg viewBox="0 0 24 24"><path d="M2 4h20v16H2V4Zm2 2v12h16V6H4Zm2.8 2.5 4.2 3.5-4.2 3.5-1.3-1.5L7.9 12 5.5 10l1.3-1.5ZM12 15h6v-2h-6v2Z"/></svg>',
+      web:      '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-3.1a14 14 0 0 0-1.3-3.5A8 8 0 0 1 18.9 8ZM12 4.1c.8 1.1 1.5 2.4 1.9 3.9h-3.8c.4-1.5 1.1-2.8 1.9-3.9ZM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16 16 0 0 0 0 4H4.3Zm.8 2h3.1a14 14 0 0 0 1.3 3.5A8 8 0 0 1 5.1 16Zm3.1-8H5.1a8 8 0 0 1 4.4-3.5A14 14 0 0 0 8.2 8ZM12 19.9c-.8-1.1-1.5-2.4-1.9-3.9h3.8c-.4 1.5-1.1 2.8-1.9 3.9ZM14.3 14H9.7a14 14 0 0 1 0-4h4.6a14 14 0 0 1 0 4Zm.2 5.5A14 14 0 0 0 15.8 16h3.1a8 8 0 0 1-4.4 3.5Zm1.8-5.5a16 16 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4h-3.4Z"/></svg>',
+    };
+
+    let currentAccent = "cyan";
+    let bioConfig = null;
+    let discordAvatarUrl = null;
+    let useDiscordAvatar = false;
+
+    const bgLayer = document.getElementById("bg-layer");
+    const avatarImg = document.getElementById("avatar-img");
+    const swatchesEl = document.getElementById("swatches");
+    const footerAccentEl = document.getElementById("footer-accent");
+    const toastEl = document.getElementById("toast");
+    const enterScreen = document.getElementById("enter-screen");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+    }
+
+    function updateFavicon(hex) {
+      const enc = encodeURIComponent(hex);
+      document.getElementById("dynamic-favicon").href =
+        `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230c0c0c'/%3E%3Crect x='2' y='2' width='28' height='28' fill='none' stroke='${enc}' stroke-width='2'/%3E%3Crect x='10' y='9' width='12' height='14' fill='${enc}'/%3E%3C/svg%3E`;
+      document.getElementById("meta-theme-color").setAttribute("content", hex);
+    }
+
+    function applyAccent(key) {
+      if (!ACCENTS[key]) key = "cyan";
+      currentAccent = key;
+      const a = ACCENTS[key];
+      document.documentElement.style.setProperty("--accent", a.hex);
+      document.documentElement.style.setProperty("--accent-bg", a.bg);
+      bgLayer.style.backgroundImage = `url('/bio/assets/background-${key}.png')`;
+      document.body.style.cursor = `url('/bio/assets/cursors/cursor-${key}.png') 0 0, auto`;
+      if (!useDiscordAvatar || !discordAvatarUrl) {
+        avatarImg.src = `/bio/assets/avatar-${key}.png`;
+      }
+      footerAccentEl.textContent = key;
+      updateFavicon(a.hex);
+      swatchesEl.querySelectorAll(".sw").forEach((el) => {
+        el.classList.toggle("active", el.dataset.key === key);
+      });
+    }
+
+    // Render 5 system24 accent swatches
+    Object.entries(ACCENTS).forEach(([key, a]) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sw";
+      btn.dataset.key = key;
+      btn.style.setProperty("--sw", a.hex);
+      btn.style.setProperty("--sw-bg", a.bg);
+      btn.innerHTML = `<i></i>${a.label}`;
+      btn.addEventListener("click", () => {
+        applyAccent(key);
+        localStorage.setItem("s24:bio:accent", key);
+      });
+      swatchesEl.appendChild(btn);
+    });
+
+    // Click avatar to toggle system24 emblem / live Discord avatar
+    document.getElementById("avatar-btn").addEventListener("click", () => {
+      if (!discordAvatarUrl) {
+        showToast("Using system24 emblem avatar");
+        return;
+      }
+      useDiscordAvatar = !useDiscordAvatar;
+      avatarImg.src = useDiscordAvatar
+        ? discordAvatarUrl
+        : `/bio/assets/avatar-${currentAccent}.png`;
+      showToast(useDiscordAvatar ? "Switched to live Discord avatar" : "Switched to system24 emblem");
+    });
+
+    // Tabs ([1] UPLINKS / [2] PROJECTS)
+    const tabLinks = document.getElementById("tab-links");
+    const tabProjects = document.getElementById("tab-projects");
+    const viewLinks = document.getElementById("view-links");
+    const viewProjects = document.getElementById("view-projects");
+
+    function setTab(which) {
+      const isLinks = which === "links";
+      tabLinks.classList.toggle("active", isLinks);
+      tabProjects.classList.toggle("active", !isLinks);
+      tabLinks.setAttribute("aria-selected", String(isLinks));
+      tabProjects.setAttribute("aria-selected", String(!isLinks));
+      viewLinks.classList.toggle("active", isLinks);
+      viewProjects.classList.toggle("active", !isLinks);
+    }
+    tabLinks.addEventListener("click", () => setTab("links"));
+    tabProjects.addEventListener("click", () => setTab("projects"));
+
+    // Audio controller: plays bio/links.json audioFile if set, else mellow Web Audio ambient pad
+    const audioBtn = document.getElementById("audio-btn");
+    const audioLabel = document.getElementById("audio-label");
+    let audioPlaying = false;
+    let htmlAudio = null;
+    let audioCtx = null;
+    let synthNodes = [];
+
+    function startAudio() {
+      const customFile = bioConfig?.profile?.audioFile;
+      if (customFile) {
+        if (!htmlAudio) {
+          htmlAudio = new Audio(customFile);
+          htmlAudio.loop = true;
+          htmlAudio.volume = 0.35;
+        }
+        htmlAudio.play().catch(() => {});
+      } else {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        stopSynth();
+        const master = audioCtx.createGain();
+        master.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        master.gain.exponentialRampToValueAtTime(0.055, audioCtx.currentTime + 1.2);
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 340;
+        filter.connect(master);
+        master.connect(audioCtx.destination);
+        [110, 164.81, 220, 261.63].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          osc.type = idx % 2 === 0 ? "sine" : "triangle";
+          osc.frequency.value = freq;
+          osc.detune.value = (idx - 1.5) * 4;
+          osc.connect(filter);
+          osc.start();
+          synthNodes.push(osc);
+        });
+        synthNodes.push(master);
+      }
+      audioPlaying = true;
+      audioBtn.classList.add("playing");
+      audioLabel.textContent = bioConfig?.profile?.audioLabel || "SIGNAL // AMBIENT-PAD";
+    }
+
+    function stopSynth() {
+      synthNodes.forEach((n) => {
+        try { if (typeof n.stop === "function") n.stop(); n.disconnect(); } catch {}
+      });
+      synthNodes = [];
+    }
+
+    function stopAudio() {
+      if (htmlAudio) htmlAudio.pause();
+      stopSynth();
+      audioPlaying = false;
+      audioBtn.classList.remove("playing");
+      audioLabel.textContent = "AUDIO // OFF";
+    }
+
+    audioBtn.addEventListener("click", () => {
+      if (audioPlaying) stopAudio();
+      else startAudio();
+    });
+
+    // Click-to-enter screen
+    function dismissEnter() {
+      enterScreen.classList.add("hidden");
+    }
+    if (new URLSearchParams(location.search).get("skip") === "1") {
+      dismissEnter();
+    }
+    enterScreen.addEventListener("click", dismissEnter);
+    window.addEventListener("keydown", (e) => {
+      if (!enterScreen.classList.contains("hidden")) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          dismissEnter();
+        }
+        return;
+      }
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.key === "1") setTab("links");
+      if (e.key === "2") setTab("projects");
+    });
+
+    // Typewriter bio loop
+    function startTypewriter(lines) {
+      const el = document.getElementById("typewriter");
+      if (!lines || !lines.length) return;
+      let lineIdx = 0;
+      let charIdx = 0;
+      let deleting = false;
+
+      function tick() {
+        const line = lines[lineIdx];
+        if (!deleting) {
+          charIdx++;
+          el.textContent = line.slice(0, charIdx);
+          if (charIdx >= line.length) {
+            deleting = true;
+            setTimeout(tick, 2400);
+            return;
+          }
+          setTimeout(tick, 44);
+        } else {
+          charIdx--;
+          el.textContent = line.slice(0, charIdx);
+          if (charIdx <= 0) {
+            deleting = false;
+            lineIdx = (lineIdx + 1) % lines.length;
+            setTimeout(tick, 360);
+            return;
+          }
+          setTimeout(tick, 22);
+        }
+      }
+      tick();
+    }
+
+    // Subtle animated tab title
+    (function animateTitle() {
+      const frames = [
+        "GREY SHADOW // system24",
+        "GREY SHADOW // system24 _",
+      ];
+      let i = 0;
+      setInterval(() => {
+        i = (i + 1) % frames.length;
+        document.title = frames[i];
+      }, 1200);
+    })();
+
+    // Render links & projects from /bio/links.json
+    function renderFromConfig(cfg) {
+      bioConfig = cfg;
+      const p = cfg.profile || {};
+      if (p.username) document.getElementById("top-user").textContent = p.username.toUpperCase();
+      if (p.displayName) document.getElementById("display-name-text").textContent = p.displayName;
+      if (p.location) document.getElementById("location").textContent = `⌖ ${p.location}`;
+      if (p.hireable === false) document.getElementById("top-hire").style.display = "none";
+
+      const badgesEl = document.getElementById("badges");
+      badgesEl.innerHTML = (p.badges || []).map((b) => `<span class="badge">[${b}]</span>`).join("");
+
+      startTypewriter(p.typewriterLines || ['$ echo "Vibe Coding ^_^"']);
+
+      const linksGrid = document.getElementById("links-grid");
+      linksGrid.innerHTML = "";
+      (cfg.links || []).forEach((lnk) => {
+        const a = document.createElement("a");
+        a.className = "link-card";
+        a.href = lnk.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.innerHTML = `
+          <div class="link-left">
+            <span class="link-icon">${ICONS[lnk.icon] || ICONS.web}</span>
+            <div class="link-text">
+              <div class="link-title">${lnk.label}</div>
+              <div class="link-sub">${lnk.sub || ""}</div>
+            </div>
+          </div>
+          <div class="link-right">
+            ${lnk.copy ? "" : `<span class="link-key">${lnk.hotkey ? `[${lnk.hotkey}]` : "↗"}</span>`}
+          </div>
+        `;
+        if (lnk.copy) {
+          const cBtn = document.createElement("button");
+          cBtn.type = "button";
+          cBtn.className = "copy-chip";
+          cBtn.textContent = "COPY";
+          cBtn.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            navigator.clipboard?.writeText(lnk.copy);
+            showToast(`Copied ${lnk.copy}`);
+          });
+          a.querySelector(".link-right").appendChild(cBtn);
+        }
+        linksGrid.appendChild(a);
+      });
+
+      const projects = cfg.projects || [];
+      tabProjects.textContent = `[2] PROJECTS (${projects.length})`;
+      const projGrid = document.getElementById("projects-grid");
+      projGrid.innerHTML = projects.map((r) => `
+        <a class="proj-card" href="${r.url}" target="_blank" rel="noopener noreferrer">
+          <div class="proj-head">
+            <span class="proj-name">${r.name}</span>
+            <span class="proj-cat">${r.category || ""}</span>
+          </div>
+          <div class="proj-desc">${r.desc || ""}</div>
+          <div class="proj-tags">${(r.tags || []).map((t) => `<span>${t}</span>`).join("")}</div>
+        </a>
+      `).join("");
+    }
+
+    // Live Discord presence via Lanyard
+    async function loadDiscord(discordId) {
+      if (!discordId) return;
+      try {
+        const res = await fetch(`https://api.lanyard.rest/v1/users/${discordId}`);
+        if (!res.ok) return;
+        const json = await res.json();
+        if (!json.success || !json.data) return;
+        const d = json.data;
+        const u = d.discord_user || {};
+        const status = (d.discord_status || "offline").toLowerCase();
+
+        const dot = document.getElementById("discord-dot");
+        dot.className = `d-status-dot ${status}`;
+
+        if (u.avatar) {
+          discordAvatarUrl = `https://cdn.discordapp.com/avatars/${discordId}/${u.avatar}.png?size=128`;
+          document.getElementById("discord-avatar").src = discordAvatarUrl;
+        }
+
+        const display = u.global_name || u.display_name || u.username || "SHADOW";
+        const handle = u.username || ".grey_shadow.";
+        document.getElementById("discord-name").innerHTML = `${display} <span>${handle}</span>`;
+
+        const customAct = (d.activities || []).find((a) => a.type === 4);
+        const appAct = (d.activities || []).find((a) => a.type !== 4);
+
+        let sub = status === "offline" ? "Offline — leave a ping on Discord" : "Vibe Coding ^_^";
+        let pill = status.toUpperCase();
+
+        if (d.listening_to_spotify && d.spotify) {
+          sub = `♫ ${d.spotify.song} — ${d.spotify.artist}`;
+          pill = "SPOTIFY";
+        } else if (appAct) {
+          sub = appAct.details ? `${appAct.name}: ${appAct.details}` : appAct.name;
+          pill = "LIVE";
+        } else if (customAct?.state) {
+          const emoji = customAct.emoji?.name ? `${customAct.emoji.name} ` : "";
+          sub = `${emoji}${customAct.state}`;
+        }
+
+        document.getElementById("discord-sub").textContent = sub;
+        document.getElementById("discord-pill").textContent = pill;
+      } catch {
+        document.getElementById("discord-sub").textContent = "✨ Vibe Coding Everything ✨";
+      }
+    }
+
+    // Load live accent + persistent view counter from /api/bio
+    async function loadBioState() {
+      const qsAccent = new URLSearchParams(location.search).get("accent");
+      const savedLocal = localStorage.getItem("s24:bio:accent");
+      if (qsAccent && ACCENTS[qsAccent]) applyAccent(qsAccent);
+      else if (savedLocal && ACCENTS[savedLocal]) applyAccent(savedLocal);
+      else applyAccent("cyan");
+
+      try {
+        const alreadyCounted = sessionStorage.getItem("s24:bio:hit") === "1";
+        const res = await fetch(`/api/bio?hit=${alreadyCounted ? "0" : "1"}`);
+        if (res.ok) {
+          const data = await res.json();
+          sessionStorage.setItem("s24:bio:hit", "1");
+          if (!qsAccent && !savedLocal && data.accent && ACCENTS[data.accent]) {
+            applyAccent(data.accent);
+          }
+          if (typeof data.views === "number") {
+            document.getElementById("view-count").textContent = data.views.toLocaleString();
+            return;
+          }
+        }
+      } catch {}
+
+      // Local fallback counter if previewed offline
+      const localCount = Number(localStorage.getItem("s24:bio:localViews") || "0") + 1;
+      localStorage.setItem("s24:bio:localViews", String(localCount));
+      document.getElementById("view-count").textContent = localCount.toLocaleString();
+    }
+
+    // Boot sequence
+    (async function init() {
+      loadBioState();
+      try {
+        const res = await fetch("/bio/links.json");
+        if (res.ok) {
+          const cfg = await res.json();
+          renderFromConfig(cfg);
+          loadDiscord(cfg.profile?.discordId || "534623987406340106");
+          setInterval(() => loadDiscord(cfg.profile?.discordId || "534623987406340106"), 30000);
+        }
+      } catch {}
+    })();
+  </script>
+</body>
+</html>
