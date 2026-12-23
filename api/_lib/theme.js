@@ -1,0 +1,80 @@
+// Shared Upstash Redis + system24 accent helpers (zero external deps)
+
+export const GH_USER = "ShadowGrey000";
+export const DISCORD_ID = "534623987406340106";
+export const REDIS_KEY = "system24:accent";
+
+export const ACCENTS = {
+  cyan:   { key: "cyan",   hex: "#79c7d6", bg: "#203338", label: "cyan" },
+  red:    { key: "red",    hex: "#ff4545", bg: "#351c1c", label: "red" },
+  green:  { key: "green",  hex: "#50c878", bg: "#183123", label: "green" },
+  purple: { key: "purple", hex: "#b388ff", bg: "#281f38", label: "purple" },
+  amber:  { key: "amber",  hex: "#ffab40", bg: "#362614", label: "amber" },
+};
+
+function getRedisCreds() {
+  const url =
+    process.env.SYSTEM24_THEME_KV_REST_API_URL ||
+    process.env.KV_REST_API_URL ||
+    process.env.UPSTASH_REDIS_REST_URL ||
+    "";
+  const readToken =
+    process.env.SYSTEM24_THEME_KV_REST_API_TOKEN ||
+    process.env.SYSTEM24_THEME_KV_REST_API_READ_ONLY_TOKEN ||
+    process.env.KV_REST_API_TOKEN ||
+    process.env.UPSTASH_REDIS_REST_TOKEN ||
+    "";
+  const writeToken =
+    process.env.SYSTEM24_THEME_KV_REST_API_TOKEN ||
+    process.env.KV_REST_API_TOKEN ||
+    process.env.UPSTASH_REDIS_REST_TOKEN ||
+    "";
+  return { url: url.replace(/\/+$/, ""), readToken, writeToken };
+}
+
+export async function getActiveAccent(queryOverride) {
+  const q = String(queryOverride || "").trim().toLowerCase();
+  if (ACCENTS[q]) return ACCENTS[q];
+
+  const { url, readToken } = getRedisCreds();
+  if (url && readToken) {
+    try {
+      const res = await fetch(`${url}/get/${encodeURIComponent(REDIS_KEY)}`, {
+        headers: { Authorization: `Bearer ${readToken}` },
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const val = String(json?.result || "").trim().toLowerCase();
+        if (ACCENTS[val]) return ACCENTS[val];
+      }
+    } catch {
+      // fall through to default cyan
+    }
+  }
+  return ACCENTS.cyan;
+}
+
+export async function setActiveAccent(accentKey) {
+  const k = String(accentKey || "").trim().toLowerCase();
+  if (!ACCENTS[k]) return { ok: false, reason: "invalid" };
+
+  const { url, writeToken } = getRedisCreds();
+  if (!url || !writeToken) return { ok: false, reason: "no_redis" };
+
+  try {
+    const res = await fetch(`${url}/set/${encodeURIComponent(REDIS_KEY)}/${encodeURIComponent(k)}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${writeToken}` },
+    });
+    return { ok: res.ok, accent: ACCENTS[k] };
+  } catch (err) {
+    return { ok: false, reason: err.message };
+  }
+}
+
+export function setNoCacheSvgHeaders(res) {
+  res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache, no-store, max-age=0, must-revalidate");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
+}

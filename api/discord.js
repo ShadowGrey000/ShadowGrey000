@@ -1,16 +1,7 @@
 // Vercel Serverless Function — Method 2 Custom Native system24 Live Discord SVG
-// URL: https://<your-app>.vercel.app/api/discord?accent=cyan
+// Reads live accent from Upstash Redis + live presence from Lanyard!
 
-const DISCORD_ID = "534623987406340106";
-const GH_USER = "ShadowGrey000";
-
-const ACCENTS = {
-  cyan: { hex: "#79c7d6", bg: "#203338" },
-  red: { hex: "#ff4545", bg: "#351c1c" },
-  green: { hex: "#50c878", bg: "#183123" },
-  purple: { hex: "#b388ff", bg: "#281f38" },
-  amber: { hex: "#ffab40", bg: "#362614" },
-};
+import { DISCORD_ID, GH_USER, getActiveAccent, setNoCacheSvgHeaders } from "./_lib/theme.js";
 
 const STATUS_MAP = {
   online: { label: "ONLINE", color: "#50c878" },
@@ -28,22 +19,6 @@ function esc(s) {
     .replace(/'/g, "&apos;");
 }
 
-async function resolveAccent(queryAccent) {
-  const q = String(queryAccent || "").toLowerCase();
-  if (ACCENTS[q]) return { key: q, ...ACCENTS[q] };
-  try {
-    const res = await fetch(`https://raw.githubusercontent.com/${GH_USER}/${GH_USER}/main/config.json`);
-    if (res.ok) {
-      const cfg = await res.json();
-      const k = String(cfg.accent || "cyan").toLowerCase();
-      if (ACCENTS[k]) return { key: k, ...ACCENTS[k] };
-    }
-  } catch {
-    // fallback to cyan
-  }
-  return { key: "cyan", ...ACCENTS.cyan };
-}
-
 async function fetchDataUri(url) {
   try {
     const res = await fetch(url);
@@ -57,7 +32,7 @@ async function fetchDataUri(url) {
 }
 
 export default async function handler(req, res) {
-  const accent = await resolveAccent(req.query?.accent);
+  const accent = await getActiveAccent(req.query?.accent);
 
   let displayName = "SHADOW";
   let username = ".grey_shadow.";
@@ -128,7 +103,7 @@ export default async function handler(req, res) {
       }
     }
   } catch {
-    // Graceful fallback SVG
+    // graceful fallback
   }
 
   const st = STATUS_MAP[statusKey] || STATUS_MAP.offline;
@@ -194,7 +169,6 @@ export default async function handler(req, res) {
     ${eq}
   </svg>`;
 
-  res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
-  res.setHeader("Cache-Control", "no-cache, no-store, max-age=0, must-revalidate");
+  setNoCacheSvgHeaders(res);
   res.status(200).send(svg);
 }
