@@ -1,51 +1,72 @@
 {
   "profile": {
-    "username": "ShadowGrey000",
-    "displayName": "GREY SHADOW",
+    "id": "SHADOW",
+    "hubLabel": "PERSONAL HUB",
+    "displayName": "SHADOW",
     "discordId": "534623987406340106",
     "discordHandle": ".grey_shadow.",
     "discordDisplayName": "SHADOW",
-    "location": "moon · 0.67°N 23.47°E",
-    "hireable": true,
-    "enterText": "[ click anywhere to initialize session // system24 ]",
+    "enterText": "[ click anywhere to enter // SHADOW ]",
     "audioFile": "",
     "audioLabel": "SIGNAL // AMBIENT-PAD",
-    "badges": ["RUST", "EGUI", "GLSL", "AI-SEC", "SYSTEM24"],
+    "badges": ["CREATOR", "GAMER", "DEV", "VIBES"],
     "typewriterLines": [
-      "$ echo \"Vibe Coding ^_^\"",
-      "rust · egui · glsl · ai · sec · system24",
-      "host: moon // 0.67°N 23.47°E // hireable"
+      "Vibe Coding ^_^ · gaming · content",
+      "socials, content & projects — all in one place",
+      "connect · watch · build"
     ]
   },
-  "links": [
-    {
-      "label": "GitHub",
-      "sub": "@ShadowGrey000",
-      "url": "https://github.com/ShadowGrey000",
-      "icon": "github",
-      "hotkey": "1"
-    },
+  "contact": [
     {
       "label": "Discord",
       "sub": ".grey_shadow.",
       "url": "https://discord.com/users/534623987406340106",
       "copy": ".grey_shadow.",
-      "icon": "discord",
-      "hotkey": "2"
+      "icon": "discord"
     },
     {
-      "label": "Repositories",
-      "sub": "6 public repos",
-      "url": "https://github.com/ShadowGrey000?tab=repositories",
-      "icon": "code",
-      "hotkey": "3"
+      "label": "GitHub",
+      "sub": "@ShadowGrey000",
+      "url": "https://github.com/ShadowGrey000",
+      "icon": "github"
     },
     {
-      "label": "GitHub Profile Theme",
-      "sub": "system24 source",
-      "url": "https://github.com/ShadowGrey000/ShadowGrey000",
-      "icon": "terminal",
-      "hotkey": "4"
+      "label": "Email",
+      "sub": "add your email in bio/links.json",
+      "url": "",
+      "icon": "email"
+    },
+    {
+      "label": "Instagram DMs",
+      "sub": "add handle in bio/links.json",
+      "url": "",
+      "icon": "instagram"
+    }
+  ],
+  "content": [
+    {
+      "label": "YouTube",
+      "sub": "add channel URL in bio/links.json",
+      "url": "",
+      "icon": "youtube"
+    },
+    {
+      "label": "TikTok",
+      "sub": "add profile URL in bio/links.json",
+      "url": "",
+      "icon": "tiktok"
+    },
+    {
+      "label": "Instagram",
+      "sub": "add profile URL in bio/links.json",
+      "url": "",
+      "icon": "instagram"
+    },
+    {
+      "label": "Twitch / Streams",
+      "sub": "add channel URL in bio/links.json",
+      "url": "",
+      "icon": "twitch"
     }
   ],
   "projects": [
