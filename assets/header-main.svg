@@ -80,6 +80,6 @@
       <circle cx="779" cy="46" r="9.5" fill="#141414"/>
 
       <!-- Bottom hotkey bar -->
-      <text x="18" y="110" fill="#666666" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11"><tspan fill="#79c7d6">[1]</tspan> discord.live  <tspan fill="#79c7d6">[2]</tspan> telemetry  <tspan fill="#79c7d6">[3]</tspan> topology  <tspan fill="#79c7d6">[4]</tspan> repos (10)  <tspan fill="#79c7d6">[5]</tspan> snake  <tspan fill="#79c7d6">[6]</tspan> uplinks</text>
+      <text x="18" y="110" fill="#666666" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11"><tspan fill="#79c7d6">[1]</tspan> discord.live  <tspan fill="#79c7d6">[2]</tspan> telemetry  <tspan fill="#79c7d6">[3]</tspan> topology  <tspan fill="#79c7d6">[4]</tspan> repos (12)  <tspan fill="#79c7d6">[5]</tspan> snake  <tspan fill="#79c7d6">[6]</tspan> uplinks</text>
       <text x="812" y="110" text-anchor="end" fill="#79c7d6" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="10.5" font-weight="700">OPEN LIVE HUB ↗  <tspan fill="#666666" font-weight="400">│</tspan>  accent: cyan</text>
     </svg>
