@@ -1,5 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="830" height="30" viewBox="0 0 830 30">
+      <defs>
+        <linearGradient id="stBeam" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#79c7d6" stop-opacity="0"/>
+          <stop offset="80%" stop-color="#79c7d6" stop-opacity="0.75"/>
+          <stop offset="100%" stop-color="#79c7d6" stop-opacity="1"/>
+        </linearGradient>
+        <clipPath id="stClip"><rect x="95" y="1" width="734" height="28"/></clipPath>
+      </defs>
+      <style>
+        @keyframes stSweep { 0% { transform: translateX(-140px); } 100% { transform: translateX(860px); } }
+        .st { animation: stSweep 5.2s linear infinite; }
+      </style>
       <rect x="0.75" y="0.75" width="828.5" height="28.5" fill="#141414" stroke="#323232" stroke-width="1.3"/>
+      <g clip-path="url(#stClip)">
+        <rect x="95" y="27.5" width="130" height="1.8" fill="url(#stBeam)" class="st"/>
+      </g>
       <rect x="0.75" y="0.75" width="94" height="28.5" fill="#79c7d6"/>
       <text x="47" y="19" text-anchor="middle" fill="#0c0c0c" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5" font-weight="800">SYSTEM24</text>
       <text x="108" y="19" fill="#969696" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11">ShadowGrey000/README.md</text>

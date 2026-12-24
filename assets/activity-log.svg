@@ -1,4 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="830" height="82" viewBox="0 0 830 82">
+      <defs>
+        <linearGradient id="logBeam" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#79c7d6" stop-opacity="0"/>
+          <stop offset="80%" stop-color="#79c7d6" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="#79c7d6" stop-opacity="1"/>
+        </linearGradient>
+        <clipPath id="logClip"><rect x="1" y="1" width="828" height="80"/></clipPath>
+      </defs>
+      <style>
+        @keyframes logSweep { 0% { transform: translateX(-160px); } 100% { transform: translateX(920px); } }
+        .ls { animation: logSweep 5.8s linear infinite; }
+      </style>
       <rect x="0.75" y="0.75" width="828.5" height="80.5" fill="#0c0c0c" stroke="#323232" stroke-width="1.4"/>
-      <text x="16" y="24" fill="#969696" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5"><tspan fill="#79c7d6" font-weight="700">2026-12-24</tspan>  pushed to  <tspan fill="#cecece" font-weight="700">NewTab-system24-Theme-For-Browser</tspan>  <tspan fill="#555">—</tspan>  Terminal-style system24 new tab page for Chrome…</text><text x="16" y="45" fill="#969696" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5"><tspan fill="#79c7d6" font-weight="700">2026-12-24</tspan>  pushed to  <tspan fill="#cecece" font-weight="700">Keep-system24-Theme-For-Browser</tspan>  <tspan fill="#555">—</tspan>  Dark monospace system24 theme for Google Keep with…</text><text x="16" y="66" fill="#969696" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5"><tspan fill="#79c7d6" font-weight="700">2026-12-24</tspan>  pushed to  <tspan fill="#cecece" font-weight="700">YTMusic-system24-Theme-For-Browser</tspan>  <tspan fill="#555">—</tspan>  A terminal-inspired YouTube Music Chrome/Edge theme…</text>
+      <g clip-path="url(#logClip)">
+        <rect x="0" y="79.5" width="140" height="1.8" fill="url(#logBeam)" class="ls"/>
+      </g>
+      <text x="16" y="24" fill="#969696" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5"><tspan fill="#79c7d6" font-weight="700">2026-12-24</tspan>  pushed to  <tspan fill="#cecece" font-weight="700">Discord-system24-And-Vertical-Servers-Theme-For-Browser</tspan>  <tspan fill="#555">—</tspan>  Dark monospace system24 theme for Discord with a…</text><text x="16" y="45" fill="#969696" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5"><tspan fill="#79c7d6" font-weight="700">2026-12-24</tspan>  pushed to  <tspan fill="#cecece" font-weight="700">Keep-system24-Theme-For-Browser</tspan>  <tspan fill="#555">—</tspan>  Dark monospace system24 theme for Google Keep with…</text><text x="16" y="66" fill="#969696" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5"><tspan fill="#79c7d6" font-weight="700">2026-12-24</tspan>  pushed to  <tspan fill="#cecece" font-weight="700">YTMusic-system24-Theme-For-Browser</tspan>  <tspan fill="#555">—</tspan>  A terminal-inspired YouTube Music Chrome/Edge theme…</text>
     </svg>

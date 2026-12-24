@@ -1,7 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="62" viewBox="0 0 200 62">
+        
         <rect x="0.75" y="0.75" width="198.5" height="60.5" fill="#0c0c0c" stroke="#323232" stroke-width="1.3"/>
         <rect x="0.75" y="0.75" width="198.5" height="2.5" fill="#79c7d6"/>
+        
         <text x="12" y="20" fill="#79c7d6" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="10" font-weight="700">[01] GITHUB</text>
         <text x="12" y="38" fill="#cecece" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="13" font-weight="800">ShadowGrey000</text>
-        <text x="12" y="53" fill="#969696" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="10">10 repos · 13 ★</text>
+        <text x="12" y="53" fill="#969696" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="10">10 repos · 15 ★</text>
       </svg>

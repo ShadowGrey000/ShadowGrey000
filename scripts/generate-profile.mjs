@@ -309,15 +309,60 @@ function makeHeaderMain(gh) {
   writeSvg(
     "header-main.svg",
     `<svg xmlns="http://www.w3.org/2000/svg" width="830" height="122" viewBox="0 0 830 122">
+      <defs>
+        <pattern id="s24grid" width="24" height="24" patternUnits="userSpaceOnUse">
+          <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#161616" stroke-width="1"/>
+        </pattern>
+        <radialGradient id="s24glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="${COLORS.accent}" stop-opacity="0.22"/>
+          <stop offset="60%" stop-color="${COLORS.accent}" stop-opacity="0.06"/>
+          <stop offset="100%" stop-color="${COLORS.accent}" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="beamR" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="${COLORS.accent}" stop-opacity="0"/>
+          <stop offset="82%" stop-color="${COLORS.accent}" stop-opacity="0.65"/>
+          <stop offset="100%" stop-color="${COLORS.accent}" stop-opacity="1"/>
+        </linearGradient>
+        <linearGradient id="beamL" x1="100%" y1="0%" x2="0%" y2="0%">
+          <stop offset="0%" stop-color="${COLORS.accent}" stop-opacity="0"/>
+          <stop offset="82%" stop-color="${COLORS.accent}" stop-opacity="0.6"/>
+          <stop offset="100%" stop-color="${COLORS.accent}" stop-opacity="1"/>
+        </linearGradient>
+        <clipPath id="hdrClip"><rect x="1.5" y="0" width="827" height="120.5"/></clipPath>
+      </defs>
       <style>
         @keyframes blink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0; } }
         @keyframes eq1 { 0%,100% { transform: scaleY(0.32); } 50% { transform: scaleY(1); } }
         @keyframes eq2 { 0%,100% { transform: scaleY(0.95); } 50% { transform: scaleY(0.28); } }
+        @keyframes sweepR { 0% { transform: translateX(-180px); } 100% { transform: translateX(940px); } }
+        @keyframes sweepL { 0% { transform: translateX(940px); } 100% { transform: translateX(-180px); } }
+        @keyframes driftGlow { 0%,100% { transform: translate(0px, 0px); opacity: 0.75; } 50% { transform: translate(110px, -8px); opacity: 1; } }
         .blink { animation: blink 1s steps(1) infinite; }
         .e1 { transform-box: fill-box; transform-origin: bottom; animation: eq1 0.85s ease-in-out infinite; }
         .e2 { transform-box: fill-box; transform-origin: bottom; animation: eq2 1.05s ease-in-out infinite; }
+        .b1 { animation: sweepR 4.8s linear infinite; }
+        .b2 { animation: sweepL 6.4s linear infinite; }
+        .b3 { animation: sweepR 3.9s linear infinite; }
+        .gdrift { animation: driftGlow 9s ease-in-out infinite; }
       </style>
       <rect width="830" height="122" fill="${COLORS.bg}"/>
+      <g clip-path="url(#hdrClip)">
+        <rect width="830" height="122" fill="url(#s24grid)"/>
+        <ellipse cx="220" cy="48" rx="220" ry="72" fill="url(#s24glow)" class="gdrift"/>
+        <!-- Animated moving light beams racing across the TUI grid -->
+        <g class="b1">
+          <rect x="0" y="23.5" width="130" height="1.5" fill="url(#beamR)"/>
+          <rect x="128" y="22.5" width="3.5" height="3.5" fill="${COLORS.accent}"/>
+        </g>
+        <g class="b2">
+          <rect x="0" y="71.5" width="145" height="1.5" fill="url(#beamL)"/>
+          <rect x="-1" y="70.5" width="3.5" height="3.5" fill="${COLORS.accent}"/>
+        </g>
+        <g class="b3">
+          <rect x="0" y="89.5" width="115" height="1.6" fill="url(#beamR)"/>
+          <rect x="113" y="88.5" width="3" height="3.2" fill="${COLORS.accent}"/>
+        </g>
+      </g>
       <line x1="0.75" y1="0" x2="0.75" y2="122" stroke="${COLORS.line}" stroke-width="1.5"/>
       <line x1="829.25" y1="0" x2="829.25" y2="122" stroke="${COLORS.line}" stroke-width="1.5"/>
       <line x1="0" y1="121.25" x2="830" y2="121.25" stroke="${COLORS.line}" stroke-width="1.5"/>
@@ -345,8 +390,8 @@ function makeHeaderMain(gh) {
       <circle cx="779" cy="46" r="9.5" fill="${COLORS.panel}"/>
 
       <!-- Bottom hotkey bar -->
-      <text x="18" y="110" fill="${COLORS.dim}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5"><tspan fill="${COLORS.accent}">[1]</tspan> discord.live   <tspan fill="${COLORS.accent}">[2]</tspan> telemetry   <tspan fill="${COLORS.accent}">[3]</tspan> topology   <tspan fill="${COLORS.accent}">[4]</tspan> repos (${gh.publicRepos})   <tspan fill="${COLORS.accent}">[5]</tspan> snake+log   <tspan fill="${COLORS.accent}">[6]</tspan> code   <tspan fill="${COLORS.accent}">[7]</tspan> uplinks</text>
-      <text x="676" y="110" fill="${COLORS.accent}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="10.5">accent: ${esc(activeKey)}</text>
+      <text x="18" y="110" fill="${COLORS.dim}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11"><tspan fill="${COLORS.accent}">[1]</tspan> discord.live  <tspan fill="${COLORS.accent}">[2]</tspan> telemetry  <tspan fill="${COLORS.accent}">[3]</tspan> topology  <tspan fill="${COLORS.accent}">[4]</tspan> repos (${gh.publicRepos})  <tspan fill="${COLORS.accent}">[5]</tspan> snake  <tspan fill="${COLORS.accent}">[6]</tspan> uplinks</text>
+      <text x="812" y="110" text-anchor="end" fill="${COLORS.accent}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="10.5" font-weight="700">OPEN LIVE HUB ↗  <tspan fill="${COLORS.dim}" font-weight="400">│</tspan>  accent: ${esc(activeKey)}</text>
     </svg>`
   );
 }
@@ -459,8 +504,25 @@ function makeTelemetrySvg(gh) {
   writeSvg(
     "telemetry.svg",
     `<svg xmlns="http://www.w3.org/2000/svg" width="830" height="178" viewBox="0 0 830 178">
+      <defs>
+        <linearGradient id="telBeam" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="${COLORS.accent}" stop-opacity="0"/>
+          <stop offset="80%" stop-color="${COLORS.accent}" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="${COLORS.accent}" stop-opacity="1"/>
+        </linearGradient>
+        <clipPath id="telClipL"><rect x="1.5" y="10" width="405" height="166"/></clipPath>
+        <clipPath id="telClipR"><rect x="423" y="10" width="405" height="166"/></clipPath>
+      </defs>
+      <style>
+        @keyframes telSweep { 0% { transform: translateX(-110px); } 100% { transform: translateX(460px); } }
+        .ts1 { animation: telSweep 5.5s linear infinite; }
+        .ts2 { animation: telSweep 6.3s linear infinite; animation-delay: -2.4s; }
+      </style>
       <!-- Left Box: neofetch -->
       <rect x="0.75" y="9" width="407" height="168" fill="${COLORS.panel}" stroke="${COLORS.line}" stroke-width="1.5"/>
+      <g clip-path="url(#telClipL)">
+        <rect x="0" y="175" width="96" height="1.8" fill="url(#telBeam)" class="ts1"/>
+      </g>
       <rect x="14" y="0" width="136" height="18" fill="${COLORS.bg}"/>
       <text x="22" y="13" fill="${COLORS.accent}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5" font-weight="700">03a</text>
       <text x="50" y="13" fill="${COLORS.muted}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5">// neofetch</text>
@@ -470,6 +532,9 @@ function makeTelemetrySvg(gh) {
 
       <!-- Right Box: lang.telemetry -->
       <rect x="422.25" y="9" width="407" height="168" fill="${COLORS.panel}" stroke="${COLORS.line}" stroke-width="1.5"/>
+      <g clip-path="url(#telClipR)">
+        <rect x="422" y="175" width="96" height="1.8" fill="url(#telBeam)" class="ts2"/>
+      </g>
       <rect x="436" y="0" width="176" height="18" fill="${COLORS.bg}"/>
       <text x="444" y="13" fill="${COLORS.accent}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5" font-weight="700">03b</text>
       <text x="472" y="13" fill="${COLORS.muted}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5">// lang.telemetry</text>
@@ -617,7 +682,22 @@ function makeActivityLogSvg(gh) {
   writeSvg(
     "activity-log.svg",
     `<svg xmlns="http://www.w3.org/2000/svg" width="830" height="82" viewBox="0 0 830 82">
+      <defs>
+        <linearGradient id="logBeam" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="${COLORS.accent}" stop-opacity="0"/>
+          <stop offset="80%" stop-color="${COLORS.accent}" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="${COLORS.accent}" stop-opacity="1"/>
+        </linearGradient>
+        <clipPath id="logClip"><rect x="1" y="1" width="828" height="80"/></clipPath>
+      </defs>
+      <style>
+        @keyframes logSweep { 0% { transform: translateX(-160px); } 100% { transform: translateX(920px); } }
+        .ls { animation: logSweep 5.8s linear infinite; }
+      </style>
       <rect x="0.75" y="0.75" width="828.5" height="80.5" fill="${COLORS.bg}" stroke="${COLORS.line}" stroke-width="1.4"/>
+      <g clip-path="url(#logClip)">
+        <rect x="0" y="79.5" width="140" height="1.8" fill="url(#logBeam)" class="ls"/>
+      </g>
       ${rows}
     </svg>`
   );
@@ -629,15 +709,18 @@ function makeUplinksAndStatusline(gh) {
     ["[01] GITHUB", config.username, `${gh.publicRepos} repos · ${gh.totalStars} ★`],
     ["[02] DISCORD", config.discordHandle, "● live lanyard feed"],
     ["[03] REPOS", "Browse All", "Rust · GLSL · CSS · MV3"],
-    ["[04] HIREABLE", "● Open / Collab", `${config.location} · ready`],
+    ["[04] PERSONAL HUB", "SHADOW Live ↗", "● interactive · HD cursor"],
   ];
 
   links.forEach(([k, v, sub], i) => {
+    const isHub = i === 3;
     writeSvg(
       `uplink-${i + 1}.svg`,
       `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="62" viewBox="0 0 200 62">
-        <rect x="0.75" y="0.75" width="198.5" height="60.5" fill="${COLORS.bg}" stroke="${COLORS.line}" stroke-width="1.3"/>
+        ${isHub ? `<defs><linearGradient id="hubBeam" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="${COLORS.accent}" stop-opacity="0"/><stop offset="75%" stop-color="${COLORS.accent}" stop-opacity="0.8"/><stop offset="100%" stop-color="${COLORS.accent}" stop-opacity="1"/></linearGradient><clipPath id="hubClip"><rect x="1" y="1" width="198" height="60"/></clipPath></defs><style>@keyframes hubSweep { 0% { transform: translateX(-80px); } 100% { transform: translateX(240px); } } .hb { animation: hubSweep 3.2s linear infinite; }</style>` : ""}
+        <rect x="0.75" y="0.75" width="198.5" height="60.5" fill="${isHub ? COLORS.accentBg : COLORS.bg}" stroke="${isHub ? COLORS.accent : COLORS.line}" stroke-width="1.3"/>
         <rect x="0.75" y="0.75" width="198.5" height="2.5" fill="${COLORS.accent}"/>
+        ${isHub ? `<g clip-path="url(#hubClip)"><rect x="0" y="59.5" width="76" height="2" fill="url(#hubBeam)" class="hb"/></g>` : ""}
         <text x="12" y="20" fill="${COLORS.accent}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="10" font-weight="700">${esc(k)}</text>
         <text x="12" y="38" fill="${COLORS.text}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="13" font-weight="800">${esc(v)}</text>
         <text x="12" y="53" fill="${COLORS.muted}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="10">${esc(sub)}</text>
@@ -648,7 +731,22 @@ function makeUplinksAndStatusline(gh) {
   writeSvg(
     "statusline.svg",
     `<svg xmlns="http://www.w3.org/2000/svg" width="830" height="30" viewBox="0 0 830 30">
+      <defs>
+        <linearGradient id="stBeam" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="${COLORS.accent}" stop-opacity="0"/>
+          <stop offset="80%" stop-color="${COLORS.accent}" stop-opacity="0.75"/>
+          <stop offset="100%" stop-color="${COLORS.accent}" stop-opacity="1"/>
+        </linearGradient>
+        <clipPath id="stClip"><rect x="95" y="1" width="734" height="28"/></clipPath>
+      </defs>
+      <style>
+        @keyframes stSweep { 0% { transform: translateX(-140px); } 100% { transform: translateX(860px); } }
+        .st { animation: stSweep 5.2s linear infinite; }
+      </style>
       <rect x="0.75" y="0.75" width="828.5" height="28.5" fill="${COLORS.panel}" stroke="${COLORS.line}" stroke-width="1.3"/>
+      <g clip-path="url(#stClip)">
+        <rect x="95" y="27.5" width="130" height="1.8" fill="url(#stBeam)" class="st"/>
+      </g>
       <rect x="0.75" y="0.75" width="94" height="28.5" fill="${COLORS.accent}"/>
       <text x="47" y="19" text-anchor="middle" fill="${COLORS.bg}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5" font-weight="800">SYSTEM24</text>
       <text x="108" y="19" fill="${COLORS.muted}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11">${esc(config.username)}/README.md</text>
@@ -699,10 +797,11 @@ function buildReadme() {
     (k) => `<a href="${swatchHref(k)}" title="Switch system24 accent to ${k}"><img src="${imgSrc(`swatch-${k}`)}" width="7.47%" alt="Accent ${k}" /></a>`
   ).join("");
 
+  const hubUrl = vercelBase ? `${vercelBase}/` : "https://shadowgrey000.vercel.app/";
   const readme = `<!-- Auto-generated by scripts/generate-profile.mjs (system24 // default: ${activeKey}) -->
 <!-- Anyone can switch the profile accent color live using the swatches in the top bar! -->
 
-<p align="center"><img src="${imgSrc("bar-left")}" width="47.71%" alt="Session ShadowGrey000" />${swatchesHtml}<a href="https://discord.com/users/${config.discordId}" title="Hireable · Open on Discord"><img src="${imgSrc("bar-right")}" width="14.94%" alt="Hireable" /></a><br /><img src="${imgSrc("header-main")}" width="100%" alt="Grey Shadow — system24" /></p>
+<p align="center"><img src="${imgSrc("bar-left")}" width="47.71%" alt="Session ShadowGrey000" />${swatchesHtml}<a href="https://discord.com/users/${config.discordId}" title="Hireable · Open on Discord"><img src="${imgSrc("bar-right")}" width="14.94%" alt="Hireable" /></a><br /><a href="${hubUrl}" title="Open Interactive SHADOW Personal Hub (HD cursor + moving lights)"><img src="${imgSrc("header-main")}" width="100%" alt="Grey Shadow — system24 (Click to open Live Personal Hub)" /></a></p>
 
 <p align="center">
   <a href="https://discord.com/users/${config.discordId}">
@@ -798,7 +897,7 @@ default_accent = "${activeKey}" # cyan | red | green | purple | amber
   <img src="${imgSrc("uplinks-header")}" width="100%" alt="Uplinks" />
 </p>
 
-<p align="center"><a href="https://github.com/${config.username}"><img src="${imgSrc("uplink-1")}" width="24.2%" alt="GitHub" /></a>&nbsp;<a href="https://discord.com/users/${config.discordId}"><img src="${imgSrc("uplink-2")}" width="24.2%" alt="Discord" /></a>&nbsp;<a href="https://github.com/${config.username}?tab=repositories"><img src="${imgSrc("uplink-3")}" width="24.2%" alt="Repositories" /></a>&nbsp;<a href="https://discord.com/users/${config.discordId}"><img src="${imgSrc("uplink-4")}" width="24.2%" alt="Hireable" /></a></p>
+<p align="center"><a href="https://github.com/${config.username}"><img src="${imgSrc("uplink-1")}" width="24.2%" alt="GitHub" /></a>&nbsp;<a href="https://discord.com/users/${config.discordId}"><img src="${imgSrc("uplink-2")}" width="24.2%" alt="Discord" /></a>&nbsp;<a href="https://github.com/${config.username}?tab=repositories"><img src="${imgSrc("uplink-3")}" width="24.2%" alt="Repositories" /></a>&nbsp;<a href="${hubUrl}" title="Open Interactive SHADOW Personal Hub"><img src="${imgSrc("uplink-4")}" width="24.2%" alt="Personal Hub" /></a></p>
 
 <p align="center">
   <img src="${imgSrc("statusline")}" width="100%" alt="system24 statusline" />
