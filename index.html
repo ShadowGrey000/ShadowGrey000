@@ -68,7 +68,7 @@
     a, button { font-family: inherit; }
 
     /* =========================================================================
-       ORIGINAL SYSTEM24 WALLPAPER + GRID-MERGED MOVING LIGHTS CANVAS
+       ORIGINAL SYSTEM24 WALLPAPER + AMBIENT GLOW + GRID-MERGED FLYING LIGHTS
        ========================================================================= */
     .bg-layer {
       position: fixed;
@@ -80,6 +80,42 @@
       background-position: center;
       transition: background-image 280ms ease;
     }
+    .bg-lights {
+      position: fixed;
+      inset: -15%;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute;
+      width: 46vw;
+      height: 46vw;
+      max-width: 680px;
+      max-height: 680px;
+      border-radius: 50% !important;
+      filter: blur(88px);
+      opacity: 0.24;
+      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.75) 0%, rgba(var(--accent-rgb), 0.14) 45%, transparent 72%);
+      will-change: transform, opacity;
+    }
+    .orb-1 { top: 4%; left: 6%; animation: drift1 17s ease-in-out infinite alternate; }
+    .orb-2 { bottom: 2%; right: 4%; width: 52vw; height: 52vw; max-width: 760px; max-height: 760px; opacity: 0.2; animation: drift2 21s ease-in-out infinite alternate; }
+    .orb-3 { top: 38%; left: 44%; width: 34vw; height: 34vw; max-width: 500px; max-height: 500px; opacity: 0.14; animation: drift3 14s ease-in-out infinite alternate; }
+    @keyframes drift1 {
+      0%   { transform: translate3d(-4%, -3%, 0) scale(1); opacity: 0.18; }
+      50%  { transform: translate3d(18%, 12%, 0) scale(1.12); opacity: 0.28; }
+      100% { transform: translate3d(8%, 22%, 0) scale(0.96); opacity: 0.2; }
+    }
+    @keyframes drift2 {
+      0%   { transform: translate3d(6%, 4%, 0) scale(1.06); opacity: 0.16; }
+      50%  { transform: translate3d(-16%, -10%, 0) scale(0.95); opacity: 0.26; }
+      100% { transform: translate3d(-6%, -18%, 0) scale(1.1); opacity: 0.18; }
+    }
+    @keyframes drift3 {
+      0%   { transform: translate3d(-12%, 10%, 0) scale(0.9); opacity: 0.12; }
+      100% { transform: translate3d(14%, -12%, 0) scale(1.15); opacity: 0.22; }
+    }
 
     #bg-canvas {
       position: fixed;
@@ -88,6 +124,7 @@
       height: 100%;
       z-index: 2;
       pointer-events: none;
+      mix-blend-mode: screen;
     }
     .bg-scrim {
       position: fixed;
@@ -842,6 +879,11 @@
 </head>
 <body>
   <div class="bg-layer" id="bg-layer"></div>
+  <div class="bg-lights" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
   <div class="bg-scrim"></div>
 
@@ -1205,11 +1247,11 @@
           : (randomPos ? WALL_R0 + Math.random() * (WALL_R1 - WALL_R0) : (dir > 0 ? WALL_R0 : WALL_R1));
         return {
           horiz, dir, col, row,
-          speed: 0.042 + Math.random() * 0.056, // grid cells per frame
-          len: 2.1 + Math.random() * 2.9,       // tail length in grid cells
-          alpha: 0.36 + Math.random() * 0.38,
+          speed: 0.040 + Math.random() * 0.052, // grid cells per frame
+          len: 2.2 + Math.random() * 3.0,       // filament length in grid cells
+          alpha: 0.42 + Math.random() * 0.34,
           lastNode: -999,
-          turnsLeft: Math.random() < 0.48 ? 1 : 0,
+          turnsLeft: Math.random() < 0.55 ? 2 : 1,
         };
       }
 
@@ -1218,10 +1260,9 @@
       window.addEventListener("pointermove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
       document.addEventListener("mouseleave", () => { mouse.x = -999; mouse.y = -999; });
 
-      for (let i = 0; i < 16; i++) pulses.push(spawnPulse(true));
+      for (let i = 0; i < 18; i++) pulses.push(spawnPulse(true));
 
-      function frame(ts) {
-        const t = (ts || 0) * 0.001;
+      function frame() {
         ctx.clearRect(0, 0, W, H);
         ctx.save();
 
@@ -1232,30 +1273,18 @@
         ctx.rect(minX, minY, maxX - minX, maxY - minY);
         ctx.clip();
 
-        ctx.globalCompositeOperation = "lighter";
+        // Razor-exact width contained strictly INSIDE the wallpaper's 2px etched grid grooves
+        const grooveW = Math.max(1.0, 1.45 * scale);
+        ctx.globalCompositeOperation = "screen";
 
-        // 1. Slow moving ambient light waves merged exclusively into the wallpaper grid tracks
-        const wave1X = gx(16 + Math.sin(t * 0.27) * 11.5);
-        const wave1Y = gy(9 + Math.cos(t * 0.21) * 5.8);
-        const wave2X = gx(16 + Math.cos(t * 0.23 + 1.8) * 12.0);
-        const wave2Y = gy(9 + Math.sin(t * 0.19 + 0.9) * 6.0);
-        const wave3X = gx(16 + Math.sin(t * 0.35 + 3.4) * 9.5);
-        const wave3Y = gy(9 + Math.cos(t * 0.31 + 2.1) * 5.2);
-
-        const glowW = Math.max(1.5, 2.2 * scale);
-        const softW = Math.max(3.5, 5.0 * scale);
-        illuminateGridField(wave1X, wave1Y, step * 6.4, 0.15, softW);
-        illuminateGridField(wave1X, wave1Y, step * 6.4, 0.28, glowW);
-        illuminateGridField(wave2X, wave2Y, step * 5.8, 0.13, softW);
-        illuminateGridField(wave2X, wave2Y, step * 5.8, 0.24, glowW);
-        illuminateGridField(wave3X, wave3Y, step * 4.6, 0.18, glowW);
-
-        // 2. Cursor-illuminated actual grid tracks (merges pointer light into the grid)
+        // 1. Subtle cursor illumination strictly inside nearby grid grooves
         if (mouse.x >= minX - 180 && mouse.x <= maxX + 180 && mouse.y >= minY - 180 && mouse.y <= maxY + 180) {
-          illuminateGridField(mouse.x, mouse.y, step * 3.6, 0.26, Math.max(1.2, 1.8 * scale));
+          illuminateGridField(mouse.x, mouse.y, step * 3.2, 0.22, grooveW);
         }
 
-        // 3. Grid-locked electric light beams flowing inside exact wallpaper tracks
+        // 2. Flying light filaments merged strictly INSIDE the exact wallpaper grid grooves
+        //    (Zero thick outer halo, zero blocky tip — smooth tapered energy inside the grid line)
+        ctx.lineWidth = grooveW;
         for (let i = 0; i < pulses.length; i++) {
           const p = pulses[i];
           if (p.horiz) {
@@ -1263,7 +1292,7 @@
             const nearestCol = Math.round(p.col);
             if (Math.abs(p.col - nearestCol) < p.speed * 0.8 && nearestCol !== p.lastNode) {
               p.lastNode = nearestCol;
-              lightNode(nearestCol, p.row, p.alpha * 0.92);
+              lightNode(nearestCol, p.row, p.alpha * 0.78);
               if (p.turnsLeft > 0 && nearestCol >= COL_MIN + 1 && nearestCol <= COL_MAX - 1 && Math.random() < 0.16) {
                 p.turnsLeft--;
                 p.col = nearestCol;
@@ -1274,26 +1303,14 @@
               }
             }
             const x1 = gx(p.col), x0 = gx(p.col - p.len * p.dir), y = gy(p.row);
-            // Soft merged bleed inside grid groove
-            const gSoft = ctx.createLinearGradient(x0, y, x1, y);
-            gSoft.addColorStop(0, `rgba(${accentRgb}, 0)`);
-            gSoft.addColorStop(0.75, `rgba(${accentRgb}, ${(p.alpha * 0.26).toFixed(3)})`);
-            gSoft.addColorStop(1, `rgba(${accentRgb}, ${(p.alpha * 0.48).toFixed(3)})`);
-            ctx.strokeStyle = gSoft;
-            ctx.lineWidth = Math.max(4, 4.8 * scale);
+            const grad = ctx.createLinearGradient(x0, y, x1, y);
+            grad.addColorStop(0,    `rgba(${accentRgb}, 0)`);
+            grad.addColorStop(0.52, `rgba(${accentRgb}, ${(p.alpha * 0.28).toFixed(3)})`);
+            grad.addColorStop(0.86, `rgba(${accentRgb}, ${(p.alpha * 0.86).toFixed(3)})`);
+            grad.addColorStop(0.95, `rgba(${accentRgb}, ${Math.min(0.96, p.alpha * 1.05).toFixed(3)})`);
+            grad.addColorStop(1,    `rgba(${accentRgb}, 0)`);
+            ctx.strokeStyle = grad;
             ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
-
-            // Crisp core filament merged on the 2px wallpaper grid line
-            const gCore = ctx.createLinearGradient(x0, y, x1, y);
-            gCore.addColorStop(0, `rgba(${accentRgb}, 0)`);
-            gCore.addColorStop(0.82, `rgba(${accentRgb}, ${(p.alpha * 0.78).toFixed(3)})`);
-            gCore.addColorStop(1, `rgba(${accentRgb}, ${Math.min(1, p.alpha + 0.3).toFixed(3)})`);
-            ctx.strokeStyle = gCore;
-            ctx.lineWidth = Math.max(1.25, 1.8 * scale);
-            ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
-
-            ctx.fillStyle = `rgba(${accentRgb}, ${Math.min(1, p.alpha + 0.36).toFixed(3)})`;
-            ctx.fillRect(x1 - 1.5, y - 1.5, 3, 3);
 
             if ((p.dir > 0 && p.col - p.len > WALL_C1) || (p.dir < 0 && p.col + p.len < WALL_C0)) {
               pulses[i] = spawnPulse(false);
@@ -1303,7 +1320,7 @@
             const nearestRow = Math.round(p.row);
             if (Math.abs(p.row - nearestRow) < p.speed * 0.8 && nearestRow !== p.lastNode) {
               p.lastNode = nearestRow;
-              lightNode(p.col, nearestRow, p.alpha * 0.92);
+              lightNode(p.col, nearestRow, p.alpha * 0.78);
               if (p.turnsLeft > 0 && nearestRow >= ROW_MIN + 1 && nearestRow <= ROW_MAX - 1 && Math.random() < 0.16) {
                 p.turnsLeft--;
                 p.row = nearestRow;
@@ -1314,24 +1331,14 @@
               }
             }
             const y1 = gy(p.row), y0 = gy(p.row - p.len * p.dir), x = gx(p.col);
-            const gSoft = ctx.createLinearGradient(x, y0, x, y1);
-            gSoft.addColorStop(0, `rgba(${accentRgb}, 0)`);
-            gSoft.addColorStop(0.75, `rgba(${accentRgb}, ${(p.alpha * 0.26).toFixed(3)})`);
-            gSoft.addColorStop(1, `rgba(${accentRgb}, ${(p.alpha * 0.48).toFixed(3)})`);
-            ctx.strokeStyle = gSoft;
-            ctx.lineWidth = Math.max(4, 4.8 * scale);
+            const grad = ctx.createLinearGradient(x, y0, x, y1);
+            grad.addColorStop(0,    `rgba(${accentRgb}, 0)`);
+            grad.addColorStop(0.52, `rgba(${accentRgb}, ${(p.alpha * 0.28).toFixed(3)})`);
+            grad.addColorStop(0.86, `rgba(${accentRgb}, ${(p.alpha * 0.86).toFixed(3)})`);
+            grad.addColorStop(0.95, `rgba(${accentRgb}, ${Math.min(0.96, p.alpha * 1.05).toFixed(3)})`);
+            grad.addColorStop(1,    `rgba(${accentRgb}, 0)`);
+            ctx.strokeStyle = grad;
             ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
-
-            const gCore = ctx.createLinearGradient(x, y0, x, y1);
-            gCore.addColorStop(0, `rgba(${accentRgb}, 0)`);
-            gCore.addColorStop(0.82, `rgba(${accentRgb}, ${(p.alpha * 0.78).toFixed(3)})`);
-            gCore.addColorStop(1, `rgba(${accentRgb}, ${Math.min(1, p.alpha + 0.3).toFixed(3)})`);
-            ctx.strokeStyle = gCore;
-            ctx.lineWidth = Math.max(1.25, 1.8 * scale);
-            ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
-
-            ctx.fillStyle = `rgba(${accentRgb}, ${Math.min(1, p.alpha + 0.36).toFixed(3)})`;
-            ctx.fillRect(x - 1.5, y1 - 1.5, 3, 3);
 
             if ((p.dir > 0 && p.row - p.len > WALL_R1) || (p.dir < 0 && p.row + p.len < WALL_R0)) {
               pulses[i] = spawnPulse(false);
@@ -1339,31 +1346,41 @@
           }
         }
 
-        // 4. Glowing grid-intersection crosshair sparks as beams pass through
+        // 3. Soft light refraction strictly along intersecting grid grooves as filaments cross
+        const refSpan = step * 0.42;
         for (const [key, val] of nodesLit.entries()) {
-          const next = val - 0.024;
+          const next = val - 0.028;
           if (next <= 0.02) { nodesLit.delete(key); continue; }
           nodesLit.set(key, next);
           const [c, r] = key.split(",").map(Number);
           const x = gx(c), y = gy(r);
-          ctx.strokeStyle = `rgba(${accentRgb}, ${(next * 0.58).toFixed(3)})`;
-          ctx.lineWidth = Math.max(1, 1.2 * scale);
-          ctx.beginPath();
-          ctx.moveTo(x - 4.5, y); ctx.lineTo(x + 4.5, y);
-          ctx.moveTo(x, y - 4.5); ctx.lineTo(x, y + 4.5);
-          ctx.stroke();
+          const a = (next * 0.46).toFixed(3);
+
+          const gh = ctx.createLinearGradient(x - refSpan, y, x + refSpan, y);
+          gh.addColorStop(0, `rgba(${accentRgb}, 0)`);
+          gh.addColorStop(0.5, `rgba(${accentRgb}, ${a})`);
+          gh.addColorStop(1, `rgba(${accentRgb}, 0)`);
+          ctx.strokeStyle = gh;
+          ctx.beginPath(); ctx.moveTo(x - refSpan, y); ctx.lineTo(x + refSpan, y); ctx.stroke();
+
+          const gv = ctx.createLinearGradient(x, y - refSpan, x, y + refSpan);
+          gv.addColorStop(0, `rgba(${accentRgb}, 0)`);
+          gv.addColorStop(0.5, `rgba(${accentRgb}, ${a})`);
+          gv.addColorStop(1, `rgba(${accentRgb}, 0)`);
+          ctx.strokeStyle = gv;
+          ctx.beginPath(); ctx.moveTo(x, y - refSpan); ctx.lineTo(x, y + refSpan); ctx.stroke();
         }
 
-        // 5. Grid-merged click pings when toggling HUD on empty background
+        // 4. Grid-merged click pings when toggling HUD on empty background
         for (let i = bgGridPings.length - 1; i >= 0; i--) {
           const ping = bgGridPings[i];
           ping.r += step * 0.24;
           ping.alpha *= 0.89;
           if (ping.alpha < 0.02) { bgGridPings.splice(i, 1); continue; }
-          illuminateGridField(ping.x, ping.y, ping.r, ping.alpha, Math.max(1.6, 2.4 * scale));
+          illuminateGridField(ping.x, ping.y, ping.r, ping.alpha, grooveW);
         }
 
-        // 6. Expanding grid-snapped shockwaves on section scroll
+        // 5. Expanding grid-snapped shockwaves on section scroll
         for (let i = bgShockwaves.length - 1; i >= 0; i--) {
           const sw = bgShockwaves[i];
           sw.size += sw.speed;
@@ -1373,8 +1390,8 @@
           const dr = Math.max(1, Math.round((sw.size * 0.45) / step));
           const c0 = Math.max(WALL_C0, 16 - dc), c1 = Math.min(WALL_C1, 16 + dc);
           const r0 = Math.max(WALL_R0, 9 - dr),  r1 = Math.min(WALL_R1, 9 + dr);
-          ctx.strokeStyle = `rgba(${accentRgb}, ${(sw.alpha * 0.65).toFixed(3)})`;
-          ctx.lineWidth = Math.max(1.5, 2.2 * scale);
+          ctx.strokeStyle = `rgba(${accentRgb}, ${(sw.alpha * 0.58).toFixed(3)})`;
+          ctx.lineWidth = grooveW;
           ctx.strokeRect(gx(c0), gy(r0), gx(c1) - gx(c0), gy(r1) - gy(r0));
         }
 
