@@ -115,6 +115,15 @@
       pointer-events: none;
       mix-blend-mode: screen;
     }
+    #star-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 12;
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
     .bg-scrim {
       position: fixed;
       inset: 0;
@@ -871,6 +880,7 @@
   <div class="bg-mouse-glow idle" id="bg-mouse-glow" aria-hidden="true"></div>
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
   <div class="bg-scrim"></div>
+  <canvas id="star-canvas" aria-hidden="true"></canvas>
 
   <!-- High-DPI Custom Cursor + Moving Light Tail -->
   <canvas id="cursor-canvas" aria-hidden="true"></canvas>
@@ -1140,6 +1150,381 @@
     function fireShockwave() {
       bgShockwaves.push({ size: 80, alpha: 0.55, speed: 28 });
     }
+
+    // =========================================================================
+    // TRANSITION STARS EFFECT (Choreographed per-section 4-point stars & warp)
+    // =========================================================================
+    const triggerTransitionStars = (function initTransitionStars() {
+      const canvas = document.getElementById("star-canvas");
+      const ctx = canvas.getContext("2d");
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const MAX_STARS = 220;
+
+      let W = 0, H = 0, dpr = 1;
+      let running = false, prevTs = 0;
+      const stars = [];
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      function pushStar(s) {
+        if (stars.length >= MAX_STARS) stars.shift();
+        stars.push(s);
+      }
+
+      // Draws a razor-sharp 4-point star (✦) with soft core glow
+      function drawFourPointStar(x, y, size, rot, alpha, rgb) {
+        const inner = size * 0.17;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+
+        // Subtle halo around larger hero stars
+        if (size > 4.2) {
+          const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, size * 1.45);
+          halo.addColorStop(0, `rgba(${rgb}, ${(alpha * 0.42).toFixed(3)})`);
+          halo.addColorStop(1, `rgba(${rgb}, 0)`);
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(0, 0, size * 1.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Sharp 4-point flare polygon
+        ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 === 0 ? size : inner;
+          const a = (i * Math.PI) / 4;
+          const px = Math.cos(a) * r;
+          const py = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp white-hot pinhole core
+        ctx.fillStyle = `rgba(250, 253, 255, ${(alpha * 0.92).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(0.7, size * 0.15), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function spawn(step, dir, layout) {
+        if (reducedMotion || window.innerWidth <= 740) return;
+
+        const cx = W * 0.5, cy = H * 0.5;
+        const stageL = (W - 820 * stageScale) * 0.5;
+        const stageT = (H - 540 * stageScale) * 0.5;
+        const starWhite = "238, 247, 255";
+        const pickRgb = () => (Math.random() < 0.58 ? accentRgb : starWhite);
+
+        // 1. Section-choreographed star burst across the stage
+        if (step === 4) {
+          // 04 // PROJECTS — 3D Hyperspace Z-Warp Star Tunnel
+          for (let i = 0; i < 68; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spread = 0.08 + Math.random() * 0.92;
+            const spd = (340 + Math.random() * 680) * spread;
+            const startR = 16 + Math.random() * 95;
+            const x = cx + Math.cos(ang) * startR;
+            const y = cy + Math.sin(ang) * startR;
+            pushStar({
+              x, y, px: x, py: y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              drag: 0.925,
+              curl: 0,
+              size: Math.random() < 0.34 ? 4.2 + Math.random() * 5.2 : 1.5 + Math.random() * 2.2,
+              flare: Math.random() < 0.42,
+              rot: Math.random() * Math.PI * 0.5,
+              rotSpd: (Math.random() - 0.5) * 1.4,
+              age: 0,
+              delay: Math.random() * 0.14,
+              life: 0.72 + Math.random() * 0.55,
+              twinkle: 7 + Math.random() * 9,
+              phase: Math.random() * Math.PI * 2,
+              trailScale: 0.068,
+              rgb: pickRgb(),
+            });
+          }
+        } else if (step === 2) {
+          // 02 // CONTACTS — Curved Orbital Wing Sweep from left & right
+          for (let i = 0; i < 62; i++) {
+            const leftSide = i % 2 === 0;
+            const x = leftSide ? cx - W * (0.28 + Math.random() * 0.24) : cx + W * (0.28 + Math.random() * 0.24);
+            const y = cy + (Math.random() - 0.5) * H * 0.72;
+            const spd = 240 + Math.random() * 440;
+            pushStar({
+              x, y, px: x, py: y,
+              vx: (leftSide ? 1 : -1) * spd,
+              vy: (Math.random() - 0.5) * 140 + (dir > 0 ? -45 : 45),
+              drag: 0.935,
+              curl: leftSide ? 0.65 : -0.65,
+              size: Math.random() < 0.32 ? 4.0 + Math.random() * 4.8 : 1.4 + Math.random() * 2.2,
+              flare: Math.random() < 0.4,
+              rot: Math.random() * Math.PI * 0.5,
+              rotSpd: (leftSide ? 1 : -1) * (0.6 + Math.random() * 1.1),
+              age: 0,
+              delay: Math.random() * 0.16,
+              life: 0.78 + Math.random() * 0.58,
+              twinkle: 6 + Math.random() * 8,
+              phase: Math.random() * Math.PI * 2,
+              trailScale: 0.056,
+              rgb: pickRgb(),
+            });
+          }
+        } else if (step === 3) {
+          // 03 // CONTENT — Shimmering Vertical Stardust Cascade
+          for (let i = 0; i < 64; i++) {
+            const x = stageL + Math.random() * (820 * stageScale);
+            const y = dir > 0
+              ? cy - H * (0.25 + Math.random() * 0.25)
+              : cy + H * (0.25 + Math.random() * 0.25);
+            const vy = (dir > 0 ? 1 : -1) * (240 + Math.random() * 440);
+            pushStar({
+              x, y, px: x, py: y,
+              vx: (Math.random() - 0.5) * 120,
+              vy,
+              drag: 0.94,
+              curl: 0,
+              size: Math.random() < 0.34 ? 4.0 + Math.random() * 5.0 : 1.5 + Math.random() * 2.2,
+              flare: Math.random() < 0.42,
+              rot: Math.random() * Math.PI * 0.5,
+              rotSpd: (Math.random() - 0.5) * 1.3,
+              age: 0,
+              delay: Math.random() * 0.18,
+              life: 0.8 + Math.random() * 0.56,
+              twinkle: 7 + Math.random() * 8,
+              phase: Math.random() * Math.PI * 2,
+              trailScale: 0.052,
+              rgb: pickRgb(),
+            });
+          }
+        } else if (step === 0) {
+          // 00 // HOME — Graceful Star Implosion back into the Hero Frame
+          for (let i = 0; i < 58; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const dist = Math.min(W, H) * (0.34 + Math.random() * 0.28);
+            const x = cx + Math.cos(ang) * dist;
+            const y = cy + Math.sin(ang) * dist;
+            const pull = 180 + Math.random() * 340;
+            pushStar({
+              x, y, px: x, py: y,
+              vx: -Math.cos(ang) * pull,
+              vy: -Math.sin(ang) * pull,
+              drag: 0.925,
+              curl: 0.35,
+              size: Math.random() < 0.34 ? 3.8 + Math.random() * 4.6 : 1.4 + Math.random() * 2.0,
+              flare: Math.random() < 0.4,
+              rot: Math.random() * Math.PI * 0.5,
+              rotSpd: (Math.random() - 0.5) * 1.1,
+              age: 0,
+              delay: Math.random() * 0.14,
+              life: 0.78 + Math.random() * 0.54,
+              twinkle: 6 + Math.random() * 8,
+              phase: Math.random() * Math.PI * 2,
+              trailScale: 0.05,
+              rgb: pickRgb(),
+            });
+          }
+        } else {
+          // 01 // ABOUT — Explosive Radial Supernova Unpack
+          for (let i = 0; i < 66; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const r0 = 20 + Math.random() * 140;
+            const spd = 220 + Math.random() * 520;
+            const x = cx + Math.cos(ang) * r0;
+            const y = cy + Math.sin(ang) * r0;
+            pushStar({
+              x, y, px: x, py: y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              drag: 0.922,
+              curl: 0,
+              size: Math.random() < 0.36 ? 4.2 + Math.random() * 5.2 : 1.4 + Math.random() * 2.2,
+              flare: Math.random() < 0.44,
+              rot: Math.random() * Math.PI * 0.5,
+              rotSpd: (Math.random() - 0.5) * 1.4,
+              age: 0,
+              delay: Math.random() * 0.12,
+              life: 0.8 + Math.random() * 0.58,
+              twinkle: 6 + Math.random() * 9,
+              phase: Math.random() * Math.PI * 2,
+              trailScale: 0.056,
+              rgb: pickRgb(),
+            });
+          }
+        }
+
+        // 2. Arriving Card-Corner & Perimeter 4-Point Star Glints (timed with card lock-in!)
+        Object.entries(layout || {}).forEach(([key, rect]) => {
+          if (!rect || rect.op < 0.5 || key === "topbar" || key === "footer") return;
+          const sx = stageL + rect.x * stageScale;
+          const sy = stageT + rect.y * stageScale;
+          const sw = rect.w * stageScale;
+          const sh = rect.h * stageScale;
+          const cardDelay = (rect.delay || 0) * 0.001 + 0.18;
+
+          // Pick 2 opposite corners + 2 random perimeter sparkle motes per card
+          const corners = Math.random() > 0.5
+            ? [[sx, sy], [sx + sw, sy + sh]]
+            : [[sx + sw, sy], [sx, sy + sh]];
+
+          corners.forEach(([kx, ky]) => {
+            const ang = Math.atan2(ky - (sy + sh * 0.5), kx - (sx + sw * 0.5)) + (Math.random() - 0.5) * 0.6;
+            const spd = 28 + Math.random() * 48;
+            pushStar({
+              x: kx, y: ky, px: kx, py: ky,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              drag: 0.93,
+              curl: 0,
+              size: 5.2 + Math.random() * 4.4,
+              flare: true,
+              rot: Math.random() * Math.PI * 0.5,
+              rotSpd: (Math.random() - 0.5) * 1.2,
+              age: 0,
+              delay: cardDelay + Math.random() * 0.14,
+              life: 0.68 + Math.random() * 0.42,
+              twinkle: 8 + Math.random() * 7,
+              phase: Math.random() * Math.PI * 2,
+              trailScale: 0.025,
+              rgb: Math.random() < 0.45 ? accentRgb : starWhite,
+            });
+          });
+
+          for (let m = 0; m < 2; m++) {
+            const edge = Math.floor(Math.random() * 4);
+            const tPos = Math.random();
+            let mx = sx, my = sy;
+            if (edge === 0) { mx = sx + sw * tPos; my = sy; }
+            else if (edge === 1) { mx = sx + sw * tPos; my = sy + sh; }
+            else if (edge === 2) { mx = sx; my = sy + sh * tPos; }
+            else { mx = sx + sw; my = sy + sh * tPos; }
+            const ang = Math.atan2(my - (sy + sh * 0.5), mx - (sx + sw * 0.5));
+            const spd = 35 + Math.random() * 65;
+            pushStar({
+              x: mx, y: my, px: mx, py: my,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              drag: 0.92,
+              curl: 0,
+              size: 1.8 + Math.random() * 2.2,
+              flare: Math.random() < 0.5,
+              rot: 0,
+              rotSpd: 0.8,
+              age: 0,
+              delay: cardDelay + Math.random() * 0.16,
+              life: 0.58 + Math.random() * 0.42,
+              twinkle: 9 + Math.random() * 8,
+              phase: Math.random() * Math.PI * 2,
+              trailScale: 0.03,
+              rgb: pickRgb(),
+            });
+          }
+        });
+
+        if (!running) {
+          running = true;
+          prevTs = 0;
+          requestAnimationFrame(tick);
+        }
+      }
+
+      function tick(ts) {
+        const now = ts || 0;
+        const dt = prevTs ? Math.min(0.05, (now - prevTs) * 0.001) : 1 / 60;
+        prevTs = now;
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.globalCompositeOperation = "lighter";
+
+        for (let i = stars.length - 1; i >= 0; i--) {
+          const s = stars[i];
+          if (s.delay > 0) {
+            s.delay -= dt;
+            continue;
+          }
+          s.age += dt;
+          if (s.age >= s.life) {
+            stars.splice(i, 1);
+            continue;
+          }
+
+          // Optional gentle orbital curl
+          if (s.curl) {
+            const ang = s.curl * dt;
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            const nvx = s.vx * ca - s.vy * sa;
+            const nvy = s.vx * sa + s.vy * ca;
+            s.vx = nvx; s.vy = nvy;
+          }
+
+          const damp = Math.pow(s.drag, dt * 60);
+          s.vx *= damp;
+          s.vy *= damp;
+          s.px = s.x;
+          s.py = s.y;
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.rot += s.rotSpd * dt;
+
+          const u = s.age / s.life;
+          // Quick crisp pop-in (first 12%), smooth shimmering fade-out
+          const env = u < 0.12 ? u / 0.12 : Math.pow(1 - (u - 0.12) / 0.88, 1.35);
+          const tw = 0.66 + 0.34 * Math.sin(s.age * s.twinkle + s.phase);
+          const alpha = Math.max(0, Math.min(1, env * tw));
+          if (alpha < 0.015) continue;
+
+          // Sleek shooting-star streak proportional to velocity
+          const speed = Math.hypot(s.vx, s.vy);
+          if (speed > 32) {
+            const tx = s.x - s.vx * s.trailScale;
+            const ty = s.y - s.vy * s.trailScale;
+            const grad = ctx.createLinearGradient(tx, ty, s.x, s.y);
+            grad.addColorStop(0, `rgba(${s.rgb}, 0)`);
+            grad.addColorStop(1, `rgba(${s.rgb}, ${(alpha * 0.72).toFixed(3)})`);
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = Math.max(0.85, Math.min(2.2, s.size * 0.24));
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(tx, ty);
+            ctx.lineTo(s.x, s.y);
+            ctx.stroke();
+          }
+
+          if (s.flare) {
+            const curSize = s.size * (0.72 + 0.38 * (1 - u * 0.45));
+            drawFourPointStar(s.x, s.y, curSize, s.rot, alpha, s.rgb);
+          } else {
+            ctx.fillStyle = `rgba(${s.rgb}, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, Math.max(0.7, s.size * 0.55), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        if (stars.length > 0) {
+          requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0, 0, W, H);
+          running = false;
+        }
+      }
+
+      return spawn;
+    })();
 
     // =========================================================================
     // GRID-LOCKED MOVING LIGHTS (Merged 1:1 with background-*.png 42px tracks)
@@ -1860,7 +2245,10 @@
       document.getElementById("hud-step-hint").textContent = STEP_META[step].hint;
       document.getElementById("dock-section-pill").textContent = STEP_META[step].label;
 
-      if (!instant && step !== prevStep) fireShockwave();
+      if (!instant && step !== prevStep) {
+        fireShockwave();
+        triggerTransitionStars(step, dir, layout);
+      }
 
       // Custom transition timing curve per destination section!
       const sectionCurves = [
