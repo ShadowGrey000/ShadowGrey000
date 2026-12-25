@@ -68,7 +68,7 @@
     a, button { font-family: inherit; }
 
     /* =========================================================================
-       ORIGINAL SYSTEM24 WALLPAPER + MOVING LIGHTS + SHOCKWAVE CANVAS
+       ORIGINAL SYSTEM24 WALLPAPER + GRID-MERGED MOVING LIGHTS CANVAS
        ========================================================================= */
     .bg-layer {
       position: fixed;
@@ -79,42 +79,6 @@
       background-size: cover;
       background-position: center;
       transition: background-image 280ms ease;
-    }
-    .bg-lights {
-      position: fixed;
-      inset: -15%;
-      z-index: 1;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .orb {
-      position: absolute;
-      width: 46vw;
-      height: 46vw;
-      max-width: 680px;
-      max-height: 680px;
-      border-radius: 50% !important;
-      filter: blur(88px);
-      opacity: 0.24;
-      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.75) 0%, rgba(var(--accent-rgb), 0.14) 45%, transparent 72%);
-      will-change: transform, opacity;
-    }
-    .orb-1 { top: 4%; left: 6%; animation: drift1 17s ease-in-out infinite alternate; }
-    .orb-2 { bottom: 2%; right: 4%; width: 52vw; height: 52vw; max-width: 760px; max-height: 760px; opacity: 0.2; animation: drift2 21s ease-in-out infinite alternate; }
-    .orb-3 { top: 38%; left: 44%; width: 34vw; height: 34vw; max-width: 500px; max-height: 500px; opacity: 0.14; animation: drift3 14s ease-in-out infinite alternate; }
-    @keyframes drift1 {
-      0%   { transform: translate3d(-4%, -3%, 0) scale(1); opacity: 0.18; }
-      50%  { transform: translate3d(18%, 12%, 0) scale(1.12); opacity: 0.28; }
-      100% { transform: translate3d(8%, 22%, 0) scale(0.96); opacity: 0.2; }
-    }
-    @keyframes drift2 {
-      0%   { transform: translate3d(6%, 4%, 0) scale(1.06); opacity: 0.16; }
-      50%  { transform: translate3d(-16%, -10%, 0) scale(0.95); opacity: 0.26; }
-      100% { transform: translate3d(-6%, -18%, 0) scale(1.1); opacity: 0.18; }
-    }
-    @keyframes drift3 {
-      0%   { transform: translate3d(-12%, 10%, 0) scale(0.9); opacity: 0.12; }
-      100% { transform: translate3d(14%, -12%, 0) scale(1.15); opacity: 0.22; }
     }
 
     #bg-canvas {
@@ -250,8 +214,16 @@
       justify-content: space-between;
       gap: 10px;
       pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, -10px, 0);
+      transition: opacity 280ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .hud-top > * { pointer-events: auto; }
+    .hud-top > * { pointer-events: none; }
+    html.hud-visible .hud-top {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    html.hud-visible .hud-top > * { pointer-events: auto; }
 
     .audio-btn {
       background: rgba(20, 20, 20, 0.88);
@@ -291,17 +263,25 @@
     .sw.active { background: var(--sw-bg); border-color: var(--sw); color: var(--sw); font-weight: 700; }
     .sw i { width: 8px; height: 8px; background: var(--sw); display: inline-block; }
 
-    /* Right floating chapter rail */
+    /* Right floating chapter rail (hidden until clicking empty background) */
     .chapter-rail {
       position: fixed;
       right: 18px;
       top: 50%;
-      transform: translateY(-50%);
+      transform: translate3d(16px, -50%, 0);
       z-index: 40;
       display: flex;
       flex-direction: column;
       gap: 7px;
       align-items: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 280ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html.hud-visible .chapter-rail {
+      opacity: 1;
+      transform: translate3d(0, -50%, 0);
+      pointer-events: auto;
     }
     .rail-btn {
       background: rgba(16, 16, 16, 0.88);
@@ -322,7 +302,7 @@
       box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.22);
     }
 
-    /* Bottom scroll telemetry bar */
+    /* Bottom scroll telemetry bar (hidden until clicking empty background) */
     .hud-bottom {
       position: fixed;
       bottom: 14px;
@@ -335,8 +315,16 @@
       font-size: 10.5px;
       color: var(--dim);
       pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+      transition: opacity 280ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .hud-bottom > * { pointer-events: auto; }
+    .hud-bottom > * { pointer-events: none; }
+    html.hud-visible .hud-bottom {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    html.hud-visible .hud-bottom > * { pointer-events: auto; }
     .scroll-cue {
       display: inline-flex;
       align-items: center;
@@ -366,7 +354,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 64px 128px 54px 36px;
+      padding: 48px 36px;
       perspective: 1400px;
     }
     .spatial-stage {
@@ -830,7 +818,8 @@
        ========================================================================= */
     @media (max-width: 740px) {
       html, body { overflow: auto; height: auto; min-height: 100%; }
-      .hud-top { position: sticky; top: 0; padding: 10px 12px; background: rgba(12,12,12,0.92); border-bottom: 1px solid var(--line-dim); }
+      .hud-top { position: sticky; top: 0; padding: 10px 12px; background: rgba(12,12,12,0.92); border-bottom: 1px solid var(--line-dim); opacity: 1; transform: none; pointer-events: auto; }
+      .hud-top > * { pointer-events: auto; }
       .chapter-rail { display: none; }
       .hud-bottom { display: none; }
       .stage-viewport { position: relative; inset: auto; padding: 16px 12px 42px; display: block; perspective: none; }
@@ -853,11 +842,6 @@
 </head>
 <body>
   <div class="bg-layer" id="bg-layer"></div>
-  <div class="bg-lights" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-  </div>
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
   <div class="bg-scrim"></div>
 
@@ -1049,6 +1033,7 @@
     let prevStep = 0;
     let wheelLock = 0;
     let bgShockwaves = [];
+    let bgGridPings = [];
     let stageMouse = { x: 0, y: 0, tx: 0, ty: 0 };
 
     const bgLayer = document.getElementById("bg-layer");
@@ -1130,16 +1115,24 @@
     }
 
     // =========================================================================
-    // MOVING ILLUMINATED BACKGROUND + SCROLL SHOCKWAVE RINGS
+    // GRID-LOCKED MOVING LIGHTS (Merged 1:1 with background-*.png 42px tracks)
     // =========================================================================
     (function initAnimatedBackground() {
       const canvas = document.getElementById("bg-canvas");
       const ctx = canvas.getContext("2d");
+      // Exact measured geometry of bio/assets/background-*.png (1344x756, 42px pitch)
+      // Inner frame walls sit at col 1 (x=42), col 31 (x=1302), row 1 (y=42), row 17 (y=714)
+      const IMG_W = 1344, IMG_H = 756, CELL = 42;
+      const WALL_C0 = 1, WALL_C1 = 31;
+      const WALL_R0 = 1, WALL_R1 = 17;
+      const COL_MIN = 2, COL_MAX = 30;
+      const ROW_MIN = 2, ROW_MAX = 16;
+
       let W = 0, H = 0, dpr = 1;
-      const GRID = 48;
+      let scale = 1, ox = 0, oy = 0, step = 42;
       let mouse = { x: -999, y: -999 };
-      const beams = [];
-      const particles = [];
+      const pulses = [];
+      const nodesLit = new Map();
 
       function resize() {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1148,117 +1141,312 @@
         canvas.width = Math.floor(W * dpr);
         canvas.height = Math.floor(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        // Exact match for CSS `background-size: cover; background-position: center`
+        scale = Math.max(W / IMG_W, H / IMG_H);
+        ox = (W - IMG_W * scale) * 0.5;
+        oy = (H - IMG_H * scale) * 0.5;
+        step = CELL * scale;
       }
 
-      function spawnBeam() {
+      const gx = (c) => ox + c * step;
+      const gy = (r) => oy + r * step;
+
+      function lightNode(c, r, strength = 0.85) {
+        if (c < WALL_C0 || c > WALL_C1 || r < WALL_R0 || r > WALL_R1) return;
+        const key = `${c},${r}`;
+        const prev = nodesLit.get(key) || 0;
+        if (strength > prev) nodesLit.set(key, strength);
+      }
+
+      // Illuminates ONLY actual wallpaper grid lines inside a circular light field
+      function illuminateGridField(cx, cy, radius, peakAlpha, lineWidth) {
+        const cStart = Math.max(WALL_C0, Math.floor((cx - radius - ox) / step));
+        const cEnd   = Math.min(WALL_C1, Math.ceil((cx + radius - ox) / step));
+        const rStart = Math.max(WALL_R0, Math.floor((cy - radius - oy) / step));
+        const rEnd   = Math.min(WALL_R1, Math.ceil((cy + radius - oy) / step));
+
+        ctx.lineWidth = lineWidth;
+        for (let c = cStart; c <= cEnd; c++) {
+          const x = gx(c);
+          const dx = Math.abs(x - cx);
+          if (dx >= radius) continue;
+          const span = Math.sqrt(radius * radius - dx * dx);
+          const a = (1 - dx / radius) * peakAlpha;
+          const g = ctx.createLinearGradient(x, cy - span, x, cy + span);
+          g.addColorStop(0, `rgba(${accentRgb}, 0)`);
+          g.addColorStop(0.5, `rgba(${accentRgb}, ${a.toFixed(3)})`);
+          g.addColorStop(1, `rgba(${accentRgb}, 0)`);
+          ctx.strokeStyle = g;
+          ctx.beginPath(); ctx.moveTo(x, cy - span); ctx.lineTo(x, cy + span); ctx.stroke();
+        }
+        for (let r = rStart; r <= rEnd; r++) {
+          const y = gy(r);
+          const dy = Math.abs(y - cy);
+          if (dy >= radius) continue;
+          const span = Math.sqrt(radius * radius - dy * dy);
+          const a = (1 - dy / radius) * peakAlpha;
+          const g = ctx.createLinearGradient(cx - span, y, cx + span, y);
+          g.addColorStop(0, `rgba(${accentRgb}, 0)`);
+          g.addColorStop(0.5, `rgba(${accentRgb}, ${a.toFixed(3)})`);
+          g.addColorStop(1, `rgba(${accentRgb}, 0)`);
+          ctx.strokeStyle = g;
+          ctx.beginPath(); ctx.moveTo(cx - span, y); ctx.lineTo(cx + span, y); ctx.stroke();
+        }
+      }
+
+      function spawnPulse(randomPos = false) {
         const horiz = Math.random() > 0.45;
-        const speed = 1.6 + Math.random() * 2.5;
         const dir = Math.random() > 0.5 ? 1 : -1;
+        const col = horiz
+          ? (randomPos ? WALL_C0 + Math.random() * (WALL_C1 - WALL_C0) : (dir > 0 ? WALL_C0 : WALL_C1))
+          : Math.floor(COL_MIN + Math.random() * (COL_MAX - COL_MIN + 1));
+        const row = horiz
+          ? Math.floor(ROW_MIN + Math.random() * (ROW_MAX - ROW_MIN + 1))
+          : (randomPos ? WALL_R0 + Math.random() * (WALL_R1 - WALL_R0) : (dir > 0 ? WALL_R0 : WALL_R1));
         return {
-          horiz, dir, speed,
-          len: 90 + Math.random() * 145,
-          alpha: 0.28 + Math.random() * 0.42,
-          x: horiz ? (dir > 0 ? -180 : W + 180) : Math.floor((Math.random() * W) / GRID) * GRID,
-          y: horiz ? Math.floor((Math.random() * H) / GRID) * GRID : (dir > 0 ? -180 : H + 180),
-        };
-      }
-
-      function spawnParticle() {
-        return {
-          x: Math.random() * Math.max(window.innerWidth, 800),
-          y: Math.random() * Math.max(window.innerHeight, 600),
-          vx: (Math.random() - 0.5) * 0.35,
-          vy: -0.15 - Math.random() * 0.4,
-          size: 1.2 + Math.random() * 1.9,
-          phase: Math.random() * Math.PI * 2,
-          speed: 0.015 + Math.random() * 0.025,
+          horiz, dir, col, row,
+          speed: 0.042 + Math.random() * 0.056, // grid cells per frame
+          len: 2.1 + Math.random() * 2.9,       // tail length in grid cells
+          alpha: 0.36 + Math.random() * 0.38,
+          lastNode: -999,
+          turnsLeft: Math.random() < 0.48 ? 1 : 0,
         };
       }
 
       resize();
       window.addEventListener("resize", resize);
       window.addEventListener("pointermove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+      document.addEventListener("mouseleave", () => { mouse.x = -999; mouse.y = -999; });
 
-      for (let i = 0; i < 12; i++) {
-        const b = spawnBeam();
-        if (b.horiz) b.x = Math.random() * W;
-        else b.y = Math.random() * H;
-        beams.push(b);
-      }
-      for (let i = 0; i < 38; i++) particles.push(spawnParticle());
+      for (let i = 0; i < 16; i++) pulses.push(spawnPulse(true));
 
-      function frame() {
+      function frame(ts) {
+        const t = (ts || 0) * 0.001;
         ctx.clearRect(0, 0, W, H);
+        ctx.save();
 
-        if (mouse.x > 0 && mouse.y > 0) {
-          const grad = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 240);
-          grad.addColorStop(0, `rgba(${accentRgb}, 0.12)`);
-          grad.addColorStop(0.5, `rgba(${accentRgb}, 0.04)`);
-          grad.addColorStop(1, `rgba(${accentRgb}, 0)`);
-          ctx.fillStyle = grad;
-          ctx.fillRect(mouse.x - 240, mouse.y - 240, 480, 480);
+        // Clip strictly inside the wallpaper's inner HUD border walls (42..1302, 42..714)
+        const minX = gx(WALL_C0) - 1, maxX = gx(WALL_C1) + 1;
+        const minY = gy(WALL_R0) - 1, maxY = gy(WALL_R1) + 1;
+        ctx.beginPath();
+        ctx.rect(minX, minY, maxX - minX, maxY - minY);
+        ctx.clip();
+
+        ctx.globalCompositeOperation = "lighter";
+
+        // 1. Slow moving ambient light waves merged exclusively into the wallpaper grid tracks
+        const wave1X = gx(16 + Math.sin(t * 0.27) * 11.5);
+        const wave1Y = gy(9 + Math.cos(t * 0.21) * 5.8);
+        const wave2X = gx(16 + Math.cos(t * 0.23 + 1.8) * 12.0);
+        const wave2Y = gy(9 + Math.sin(t * 0.19 + 0.9) * 6.0);
+        const wave3X = gx(16 + Math.sin(t * 0.35 + 3.4) * 9.5);
+        const wave3Y = gy(9 + Math.cos(t * 0.31 + 2.1) * 5.2);
+
+        const glowW = Math.max(1.5, 2.2 * scale);
+        const softW = Math.max(3.5, 5.0 * scale);
+        illuminateGridField(wave1X, wave1Y, step * 6.4, 0.15, softW);
+        illuminateGridField(wave1X, wave1Y, step * 6.4, 0.28, glowW);
+        illuminateGridField(wave2X, wave2Y, step * 5.8, 0.13, softW);
+        illuminateGridField(wave2X, wave2Y, step * 5.8, 0.24, glowW);
+        illuminateGridField(wave3X, wave3Y, step * 4.6, 0.18, glowW);
+
+        // 2. Cursor-illuminated actual grid tracks (merges pointer light into the grid)
+        if (mouse.x >= minX - 180 && mouse.x <= maxX + 180 && mouse.y >= minY - 180 && mouse.y <= maxY + 180) {
+          illuminateGridField(mouse.x, mouse.y, step * 3.6, 0.26, Math.max(1.2, 1.8 * scale));
         }
 
-        // Expanding square HUD shockwaves on section scroll!
-        for (let i = bgShockwaves.length - 1; i >= 0; i--) {
-          const sw = bgShockwaves[i];
-          sw.size += sw.speed;
-          sw.alpha *= 0.92;
-          if (sw.alpha < 0.015) { bgShockwaves.splice(i, 1); continue; }
-          const rw = sw.size * 1.45;
-          const rh = sw.size;
-          ctx.strokeStyle = `rgba(${accentRgb}, ${sw.alpha.toFixed(3)})`;
-          ctx.lineWidth = 1.6;
-          ctx.strokeRect((W - rw) / 2, (H - rh) / 2, rw, rh);
-        }
+        // 3. Grid-locked electric light beams flowing inside exact wallpaper tracks
+        for (let i = 0; i < pulses.length; i++) {
+          const p = pulses[i];
+          if (p.horiz) {
+            p.col += p.speed * p.dir;
+            const nearestCol = Math.round(p.col);
+            if (Math.abs(p.col - nearestCol) < p.speed * 0.8 && nearestCol !== p.lastNode) {
+              p.lastNode = nearestCol;
+              lightNode(nearestCol, p.row, p.alpha * 0.92);
+              if (p.turnsLeft > 0 && nearestCol >= COL_MIN + 1 && nearestCol <= COL_MAX - 1 && Math.random() < 0.16) {
+                p.turnsLeft--;
+                p.col = nearestCol;
+                p.horiz = false;
+                p.dir = Math.random() > 0.5 ? 1 : -1;
+                p.lastNode = p.row;
+                continue;
+              }
+            }
+            const x1 = gx(p.col), x0 = gx(p.col - p.len * p.dir), y = gy(p.row);
+            // Soft merged bleed inside grid groove
+            const gSoft = ctx.createLinearGradient(x0, y, x1, y);
+            gSoft.addColorStop(0, `rgba(${accentRgb}, 0)`);
+            gSoft.addColorStop(0.75, `rgba(${accentRgb}, ${(p.alpha * 0.26).toFixed(3)})`);
+            gSoft.addColorStop(1, `rgba(${accentRgb}, ${(p.alpha * 0.48).toFixed(3)})`);
+            ctx.strokeStyle = gSoft;
+            ctx.lineWidth = Math.max(4, 4.8 * scale);
+            ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
 
-        for (let i = 0; i < beams.length; i++) {
-          const b = beams[i];
-          if (b.horiz) {
-            b.x += b.speed * b.dir;
-            const x1 = b.x, x0 = b.x - b.len * b.dir;
-            const g = ctx.createLinearGradient(x0, b.y, x1, b.y);
-            g.addColorStop(0, `rgba(${accentRgb}, 0)`);
-            g.addColorStop(0.8, `rgba(${accentRgb}, ${b.alpha * 0.65})`);
-            g.addColorStop(1, `rgba(${accentRgb}, ${b.alpha})`);
-            ctx.strokeStyle = g;
-            ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.moveTo(x0, b.y + 0.5); ctx.lineTo(x1, b.y + 0.5); ctx.stroke();
-            ctx.fillStyle = `rgba(${accentRgb}, ${Math.min(1, b.alpha + 0.35)})`;
-            ctx.fillRect(x1 - 1.5, b.y - 1, 3, 3);
-            if ((b.dir > 0 && b.x - b.len > W + 40) || (b.dir < 0 && b.x + b.len < -40)) beams[i] = spawnBeam();
+            // Crisp core filament merged on the 2px wallpaper grid line
+            const gCore = ctx.createLinearGradient(x0, y, x1, y);
+            gCore.addColorStop(0, `rgba(${accentRgb}, 0)`);
+            gCore.addColorStop(0.82, `rgba(${accentRgb}, ${(p.alpha * 0.78).toFixed(3)})`);
+            gCore.addColorStop(1, `rgba(${accentRgb}, ${Math.min(1, p.alpha + 0.3).toFixed(3)})`);
+            ctx.strokeStyle = gCore;
+            ctx.lineWidth = Math.max(1.25, 1.8 * scale);
+            ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+
+            ctx.fillStyle = `rgba(${accentRgb}, ${Math.min(1, p.alpha + 0.36).toFixed(3)})`;
+            ctx.fillRect(x1 - 1.5, y - 1.5, 3, 3);
+
+            if ((p.dir > 0 && p.col - p.len > WALL_C1) || (p.dir < 0 && p.col + p.len < WALL_C0)) {
+              pulses[i] = spawnPulse(false);
+            }
           } else {
-            b.y += b.speed * b.dir;
-            const y1 = b.y, y0 = b.y - b.len * b.dir;
-            const g = ctx.createLinearGradient(b.x, y0, b.x, y1);
-            g.addColorStop(0, `rgba(${accentRgb}, 0)`);
-            g.addColorStop(0.8, `rgba(${accentRgb}, ${b.alpha * 0.65})`);
-            g.addColorStop(1, `rgba(${accentRgb}, ${b.alpha})`);
-            ctx.strokeStyle = g;
-            ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.moveTo(b.x + 0.5, y0); ctx.lineTo(b.x + 0.5, y1); ctx.stroke();
-            ctx.fillStyle = `rgba(${accentRgb}, ${Math.min(1, b.alpha + 0.35)})`;
-            ctx.fillRect(b.x - 1, y1 - 1.5, 3, 3);
-            if ((b.dir > 0 && b.y - b.len > H + 40) || (b.dir < 0 && b.y + b.len < -40)) beams[i] = spawnBeam();
+            p.row += p.speed * p.dir;
+            const nearestRow = Math.round(p.row);
+            if (Math.abs(p.row - nearestRow) < p.speed * 0.8 && nearestRow !== p.lastNode) {
+              p.lastNode = nearestRow;
+              lightNode(p.col, nearestRow, p.alpha * 0.92);
+              if (p.turnsLeft > 0 && nearestRow >= ROW_MIN + 1 && nearestRow <= ROW_MAX - 1 && Math.random() < 0.16) {
+                p.turnsLeft--;
+                p.row = nearestRow;
+                p.horiz = true;
+                p.dir = Math.random() > 0.5 ? 1 : -1;
+                p.lastNode = p.col;
+                continue;
+              }
+            }
+            const y1 = gy(p.row), y0 = gy(p.row - p.len * p.dir), x = gx(p.col);
+            const gSoft = ctx.createLinearGradient(x, y0, x, y1);
+            gSoft.addColorStop(0, `rgba(${accentRgb}, 0)`);
+            gSoft.addColorStop(0.75, `rgba(${accentRgb}, ${(p.alpha * 0.26).toFixed(3)})`);
+            gSoft.addColorStop(1, `rgba(${accentRgb}, ${(p.alpha * 0.48).toFixed(3)})`);
+            ctx.strokeStyle = gSoft;
+            ctx.lineWidth = Math.max(4, 4.8 * scale);
+            ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
+
+            const gCore = ctx.createLinearGradient(x, y0, x, y1);
+            gCore.addColorStop(0, `rgba(${accentRgb}, 0)`);
+            gCore.addColorStop(0.82, `rgba(${accentRgb}, ${(p.alpha * 0.78).toFixed(3)})`);
+            gCore.addColorStop(1, `rgba(${accentRgb}, ${Math.min(1, p.alpha + 0.3).toFixed(3)})`);
+            ctx.strokeStyle = gCore;
+            ctx.lineWidth = Math.max(1.25, 1.8 * scale);
+            ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
+
+            ctx.fillStyle = `rgba(${accentRgb}, ${Math.min(1, p.alpha + 0.36).toFixed(3)})`;
+            ctx.fillRect(x - 1.5, y1 - 1.5, 3, 3);
+
+            if ((p.dir > 0 && p.row - p.len > WALL_R1) || (p.dir < 0 && p.row + p.len < WALL_R0)) {
+              pulses[i] = spawnPulse(false);
+            }
           }
         }
 
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.phase += p.speed;
-          const glow = 0.2 + 0.45 * (0.5 + 0.5 * Math.sin(p.phase));
-          if (p.y < -12) { p.y = H + 10; p.x = Math.random() * W; }
-          if (p.x < -12) p.x = W + 10;
-          if (p.x > W + 12) p.x = -10;
-          ctx.fillStyle = `rgba(${accentRgb}, ${glow})`;
-          ctx.fillRect(p.x, p.y, p.size, p.size);
+        // 4. Glowing grid-intersection crosshair sparks as beams pass through
+        for (const [key, val] of nodesLit.entries()) {
+          const next = val - 0.024;
+          if (next <= 0.02) { nodesLit.delete(key); continue; }
+          nodesLit.set(key, next);
+          const [c, r] = key.split(",").map(Number);
+          const x = gx(c), y = gy(r);
+          ctx.strokeStyle = `rgba(${accentRgb}, ${(next * 0.58).toFixed(3)})`;
+          ctx.lineWidth = Math.max(1, 1.2 * scale);
+          ctx.beginPath();
+          ctx.moveTo(x - 4.5, y); ctx.lineTo(x + 4.5, y);
+          ctx.moveTo(x, y - 4.5); ctx.lineTo(x, y + 4.5);
+          ctx.stroke();
         }
 
+        // 5. Grid-merged click pings when toggling HUD on empty background
+        for (let i = bgGridPings.length - 1; i >= 0; i--) {
+          const ping = bgGridPings[i];
+          ping.r += step * 0.24;
+          ping.alpha *= 0.89;
+          if (ping.alpha < 0.02) { bgGridPings.splice(i, 1); continue; }
+          illuminateGridField(ping.x, ping.y, ping.r, ping.alpha, Math.max(1.6, 2.4 * scale));
+        }
+
+        // 6. Expanding grid-snapped shockwaves on section scroll
+        for (let i = bgShockwaves.length - 1; i >= 0; i--) {
+          const sw = bgShockwaves[i];
+          sw.size += sw.speed;
+          sw.alpha *= 0.91;
+          if (sw.alpha < 0.015) { bgShockwaves.splice(i, 1); continue; }
+          const dc = Math.max(1, Math.round((sw.size * 0.72) / step));
+          const dr = Math.max(1, Math.round((sw.size * 0.45) / step));
+          const c0 = Math.max(WALL_C0, 16 - dc), c1 = Math.min(WALL_C1, 16 + dc);
+          const r0 = Math.max(WALL_R0, 9 - dr),  r1 = Math.min(WALL_R1, 9 + dr);
+          ctx.strokeStyle = `rgba(${accentRgb}, ${(sw.alpha * 0.65).toFixed(3)})`;
+          ctx.lineWidth = Math.max(1.5, 2.2 * scale);
+          ctx.strokeRect(gx(c0), gy(r0), gx(c1) - gx(c0), gy(r1) - gy(r0));
+        }
+
+        ctx.restore();
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
+    })();
+
+    // =========================================================================
+    // PRESS EMPTY BACKGROUND TO TOGGLE HUD (Invisible while standing still)
+    // =========================================================================
+    (function initEmptySpaceHud() {
+      const htmlEl = document.documentElement;
+      const hudSel = ".hud-top, .chapter-rail, .hud-bottom";
+      const uiSel  = ".node, .hud-top, .chapter-rail, .hud-bottom, .enter-screen, a, button";
+      let hideTimer = null;
+      let hoveringHud = false;
+
+      function clearHide() { clearTimeout(hideTimer); hideTimer = null; }
+      function hideHud() {
+        clearHide();
+        htmlEl.classList.remove("hud-visible");
+      }
+      function scheduleHide() {
+        clearHide();
+        hideTimer = setTimeout(() => {
+          if (!hoveringHud) htmlEl.classList.remove("hud-visible");
+        }, 4000);
+      }
+      function showHud() {
+        htmlEl.classList.add("hud-visible");
+        scheduleHide();
+      }
+
+      document.querySelectorAll(hudSel).forEach((el) => {
+        el.addEventListener("pointerenter", () => { hoveringHud = true; clearHide(); });
+        el.addEventListener("pointerleave", () => {
+          hoveringHud = false;
+          if (htmlEl.classList.contains("hud-visible")) scheduleHide();
+        });
+        el.addEventListener("pointerdown", () => {
+          if (htmlEl.classList.contains("hud-visible")) scheduleHide();
+        });
+      });
+
+      window.addEventListener("pointerdown", (e) => {
+        if (window.innerWidth <= 740) return;
+        if (!enterScreen.classList.contains("hidden")) return;
+        if (e.button !== 0) return;
+
+        // Ignore clicks on cards, buttons, links, or HUD controls themselves
+        const target = e.target;
+        if (target && target.closest && target.closest(uiSel)) return;
+
+        // On Step 0 (HOME), ignore clicks inside the main card's bounding box (blank gaps inside the card)
+        if (activeStep === 0 && NODES.frame) {
+          const fr = NODES.frame.getBoundingClientRect();
+          if (e.clientX >= fr.left && e.clientX <= fr.right && e.clientY >= fr.top && e.clientY <= fr.bottom) {
+            return;
+          }
+        }
+
+        // Subtle grid-merged pulse at click point + toggle all 4 HUD overlays
+        bgGridPings.push({ x: e.clientX, y: e.clientY, r: 24, alpha: 0.45 });
+        if (htmlEl.classList.contains("hud-visible")) hideHud();
+        else showHud();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") hideHud();
+      });
     })();
 
     // =========================================================================
@@ -1388,8 +1576,8 @@
     // =========================================================================
     function computeStageScale() {
       if (window.innerWidth <= 740) return 1;
-      const availW = Math.max(320, window.innerWidth - 172);
-      const availH = Math.max(320, window.innerHeight - 132);
+      const availW = Math.max(320, window.innerWidth - 76);
+      const availH = Math.max(320, window.innerHeight - 104);
       return Math.min(1.06, availW / 820, availH / 540);
     }
     let stageScale = computeStageScale();
