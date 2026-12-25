@@ -54,9 +54,10 @@
     },
     {
       "label": "Email",
-      "sub": "coming soon",
+      "sub": "GreyShadow000@gmail.com",
       "detail": "Direct inbox for collabs, feedback & inquiries.",
-      "url": "",
+      "url": "mailto:GreyShadow000@gmail.com",
+      "copy": "GreyShadow000@gmail.com",
       "icon": "email"
     },
     {
