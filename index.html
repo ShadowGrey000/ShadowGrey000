@@ -99,9 +99,9 @@
       background: radial-gradient(circle, rgba(var(--accent-rgb), 0.75) 0%, rgba(var(--accent-rgb), 0.14) 45%, transparent 72%);
       will-change: transform, opacity;
     }
-    .orb-1 { top: 4%; left: 6%; animation: drift1 17s ease-in-out infinite alternate; }
-    .orb-2 { bottom: 2%; right: 4%; width: 52vw; height: 52vw; max-width: 760px; max-height: 760px; opacity: 0.2; animation: drift2 21s ease-in-out infinite alternate; }
-    .orb-3 { top: 38%; left: 44%; width: 34vw; height: 34vw; max-width: 500px; max-height: 500px; opacity: 0.14; animation: drift3 14s ease-in-out infinite alternate; }
+    .orb-1 { top: 4%; left: 6%; animation: drift1 34s ease-in-out infinite alternate; }
+    .orb-2 { bottom: 2%; right: 4%; width: 52vw; height: 52vw; max-width: 760px; max-height: 760px; opacity: 0.2; animation: drift2 42s ease-in-out infinite alternate; }
+    .orb-3 { top: 38%; left: 44%; width: 34vw; height: 34vw; max-width: 500px; max-height: 500px; opacity: 0.14; animation: drift3 29s ease-in-out infinite alternate; }
     @keyframes drift1 {
       0%   { transform: translate3d(-4%, -3%, 0) scale(1); opacity: 0.18; }
       50%  { transform: translate3d(18%, 12%, 0) scale(1.12); opacity: 0.28; }
@@ -1172,8 +1172,9 @@
 
       let W = 0, H = 0, dpr = 1;
       let scale = 1, ox = 0, oy = 0, step = 42;
-      let mouse = { x: -999, y: -999 };
-      const pulses = [];
+      let mouse = { x: -999, y: -999, tx: -999, ty: -999, active: false };
+      let prevTs = 0;
+      const worms = [];
       const nodesLit = new Map();
 
       function resize() {
@@ -1193,7 +1194,7 @@
       const gx = (c) => ox + c * step;
       const gy = (r) => oy + r * step;
 
-      function lightNode(c, r, strength = 0.85) {
+      function lightNode(c, r, strength = 0.72) {
         if (c < WALL_C0 || c > WALL_C1 || r < WALL_R0 || r > WALL_R1) return;
         const key = `${c},${r}`;
         const prev = nodesLit.get(key) || 0;
@@ -1236,33 +1237,151 @@
         }
       }
 
-      function spawnPulse(randomPos = false) {
+      // Smooth warm worm body brightness profile (u=0 tail -> u=0.86 bright core -> u=1 tapered head)
+      function wormProfile(u) {
+        if (u <= 0 || u >= 1) return 0;
+        if (u <= 0.86) return Math.pow(u / 0.86, 1.9);
+        return (1 - u) / 0.14;
+      }
+
+      function spawnWorm(randomPos = false) {
         const horiz = Math.random() > 0.45;
         const dir = Math.random() > 0.5 ? 1 : -1;
-        const col = horiz
-          ? (randomPos ? WALL_C0 + Math.random() * (WALL_C1 - WALL_C0) : (dir > 0 ? WALL_C0 : WALL_C1))
-          : Math.floor(COL_MIN + Math.random() * (COL_MAX - COL_MIN + 1));
-        const row = horiz
-          ? Math.floor(ROW_MIN + Math.random() * (ROW_MAX - ROW_MIN + 1))
-          : (randomPos ? WALL_R0 + Math.random() * (WALL_R1 - WALL_R0) : (dir > 0 ? WALL_R0 : WALL_R1));
+        const dc = horiz ? dir : 0;
+        const dr = horiz ? 0 : dir;
+        const len = 3.0 + Math.random() * 3.4; // body length in grid cells
+
+        let c, r, pts;
+        if (randomPos) {
+          c = horiz
+            ? (COL_MIN + 1 + Math.random() * (COL_MAX - COL_MIN - 2))
+            : Math.floor(COL_MIN + Math.random() * (COL_MAX - COL_MIN + 1));
+          r = horiz
+            ? Math.floor(ROW_MIN + Math.random() * (ROW_MAX - ROW_MIN + 1))
+            : (ROW_MIN + 1 + Math.random() * (ROW_MAX - ROW_MIN - 2));
+          const tc = Math.max(WALL_C0, Math.min(WALL_C1, c - dc * len));
+          const tr = Math.max(WALL_R0, Math.min(WALL_R1, r - dr * len));
+          pts = [{ c: tc, r: tr }, { c, r }];
+        } else {
+          c = horiz ? (dir > 0 ? WALL_C0 : WALL_C1) : Math.floor(COL_MIN + Math.random() * (COL_MAX - COL_MIN + 1));
+          r = horiz ? Math.floor(ROW_MIN + Math.random() * (ROW_MAX - ROW_MIN + 1)) : (dir > 0 ? WALL_R0 : WALL_R1);
+          pts = [{ c, r }, { c, r }];
+        }
+
         return {
-          horiz, dir, col, row,
-          speed: 0.040 + Math.random() * 0.052, // grid cells per frame
-          len: 2.2 + Math.random() * 3.0,       // filament length in grid cells
+          pts, dc, dr, len,
+          // Slow, frame-rate independent grid-cells-per-second + gentle warm breathing undulation
+          baseSpeed: 0.85 + Math.random() * 0.95,
           alpha: 0.42 + Math.random() * 0.34,
-          lastNode: -999,
-          turnsLeft: Math.random() < 0.55 ? 2 : 1,
+          phase: Math.random() * Math.PI * 2,
+          breathFreq: 0.9 + Math.random() * 0.9,
+          cellsSinceTurn: 1,
         };
+      }
+
+      function advanceWorm(w, dist) {
+        const pts = w.pts;
+        const head = pts[pts.length - 1];
+        const prevC = head.c, prevR = head.r;
+        const nextC = prevC + w.dc * dist;
+        const nextR = prevR + w.dr * dist;
+
+        // Detect crossing an integer grid intersection along current axis
+        let crossed = false, ic = 0, ir = 0, over = 0;
+        if (w.dc !== 0) {
+          ic = w.dc > 0 ? Math.floor(prevC) + 1 : Math.ceil(prevC) - 1;
+          if ((w.dc > 0 && nextC >= ic && prevC < ic) || (w.dc < 0 && nextC <= ic && prevC > ic)) {
+            crossed = true;
+            ir = Math.round(prevR);
+            over = Math.abs(nextC - ic);
+          }
+        } else {
+          ir = w.dr > 0 ? Math.floor(prevR) + 1 : Math.ceil(prevR) - 1;
+          if ((w.dr > 0 && nextR >= ir && prevR < ir) || (w.dr < 0 && nextR <= ir && prevR > ir)) {
+            crossed = true;
+            ic = Math.round(prevC);
+            over = Math.abs(nextR - ir);
+          }
+        }
+
+        if (crossed && ic >= WALL_C0 && ic <= WALL_C1 && ir >= WALL_R0 && ir <= WALL_R1) {
+          lightNode(ic, ir, w.alpha * 0.72);
+          w.cellsSinceTurn++;
+
+          const insideInterior = ic >= COL_MIN && ic <= COL_MAX && ir >= ROW_MIN && ir <= ROW_MAX;
+          if (insideInterior && w.cellsSinceTurn >= 2 && Math.random() < 0.28) {
+            // Smooth 90-degree worm bend onto perpendicular grid track
+            const candidates = [];
+            if (w.dc !== 0) {
+              if (ir - 2 >= ROW_MIN) candidates.push([0, -1]);
+              if (ir + 2 <= ROW_MAX) candidates.push([0, 1]);
+            } else {
+              if (ic - 2 >= COL_MIN) candidates.push([-1, 0]);
+              if (ic + 2 <= COL_MAX) candidates.push([1, 0]);
+            }
+            if (candidates.length) {
+              const [ndc, ndr] = candidates[Math.floor(Math.random() * candidates.length)];
+              head.c = ic;
+              head.r = ir;
+              w.dc = ndc;
+              w.dr = ndr;
+              w.cellsSinceTurn = 0;
+              pts.push({ c: ic + ndc * over, r: ir + ndr * over });
+            } else {
+              head.c = nextC;
+              head.r = nextR;
+            }
+          } else {
+            head.c = nextC;
+            head.r = nextR;
+          }
+        } else {
+          head.c = nextC;
+          head.r = nextR;
+        }
+
+        // Trim tail smoothly around corners to maintain target worm body length
+        let totalLen = 0;
+        for (let j = 0; j < pts.length - 1; j++) {
+          totalLen += Math.hypot(pts[j + 1].c - pts[j].c, pts[j + 1].r - pts[j].r);
+        }
+        let excess = totalLen - w.len;
+        while (excess > 0 && pts.length > 1) {
+          const seg = Math.hypot(pts[1].c - pts[0].c, pts[1].r - pts[0].r);
+          if (seg <= excess + 1e-5) {
+            pts.shift();
+            excess -= seg;
+          } else {
+            const frac = excess / seg;
+            pts[0].c += (pts[1].c - pts[0].c) * frac;
+            pts[0].r += (pts[1].r - pts[0].r) * frac;
+            excess = 0;
+          }
+        }
+
+        // Check if entire worm (including tail) has exited past the border walls
+        const tail = pts[0];
+        const headOut = head.c < WALL_C0 - 0.5 || head.c > WALL_C1 + 0.5 || head.r < WALL_R0 - 0.5 || head.r > WALL_R1 + 0.5;
+        const tailOut = tail.c < WALL_C0 - 0.1 || tail.c > WALL_C1 + 0.1 || tail.r < WALL_R0 - 0.1 || tail.r > WALL_R1 + 0.1;
+        return headOut && tailOut;
       }
 
       resize();
       window.addEventListener("resize", resize);
-      window.addEventListener("pointermove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
-      document.addEventListener("mouseleave", () => { mouse.x = -999; mouse.y = -999; });
+      window.addEventListener("pointermove", (e) => {
+        mouse.tx = e.clientX; mouse.ty = e.clientY;
+        if (!mouse.active) { mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true; }
+      }, { passive: true });
+      document.addEventListener("mouseleave", () => { mouse.active = false; mouse.tx = -999; mouse.ty = -999; });
 
-      for (let i = 0; i < 18; i++) pulses.push(spawnPulse(true));
+      for (let i = 0; i < 16; i++) worms.push(spawnWorm(true));
 
-      function frame() {
+      function frame(ts) {
+        const now = ts || 0;
+        const dt = prevTs ? Math.min(0.05, (now - prevTs) * 0.001) : 1 / 60;
+        prevTs = now;
+        const t = now * 0.001;
+
         ctx.clearRect(0, 0, W, H);
         ctx.save();
 
@@ -1276,85 +1395,80 @@
         // Razor-exact width contained strictly INSIDE the wallpaper's 2px etched grid grooves
         const grooveW = Math.max(1.0, 1.45 * scale);
         ctx.globalCompositeOperation = "screen";
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
 
-        // 1. Subtle cursor illumination strictly inside nearby grid grooves
-        if (mouse.x >= minX - 180 && mouse.x <= maxX + 180 && mouse.y >= minY - 180 && mouse.y <= maxY + 180) {
-          illuminateGridField(mouse.x, mouse.y, step * 3.2, 0.22, grooveW);
-        }
-
-        // 2. Flying light filaments merged strictly INSIDE the exact wallpaper grid grooves
-        //    (Zero thick outer halo, zero blocky tip — smooth tapered energy inside the grid line)
-        ctx.lineWidth = grooveW;
-        for (let i = 0; i < pulses.length; i++) {
-          const p = pulses[i];
-          if (p.horiz) {
-            p.col += p.speed * p.dir;
-            const nearestCol = Math.round(p.col);
-            if (Math.abs(p.col - nearestCol) < p.speed * 0.8 && nearestCol !== p.lastNode) {
-              p.lastNode = nearestCol;
-              lightNode(nearestCol, p.row, p.alpha * 0.78);
-              if (p.turnsLeft > 0 && nearestCol >= COL_MIN + 1 && nearestCol <= COL_MAX - 1 && Math.random() < 0.16) {
-                p.turnsLeft--;
-                p.col = nearestCol;
-                p.horiz = false;
-                p.dir = Math.random() > 0.5 ? 1 : -1;
-                p.lastNode = p.row;
-                continue;
-              }
-            }
-            const x1 = gx(p.col), x0 = gx(p.col - p.len * p.dir), y = gy(p.row);
-            const grad = ctx.createLinearGradient(x0, y, x1, y);
-            grad.addColorStop(0,    `rgba(${accentRgb}, 0)`);
-            grad.addColorStop(0.52, `rgba(${accentRgb}, ${(p.alpha * 0.28).toFixed(3)})`);
-            grad.addColorStop(0.86, `rgba(${accentRgb}, ${(p.alpha * 0.86).toFixed(3)})`);
-            grad.addColorStop(0.95, `rgba(${accentRgb}, ${Math.min(0.96, p.alpha * 1.05).toFixed(3)})`);
-            grad.addColorStop(1,    `rgba(${accentRgb}, 0)`);
-            ctx.strokeStyle = grad;
-            ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
-
-            if ((p.dir > 0 && p.col - p.len > WALL_C1) || (p.dir < 0 && p.col + p.len < WALL_C0)) {
-              pulses[i] = spawnPulse(false);
-            }
-          } else {
-            p.row += p.speed * p.dir;
-            const nearestRow = Math.round(p.row);
-            if (Math.abs(p.row - nearestRow) < p.speed * 0.8 && nearestRow !== p.lastNode) {
-              p.lastNode = nearestRow;
-              lightNode(p.col, nearestRow, p.alpha * 0.78);
-              if (p.turnsLeft > 0 && nearestRow >= ROW_MIN + 1 && nearestRow <= ROW_MAX - 1 && Math.random() < 0.16) {
-                p.turnsLeft--;
-                p.row = nearestRow;
-                p.horiz = true;
-                p.dir = Math.random() > 0.5 ? 1 : -1;
-                p.lastNode = p.col;
-                continue;
-              }
-            }
-            const y1 = gy(p.row), y0 = gy(p.row - p.len * p.dir), x = gx(p.col);
-            const grad = ctx.createLinearGradient(x, y0, x, y1);
-            grad.addColorStop(0,    `rgba(${accentRgb}, 0)`);
-            grad.addColorStop(0.52, `rgba(${accentRgb}, ${(p.alpha * 0.28).toFixed(3)})`);
-            grad.addColorStop(0.86, `rgba(${accentRgb}, ${(p.alpha * 0.86).toFixed(3)})`);
-            grad.addColorStop(0.95, `rgba(${accentRgb}, ${Math.min(0.96, p.alpha * 1.05).toFixed(3)})`);
-            grad.addColorStop(1,    `rgba(${accentRgb}, 0)`);
-            ctx.strokeStyle = grad;
-            ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
-
-            if ((p.dir > 0 && p.row - p.len > WALL_R1) || (p.dir < 0 && p.row + p.len < WALL_R0)) {
-              pulses[i] = spawnPulse(false);
-            }
+        // 1. Warm smoothed cursor illumination strictly inside nearby grid grooves
+        if (mouse.active) {
+          const ease = 1 - Math.exp(-dt * 7);
+          mouse.x += (mouse.tx - mouse.x) * ease;
+          mouse.y += (mouse.ty - mouse.y) * ease;
+          if (mouse.x >= minX - 180 && mouse.x <= maxX + 180 && mouse.y >= minY - 180 && mouse.y <= maxY + 180) {
+            illuminateGridField(mouse.x, mouse.y, step * 3.2, 0.22, grooveW);
           }
         }
 
-        // 3. Soft light refraction strictly along intersecting grid grooves as filaments cross
-        const refSpan = step * 0.42;
+        // 2. Slow warm corner-bending light worms gliding strictly inside the wallpaper grid grooves
+        ctx.lineWidth = grooveW;
+        for (let i = 0; i < worms.length; i++) {
+          const w = worms[i];
+          // Gentle organic inching / warm breathing pace
+          const wave = Math.sin(t * w.breathFreq + w.phase);
+          const speed = w.baseSpeed * (0.76 + 0.24 * wave);
+          const breathGlow = w.alpha * (0.86 + 0.14 * wave);
+
+          if (advanceWorm(w, speed * dt)) {
+            worms[i] = spawnWorm(false);
+            continue;
+          }
+
+          const pts = w.pts;
+          let totalLen = 0;
+          for (let j = 0; j < pts.length - 1; j++) {
+            totalLen += Math.hypot(pts[j + 1].c - pts[j].c, pts[j + 1].r - pts[j].r);
+          }
+          if (totalLen < 0.04) continue;
+
+          let acc = 0;
+          for (let j = 0; j < pts.length - 1; j++) {
+            const p0 = pts[j], p1 = pts[j + 1];
+            const segLen = Math.hypot(p1.c - p0.c, p1.r - p0.r);
+            if (segLen < 0.002) continue;
+
+            const u0 = acc / totalLen;
+            const u1 = (acc + segLen) / totalLen;
+            acc += segLen;
+
+            const x0 = gx(p0.c), y0 = gy(p0.r);
+            const x1 = gx(p1.c), y1 = gy(p1.r);
+            if (Math.hypot(x1 - x0, y1 - y0) < 0.4) continue;
+
+            const grad = ctx.createLinearGradient(x0, y0, x1, y1);
+            grad.addColorStop(0, `rgba(${accentRgb}, ${(wormProfile(u0) * breathGlow).toFixed(3)})`);
+            // Preserve silky brightness curve & smooth 0.86 peak across any corner bend
+            const mid = (u0 + u1) * 0.5;
+            grad.addColorStop(0.5, `rgba(${accentRgb}, ${(wormProfile(mid) * breathGlow).toFixed(3)})`);
+            if (u0 < 0.86 && u1 > 0.86) {
+              const pk = (0.86 - u0) / (u1 - u0);
+              grad.addColorStop(pk, `rgba(${accentRgb}, ${Math.min(0.95, breathGlow * 1.05).toFixed(3)})`);
+            }
+            grad.addColorStop(1, `rgba(${accentRgb}, ${(wormProfile(u1) * breathGlow).toFixed(3)})`);
+
+            ctx.strokeStyle = grad;
+            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+          }
+        }
+
+        // 3. Slow warm light refraction lingering along intersecting grid grooves
+        const refSpan = step * 0.44;
+        const fadeStep = dt * 0.72;
         for (const [key, val] of nodesLit.entries()) {
-          const next = val - 0.028;
+          const next = val - fadeStep;
           if (next <= 0.02) { nodesLit.delete(key); continue; }
           nodesLit.set(key, next);
           const [c, r] = key.split(",").map(Number);
           const x = gx(c), y = gy(r);
-          const a = (next * 0.46).toFixed(3);
+          const a = (next * 0.42).toFixed(3);
 
           const gh = ctx.createLinearGradient(x - refSpan, y, x + refSpan, y);
           gh.addColorStop(0, `rgba(${accentRgb}, 0)`);
@@ -1374,8 +1488,8 @@
         // 4. Grid-merged click pings when toggling HUD on empty background
         for (let i = bgGridPings.length - 1; i >= 0; i--) {
           const ping = bgGridPings[i];
-          ping.r += step * 0.24;
-          ping.alpha *= 0.89;
+          ping.r += step * 11 * dt;
+          ping.alpha *= Math.pow(0.89, dt * 60);
           if (ping.alpha < 0.02) { bgGridPings.splice(i, 1); continue; }
           illuminateGridField(ping.x, ping.y, ping.r, ping.alpha, grooveW);
         }
@@ -1383,8 +1497,8 @@
         // 5. Expanding grid-snapped shockwaves on section scroll
         for (let i = bgShockwaves.length - 1; i >= 0; i--) {
           const sw = bgShockwaves[i];
-          sw.size += sw.speed;
-          sw.alpha *= 0.91;
+          sw.size += sw.speed * dt * 60;
+          sw.alpha *= Math.pow(0.91, dt * 60);
           if (sw.alpha < 0.015) { bgShockwaves.splice(i, 1); continue; }
           const dc = Math.max(1, Math.round((sw.size * 0.72) / step));
           const dr = Math.max(1, Math.round((sw.size * 0.45) / step));
