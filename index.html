@@ -224,13 +224,14 @@
     html.driving #cursor-canvas, html.driving .hd-reticle, html.driving .hd-cursor .arrow { display: none !important; }
     html.driving .hd-cursor { filter: none; }
     html.driving .hd-cursor .scope {
-      display: block; width: 132px; height: 132px; margin: -66px 0 0 -66px; transform-origin: 50% 50%;
+      display: block; width: 80px; height: 80px; margin: -40px 0 0 -40px; transform-origin: 50% 50%;
       color: #989898; transition: transform 110ms ease-out, color 110ms;
     }
+    .scope * { vector-effect: non-scaling-stroke; }
     html.driving .hd-cursor.locked .scope { color: var(--accent); }
     html.driving .hd-cursor.hovering .scope { transform: none; }
     html.driving .hd-cursor.clicking .scope { transform: scale(1.14); }
-    html.driving .hd-cursor.over-ui .scope { transform: scale(0.34); color: var(--accent); }
+    html.driving .hd-cursor.over-ui .scope { transform: scale(0.5); color: var(--accent); }
 
     /* =========================================================================
        ENTER SCREEN (UNLOCKS AUTOMATIC IRT / ANGELCORE MUSIC PLAYBACK!)
@@ -2700,7 +2701,7 @@
       const label = Object.assign(document.createElement("b"), { textContent: opened ? "OPENED ✓" : "OPEN ↗" });
       row.className = "drive-kill"; row.href = repo.url; row.target = "_blank"; row.rel = "noopener noreferrer";
       row.append(`✕ ${repo.name}`, label);
-      driveKills.append(row);
+      if (driveOpens) driveKills.append(row); // with opening off, the list of links stays out of the way
       while (driveKills.children.length > 5) driveKills.firstChild.remove();
       showBanner(`✕ TOWER DESTROYED // ${repo.name.toUpperCase()}`, 2200);
       updateDriveCount();
@@ -2718,6 +2719,7 @@
       const button = document.getElementById("drive-opens"), key = /Mac/.test(navigator.platform) ? "⌘+CLICK" : "CTRL+CLICK";
       button.textContent = on ? "↗ OPEN REPO ON" : "↗ OPEN REPO OFF";
       button.classList.toggle("active", on);
+      if (!on) driveKills.replaceChildren();
       document.getElementById("drive-click-line").innerHTML = on
         ? `Shoot a tower to open its repo<span class="drive-mouse"> · <b class="drive-key">MIDDLE-CLICK</b> or <b class="drive-key">${key}</b> opens it in a background tab</span>`
         : "Shoot freely, nothing opens";
