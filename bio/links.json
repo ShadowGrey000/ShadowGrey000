@@ -16,29 +16,53 @@
       "connect · watch · build"
     ]
   },
+  "about": {
+    "kicker": "ABOUT // SHADOW",
+    "headline": "Vibe Coding ^_^ · gaming · content",
+    "summary": "Building fast native Rust tools, GLSL shaders, and dark square TUI themes—plus gaming, making content, and hanging out online.",
+    "cards": [
+      {
+        "kicker": "IDENTITY // FOCUS",
+        "badge": "LIVE",
+        "title": "Creator · Gamer · Dev",
+        "desc": "Native desktop tools, custom dark TUIs, shaders, clips, and late-night builds."
+      },
+      {
+        "kicker": "SYSTEM // STATUS",
+        "badge": "24/7",
+        "title": "Unified Personal Hub",
+        "desc": "Real-time Discord & Spotify presence synced live across 5 switchable accents."
+      }
+    ]
+  },
   "contact": [
     {
       "label": "Discord",
       "sub": ".grey_shadow.",
+      "detail": "Fastest replies, voice chats & live activity status.",
       "url": "https://discord.com/users/534623987406340106",
       "copy": ".grey_shadow.",
-      "icon": "discord"
+      "icon": "discord",
+      "featured": true
     },
     {
       "label": "GitHub",
       "sub": "@ShadowGrey000",
+      "detail": "Open-source Rust apps, browser extensions & themes.",
       "url": "https://github.com/ShadowGrey000",
       "icon": "github"
     },
     {
       "label": "Email",
-      "sub": "add your email in bio/links.json",
+      "sub": "coming soon",
+      "detail": "Direct inbox for collabs, feedback & inquiries.",
       "url": "",
       "icon": "email"
     },
     {
       "label": "Instagram DMs",
-      "sub": "add handle in bio/links.json",
+      "sub": "coming soon",
+      "detail": "Quick direct messages and social updates.",
       "url": "",
       "icon": "instagram"
     }
@@ -46,25 +70,29 @@
   "content": [
     {
       "label": "YouTube",
-      "sub": "add channel URL in bio/links.json",
+      "sub": "coming soon",
+      "detail": "Long-form videos, showcases, setups & edits.",
       "url": "",
       "icon": "youtube"
     },
     {
       "label": "TikTok",
-      "sub": "add profile URL in bio/links.json",
+      "sub": "coming soon",
+      "detail": "Fast clips, gaming highlights & clean setups.",
       "url": "",
       "icon": "tiktok"
     },
     {
       "label": "Instagram",
-      "sub": "add profile URL in bio/links.json",
+      "sub": "coming soon",
+      "detail": "Reels, visual drops & behind-the-scenes posts.",
       "url": "",
       "icon": "instagram"
     },
     {
       "label": "Twitch / Streams",
-      "sub": "add channel URL in bio/links.json",
+      "sub": "coming soon",
+      "detail": "Live gaming sessions & late-night vibe coding.",
       "url": "",
       "icon": "twitch"
     }
