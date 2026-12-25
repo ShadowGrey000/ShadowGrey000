@@ -1538,6 +1538,11 @@
     let toastTimer = null, bgShockwaves = [], bgGridPings = [];
     let tiltX = 0, tiltY = 0, targetTiltX = 0, targetTiltY = 0;
 
+    // Ad blockers such as AdGuard refuse every window.open, but let a link through, so this clicks one.
+    function openTab(url) {
+      Object.assign(document.createElement("a"), { href: url, target: "_blank", rel: "noopener noreferrer" }).click();
+    }
+
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.add("show");
@@ -2668,7 +2673,7 @@
     orbCanvas.addEventListener("pointerleave", () => { omx = -999; omy = -999; starTip.style.display = "none"; document.getElementById("orb-hover-name").textContent = "READY"; });
     orbCanvas.addEventListener("click", () => {
       if (hoveredRepo) {
-        if (hoveredRepo.url) window.open(hoveredRepo.url, "_blank", "noopener,noreferrer");
+        if (hoveredRepo.url) openTab(hoveredRepo.url);
         else flyTo(hoveredRepo.target ? 5 : 4);
       }
     });
@@ -2711,22 +2716,32 @@
       }, 700);
     }
 
-    // A browser allows one new tab per click, so after quick shots, or with a strict pop-up blocker, it refuses.
-    // The next click on the scene then opens that repo instead of firing.
+    // A browser allows only one new tab per click, so quick shots can be refused. Nothing reports
+    // that, but an opened tab takes the focus: if this page keeps it, the next click on the scene is the link.
     function openRepo(repo, label) {
-      clearTimeout(blockedTimer); blockedRepo = null;
-      const tab = window.open(repo.url, "_blank");
-      if (tab) { tab.opener = null; label.textContent = "OPENED ✓"; lockBanner.classList.remove("show"); return; }
-      blockedRepo = { repo, label };
-      blockedTimer = setTimeout(() => { blockedRepo = null; }, 6000);
-      const text = `TAB BLOCKED // CLICK TO OPEN ${repo.name.toUpperCase()}`;
-      driveClean ? showToast(text) : showBanner(text, 6000);
+      const session = driveSession;
+      let left = false;
+      const leave = () => { left = true; };
+      window.addEventListener("blur", leave); document.addEventListener("visibilitychange", leave);
+      openTab(repo.url);
+      setTimeout(() => {
+        window.removeEventListener("blur", leave); document.removeEventListener("visibilitychange", leave);
+        if (session !== driveSession || !driveOpens) return;
+        if (left) { label.textContent = "OPENED ✓"; return; }
+        clearTimeout(blockedTimer);
+        blockedRepo = { repo, label };
+        blockedTimer = setTimeout(() => { blockedRepo = null; }, 6000);
+        const text = `TAB BLOCKED // CLICK TO OPEN ${repo.name.toUpperCase()}`;
+        driveClean ? showToast(text) : showBanner(text, 6000);
+      }, 500);
     }
-    ovDrive.addEventListener("click", (e) => {
-      if (!blockedRepo || e.target.closest("button, .drive-panel, .drive-kill")) return;
-      e.preventDefault(); e.stopPropagation();
-      openRepo(blockedRepo.repo, blockedRepo.label);
-    }, true);
+    driveAim.addEventListener("click", (e) => {
+      if (!blockedRepo) return;
+      e.stopImmediatePropagation(); // the browser follows the link itself
+      driveAim.href = blockedRepo.repo.url;
+      blockedRepo.label.textContent = "OPENED ✓";
+      blockedRepo = null; clearTimeout(blockedTimer); lockBanner.classList.remove("show");
+    });
 
     function setDriveOpens(on) {
       driveOpens = on;
@@ -2793,7 +2808,7 @@
       driveInput.throttle = (keysDown.KeyW || keysDown.ArrowUp ? 1 : 0) - (keysDown.KeyS || keysDown.ArrowDown ? 1 : 0);
       driveInput.overclock = driveWarp;
       if (!mainframe.frame(dt, driveInput, { hex: accentHex, rgb: accentRgb, playing: musicPlaying })) { closeDrive(); showToast("GPU RESET // LAUNCH MAINFRAME AGAIN"); return; }
-      const url = mainframe.aimed?.repo.url;
+      const url = blockedRepo?.repo.url || mainframe.aimed?.repo.url;
       driveAim.hidden = !url;
       scopeCursor.classList.toggle("locked", Boolean(url));
       if (!driveOpens) driveAim.removeAttribute("href");
@@ -2925,7 +2940,7 @@
         { cat: "3D Mode", label: "Launch system24 Cyber-Grid Mainframe", run: () => openDrive() },
         { cat: "Music",   label: "Shuffle Random Track from Angelcore", run: () => playRandomAngelcore(true) },
         { cat: "View",    label: "Toggle Clean Mode (click empty space to exit)", run: () => setCleanMode(!cleanMode) },
-        ...livePublicRepos.map((r) => ({ cat: "GitHub", label: `Open ${r.name} ↗`, run: () => r.url && window.open(r.url, "_blank", "noopener,noreferrer") })),
+        ...livePublicRepos.map((r) => ({ cat: "GitHub", label: `Open ${r.name} ↗`, run: () => r.url && openTab(r.url) })),
         ...Object.keys(ACCENTS).map((k) => ({ cat: "Accent", label: `Switch system24 Accent → ${k.toUpperCase()}`, run: () => { applyAccent(k, true); localStorage.setItem("s24:bio:accent", k); } })),
       ];
     }
