@@ -219,6 +219,19 @@
       html.custom-cursor .hd-reticle { display: block; }
     }
 
+    /* Inside the Mainframe the cursor is a rifle scope: grey while searching, accent when a tower is locked. */
+    .hd-cursor .scope { display: none; }
+    html.driving #cursor-canvas, html.driving .hd-reticle, html.driving .hd-cursor .arrow { display: none !important; }
+    html.driving .hd-cursor { filter: none; }
+    html.driving .hd-cursor .scope {
+      display: block; width: 132px; height: 132px; margin: -66px 0 0 -66px; transform-origin: 50% 50%;
+      color: #989898; transition: transform 110ms ease-out, color 110ms;
+    }
+    html.driving .hd-cursor.locked .scope { color: var(--accent); }
+    html.driving .hd-cursor.hovering .scope { transform: none; }
+    html.driving .hd-cursor.clicking .scope { transform: scale(1.14); }
+    html.driving .hd-cursor.over-ui .scope { transform: scale(0.34); color: var(--accent); }
+
     /* =========================================================================
        ENTER SCREEN (UNLOCKS AUTOMATIC IRT / ANGELCORE MUSIC PLAYBACK!)
        ========================================================================= */
@@ -821,6 +834,8 @@
     #drive-hud-canvas { z-index: 1; pointer-events: none; }
     .drive-aim { position: absolute; inset: 0; z-index: 1; }
     .drive-aim[hidden] { display: none; }
+    .drive-clean .drive-hud, .drive-clean .drive-lock-banner, .drive-clean #drive-hud-canvas { display: none; }
+    .drive-buttons { display: flex; gap: 6px; align-items: center; pointer-events: auto; flex-wrap: wrap; }
     .drive-key { color: var(--accent); }
     #drive-vel, #drive-node-count { white-space: nowrap; }
     @media (hover: none) { .drive-mouse { display: none; } }
@@ -909,7 +924,16 @@
   <canvas id="cursor-canvas" aria-hidden="true"></canvas>
   <div class="hd-reticle" id="hd-reticle" aria-hidden="true"></div>
   <div class="hd-cursor" id="hd-cursor" aria-hidden="true">
-    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
+    <svg class="scope" viewBox="0 0 132 132" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="66" cy="66" r="63" stroke="#0c0c0c" stroke-width="5" opacity="0.7"/>
+      <circle cx="66" cy="66" r="63" stroke-width="1.6"/>
+      <circle cx="66" cy="66" r="57" stroke-width="0.8" opacity="0.4"/>
+      <path d="M3 66H30M102 66H129M66 102V129" stroke-width="3.4"/>
+      <path d="M66 3V60M30 66H60M72 66H102M66 72V102" stroke-width="1"/>
+      <path d="M39 62.5V69.5M48 62.5V69.5M84 62.5V69.5M93 62.5V69.5M62.5 39H69.5M62.5 48H69.5M61 81H71M62.5 90H69.5" stroke-width="1"/>
+      <rect x="64.6" y="64.6" width="2.8" height="2.8" fill="#dadada" stroke="none"/>
+    </svg>
+    <svg class="arrow" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
       <polygon points="2,2 2,24 8.5,18.2 13,26 16.4,24.2 11.9,16.5 21,16.5" fill="#0c0c0c" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="miter"/>
       <polygon points="4.5,6.2 4.5,18.4 8.4,14.8 15.2,14.8" fill="var(--accent)" opacity="0.26"/>
     </svg>
@@ -1285,8 +1309,8 @@
       <div class="drive-row">
         <div class="drive-panel">
           <div style="color:var(--accent);font-weight:700">SYSTEM24 // CYBER-GRID MAINFRAME</div>
-          <div style="color:var(--muted);margin-top:2px"><span class="drive-mouse">Mouse / WASD to steer · SPACE overclock · </span>CLICK a tower to fire</div>
-          <div class="drive-mouse" style="color:var(--muted);margin-top:2px"><b class="drive-key">MIDDLE-CLICK</b> or <b class="drive-key" id="drive-newtab-key">CTRL+CLICK</b> fires and opens the project in a background tab</div>
+          <div class="drive-mouse" style="color:var(--muted);margin-top:2px">Mouse / WASD steer · <b class="drive-key">SPACE</b> overclock · <b class="drive-key">H</b> hide UI · <b class="drive-key">O</b> open repo · <b class="drive-key">C</b> colour</div>
+          <div style="color:var(--muted);margin-top:2px" id="drive-click-line"></div>
           <div style="color:var(--dim);margin-top:3px" id="drive-music-line">♫ Standby · Angelcore / Live IRT</div>
         </div>
         <div class="drive-radar-wrap" title="Live Tactical Grid Radar">
@@ -1294,11 +1318,14 @@
         </div>
       </div>
       <div class="drive-row" style="align-items:flex-end">
-        <div style="display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap">
+        <div class="drive-buttons">
           <button type="button" class="hud-btn primary" id="drive-warp">▲ OVERCLOCK</button>
           <button type="button" class="hud-btn" id="drive-audio">♫ MUSIC</button>
           <button type="button" class="hud-btn" id="drive-shuffle">⏭ SHUFFLE</button>
           <button type="button" class="hud-btn" id="drive-sfx">◉ SFX ON</button>
+          <button type="button" class="hud-btn" id="drive-opens" title="Open the repo page of every tower you shoot (O)"></button>
+          <button type="button" class="hud-btn" id="drive-hide" title="Hide everything but the scope (H)">▢ HIDE UI</button>
+          <div class="swatches" id="drive-swatches" role="group" aria-label="Accent colour"></div>
           <button type="button" class="hud-btn" id="drive-exit">[ESC // DISCONNECT]</button>
         </div>
         <div class="drive-side">
@@ -1402,6 +1429,8 @@
     let liveApps = [...FALLBACK_GITHUB_APPS, ...PRIVATE_GITHUB_APPS];
     let liveThemes = [...FALLBACK_THEME_REPOS, ...PRIVATE_THEME_SUITE];
     let livePublicRepos = [...FALLBACK_GITHUB_APPS, ...FALLBACK_THEME_REPOS];
+    let recentCommits = {}; // full repo name → commits in the last 30 days, empty until /api/commits answers
+    const towerRepos = () => livePublicRepos.map((r) => ({ ...r, commits: recentCommits[r.url.split("/").pop()] }));
 
     /* 8 UNIQUE FREE-CARD 3D TRANSITIONS — ONE PER PAGE */
     const TRANSITIONS = {
@@ -1535,24 +1564,27 @@
       document.documentElement.style.setProperty("--accent-bg", a.bg);
       bgLayer.style.backgroundImage = `url('/bio/assets/background-${key}.png?v=2')`;
       updateFavicon(a.hex);
-      swWrap.querySelectorAll(".sw").forEach((b) => b.classList.toggle("active", b.dataset.key === key));
+      document.querySelectorAll(".sw").forEach((b) => b.classList.toggle("active", b.dataset.key === key));
       if (burst) {
         bgShockwaves.push({ size: 80, alpha: 0.58, speed: 28 });
         spawnStars(28);
       }
     }
-    Object.entries(ACCENTS).forEach(([k, a]) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "sw"; b.dataset.key = k; b.title = `Accent: ${a.label}`;
-      b.style.setProperty("--sw", a.hex); b.style.setProperty("--sw-bg", a.bg);
-      b.innerHTML = "<i></i>";
-      b.onclick = () => {
-        applyAccent(k, true);
-        localStorage.setItem("s24:bio:accent", k);
-        showToast(`ACCENT // ${k.toUpperCase()}`);
-      };
-      swWrap.appendChild(b);
-    });
+    function pickAccent(key) {
+      applyAccent(key, !driveOpen);
+      localStorage.setItem("s24:bio:accent", key);
+      showToast(`ACCENT // ${key.toUpperCase()}`);
+    }
+    for (const wrap of [swWrap, document.getElementById("drive-swatches")]) {
+      for (const [k, a] of Object.entries(ACCENTS)) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "sw"; b.dataset.key = k; b.title = `Accent: ${a.label}`;
+        b.style.setProperty("--sw", a.hex); b.style.setProperty("--sw-bg", a.bg);
+        b.innerHTML = "<i></i>";
+        b.onclick = () => pickAccent(k);
+        wrap.appendChild(b);
+      }
+    }
 
     /* ---------- Clean Mode: NO exit button — Click empty space to exit! ---------- */
     function setCleanMode(on) {
@@ -1855,7 +1887,7 @@
         const phi = Math.acos(1 - 2 * (idx + 0.5) / n), th = idx * 2.399;
         orbPts[idx] = { x: Math.sin(phi)*Math.cos(th)*1.06, y: Math.cos(phi)*0.95, z: Math.sin(phi)*Math.sin(th)*1.06, repo: r };
       });
-      mainframe?.setRepos(livePublicRepos).then(updateDriveCount);
+      mainframe?.setRepos(towerRepos()).then(updateDriveCount);
     }
 
     async function fetchLiveGitHub(forceRefresh = false) {
@@ -1957,6 +1989,14 @@
       } catch {
         paintGitHubStats(GH_FALLBACK, false);
       }
+    }
+    async function fetchRecentCommits() {
+      try {
+        const res = await fetch("/api/commits"), data = res.ok ? await res.json() : null;
+        if (!data?.commits) return; // towers then go by stars alone
+        recentCommits = data.commits;
+        mainframe?.setRepos(towerRepos());
+      } catch {}
     }
     document.getElementById("gh-refresh").onclick = () => { fetchLiveGitHub(true); showToast("SYNCING LIVE GITHUB API..."); };
 
@@ -2638,9 +2678,9 @@
     const ovDrive = document.getElementById("ov-drive"), driveAim = document.getElementById("drive-aim"), driveKills = document.getElementById("drive-kills");
     const lockBanner = document.getElementById("drive-lock-banner"), driveCount = document.getElementById("drive-node-count");
     const keysDown = {}, driveInput = { steerX: 0, steerY: 0, strafe: 0, throttle: 0, overclock: false, pointer: null };
-    let mainframe = null, driveSession = 0, driveSfx = true, bannerTimer = null;
-    const openedRepos = new Set();
-    document.getElementById("drive-newtab-key").textContent = /Mac/.test(navigator.platform) ? "⌘+CLICK" : "CTRL+CLICK";
+    let mainframe = null, driveSession = 0, driveSfx = true, bannerTimer = null, driveClean = false, driveTouch = false;
+    let driveOpens = localStorage.getItem("s24:drive:opens") !== "0";
+    const openedRepos = new Set(), reposToOpen = new Set(), scopeCursor = document.getElementById("hd-cursor");
     rebuildConstellation();
 
     function showBanner(text, ms = 0) {
@@ -2656,13 +2696,38 @@
     }
 
     function logKill(repo) {
-      const opened = openedRepos.delete(repo.name), row = document.createElement("a");
+      const opened = openedRepos.delete(repo.name), row = document.createElement("a"), session = driveSession;
+      const label = Object.assign(document.createElement("b"), { textContent: opened ? "OPENED ✓" : "OPEN ↗" });
       row.className = "drive-kill"; row.href = repo.url; row.target = "_blank"; row.rel = "noopener noreferrer";
-      row.append(`✕ ${repo.name}`, Object.assign(document.createElement("b"), { textContent: opened ? "OPENED ✓" : "OPEN ↗" }));
+      row.append(`✕ ${repo.name}`, label);
       driveKills.append(row);
       while (driveKills.children.length > 5) driveKills.firstChild.remove();
       showBanner(`✕ TOWER DESTROYED // ${repo.name.toUpperCase()}`, 2200);
       updateDriveCount();
+      // Leave time to see the tower fall, but stay inside the few seconds a browser lets a click open a tab.
+      if (reposToOpen.delete(repo.name)) setTimeout(() => {
+        if (session !== driveSession || !driveOpens) return;
+        const tab = window.open(repo.url, "_blank");
+        if (tab) { tab.opener = null; label.textContent = "OPENED ✓"; }
+      }, 1000);
+    }
+
+    function setDriveOpens(on) {
+      driveOpens = on;
+      localStorage.setItem("s24:drive:opens", on ? "1" : "0");
+      const button = document.getElementById("drive-opens"), key = /Mac/.test(navigator.platform) ? "⌘+CLICK" : "CTRL+CLICK";
+      button.textContent = on ? "↗ OPEN REPO ON" : "↗ OPEN REPO OFF";
+      button.classList.toggle("active", on);
+      document.getElementById("drive-click-line").innerHTML = on
+        ? `Shoot a tower to open its repo<span class="drive-mouse"> · <b class="drive-key">MIDDLE-CLICK</b> or <b class="drive-key">${key}</b> opens it in a background tab</span>`
+        : "Shoot freely, nothing opens";
+    }
+    setDriveOpens(driveOpens);
+
+    function setDriveClean(on) {
+      driveClean = on;
+      ovDrive.classList.toggle("drive-clean", on);
+      if (on) showToast(driveTouch ? "CLEAN VIEW // TAP THE SKY TO EXIT" : "CLEAN VIEW // PRESS H TO EXIT");
     }
 
     async function openDrive() {
@@ -2670,7 +2735,8 @@
       const session = ++driveSession;
       driveOpen = true;
       ovDrive.classList.add("open");
-      driveKills.replaceChildren(); openedRepos.clear();
+      driveKills.replaceChildren(); openedRepos.clear(); reposToOpen.clear();
+      document.documentElement.classList.add("driving");
       showBanner("◌ ENTERING SECTOR...");
       const canvas = document.createElement("canvas");
       canvas.id = "drive-canvas";
@@ -2679,7 +2745,7 @@
         const { createMainframe } = await import("/bio/mainframe.js");
         if (session !== driveSession) return;
         const engine = await createMainframe({ canvas, hud: document.getElementById("drive-hud-canvas"), radar: document.getElementById("radar-canvas"), onImpact: logKill });
-        await engine.setRepos(livePublicRepos);
+        await engine.setRepos(towerRepos());
         if (session !== driveSession) { engine.dispose(); return; }
         engine.sound.enabled = driveSfx;
         mainframe = engine;
@@ -2699,6 +2765,9 @@
       ovDrive.classList.remove("open");
       lockBanner.classList.remove("show");
       driveAim.hidden = true; driveInput.pointer = null;
+      setDriveClean(false);
+      document.documentElement.classList.remove("driving");
+      scopeCursor.classList.remove("locked", "over-ui");
     }
 
     function drawDrive(dt) {
@@ -2709,7 +2778,9 @@
       if (!mainframe.frame(dt, driveInput, { hex: accentHex, rgb: accentRgb, playing: musicPlaying })) { closeDrive(); showToast("GPU RESET // LAUNCH MAINFRAME AGAIN"); return; }
       const url = mainframe.aimed?.repo.url;
       driveAim.hidden = !url;
-      if (url && driveAim.getAttribute("href") !== url) driveAim.href = url;
+      scopeCursor.classList.toggle("locked", Boolean(url));
+      if (!driveOpens) driveAim.removeAttribute("href");
+      else if (url && driveAim.getAttribute("href") !== url) driveAim.href = url;
     }
 
     function toggleOverclock() {
@@ -2729,29 +2800,35 @@
       e.currentTarget.textContent = driveSfx ? "◉ SFX ON" : "○ SFX OFF";
     };
 
+    document.getElementById("drive-opens").onclick = () => setDriveOpens(!driveOpens);
+    document.getElementById("drive-hide").onclick = () => setDriveClean(true);
+    ovDrive.addEventListener("click", (e) => {
+      if (e.detail) e.target.closest("button")?.blur(); // or SPACE would press it again
+      if (driveClean && driveTouch && e.target !== driveAim) setDriveClean(false); // no H key on a phone
+    });
+
     function steerDrive(e) {
+      driveTouch = e.pointerType === "touch";
       const r = ovDrive.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
       driveInput.steerX = (x / r.width - 0.5) * 2;
       driveInput.steerY = (y / r.height - 0.5) * 2;
-      driveInput.pointer = e.target.closest("button, .drive-panel, .drive-kill") ? null : { x, y };
+      const overUi = Boolean(e.target.closest("button, .drive-panel, .drive-kill, .swatches"));
+      scopeCursor.classList.toggle("over-ui", overUi);
+      driveInput.pointer = overUi ? null : { x, y };
     }
     ovDrive.addEventListener("pointermove", steerDrive);
     ovDrive.addEventListener("pointerdown", steerDrive);
     ovDrive.addEventListener("mousedown", (e) => { if (e.button === 1) e.preventDefault(); });
 
     // Browsers only open a tab behind the current one for a real middle-click or Ctrl/Cmd+click on a real
-    // link, so the aimed tower is that link. A plain click just fires: opening from it would switch tabs.
-    function shoot(opensTab) {
-      const tower = mainframe?.aimed;
-      if (!mainframe?.fire(tower)) return;
-      if (opensTab) openedRepos.add(tower.repo.name);
+    // link, so the aimed tower is that link. A plain click opens the repo itself, once the tower is down.
+    function shoot(e, background) {
+      const tower = mainframe?.aimed, fired = mainframe?.fire(tower);
+      if (!background || !driveOpens) e.preventDefault();
+      if (fired && driveOpens) (background ? openedRepos : reposToOpen).add(tower.repo.name);
     }
-    driveAim.addEventListener("click", (e) => {
-      const opensTab = e.ctrlKey || e.metaKey;
-      if (!opensTab) e.preventDefault();
-      shoot(opensTab);
-    });
-    driveAim.addEventListener("auxclick", (e) => { if (e.button === 1) shoot(true); });
+    driveAim.addEventListener("click", (e) => shoot(e, e.ctrlKey || e.metaKey));
+    driveAim.addEventListener("auxclick", (e) => { if (e.button === 1) shoot(e, true); });
 
     /* ---------- Seamless 3D Scroll Controls ---------- */
     function flyTo(z) {
@@ -2855,10 +2932,15 @@
         return;
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); ovCmd.classList.contains("open") ? closeCmd() : openCmd(); return; }
+      if (e.key === "Escape" && driveOpen && driveClean) { setDriveClean(false); return; }
       if (e.key === "Escape") { if (cleanMode) setCleanMode(false); closeCmd(); closeDrive(); closeIntro(); return; }
       if (document.activeElement && document.activeElement.tagName === "INPUT") return;
       if (driveOpen) {
         if (e.code === "Space") { e.preventDefault(); toggleOverclock(); }
+        if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.code === "KeyH") setDriveClean(!driveClean);
+        else if (e.code === "KeyO") { setDriveOpens(!driveOpens); showToast(driveOpens ? "OPEN REPO // ON" : "OPEN REPO // OFF"); }
+        else if (e.code === "KeyC") { const keys = Object.keys(ACCENTS); pickAccent(keys[(keys.indexOf(curAccent) + 1) % keys.length]); }
         return;
       }
       if (e.key === "ArrowDown" || e.key === "PageDown") { e.preventDefault(); flyTo(Math.min(MAX_Z, Math.round(targetZ) + 1)); }
@@ -3099,6 +3181,7 @@
       pollLanyard();
       setInterval(pollLanyard, 12000);
       fetchLiveGitHub();
+      fetchRecentCommits();
 
       try {
         const res = await fetch("/bio/links.json?v=4");

@@ -318,36 +318,74 @@ function skyGeometry() {
 
 /* ------------------------------------------------------------------ sound */
 
+// Everything is synthesised in layers, varies a little each time, and shares one valley-sized echo.
 function createSound() {
-  let ctx = null, out = null, noise = null;
+  let ctx = null, dry = null, echo = null, noise = null;
+  const vary = (v, by = 0.1) => v * rand(1 - by, 1 + by);
   const ready = () => {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const squash = ctx.createDynamicsCompressor();
-      out = ctx.createGain(); out.gain.value = 0.32; out.connect(squash); squash.connect(ctx.destination);
-      noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const rate = ctx.sampleRate, limiter = ctx.createDynamicsCompressor(), volume = ctx.createGain(), drive = ctx.createWaveShaper();
+      limiter.threshold.value = -9; limiter.knee.value = 6; limiter.ratio.value = 14; limiter.attack.value = 0.002; limiter.release.value = 0.22;
+      volume.gain.value = 0.85; drive.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 2.2)); // grit on the loud parts
+      dry = ctx.createGain(); dry.gain.value = 0.6; dry.connect(drive).connect(limiter).connect(volume).connect(ctx.destination);
+      noise = ctx.createBuffer(1, rate * 2, rate);
       const data = noise.getChannelData(0);
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const room = ctx.createBuffer(2, Math.floor(rate * 2.6), rate), convolver = ctx.createConvolver();
+      for (let c = 0; c < 2; c++) {
+        const wall = room.getChannelData(c); let soft = 0;
+        for (let i = 0; i < wall.length; i++) { const t = i / wall.length; soft += (Math.random() * 2 - 1 - soft) * (0.5 - 0.42 * t); wall[i] = soft * (1 - t) ** 3.2; } // darker as it fades
+        for (const [at, level] of [[0.11, 0.7], [0.19, 0.5], [0.31, 0.35]]) { const from = Math.floor((at + c * 0.017) * rate); for (let i = 0; i < 500; i++) wall[from + i] += (Math.random() * 2 - 1) * level * (1 - i / 500); } // slaps off the mountains
+      }
+      convolver.buffer = room; echo = ctx.createGain(); echo.connect(convolver).connect(limiter);
     }
     if (ctx.state === "suspended") ctx.resume();
   };
-  const hiss = (type, from, to, length, level, pan, attack = 0.01) => {
-    const t = ctx.currentTime, src = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain(), side = ctx.createStereoPanner();
-    src.buffer = noise; src.loop = true; filter.type = type; filter.Q.value = 0.8;
-    filter.frequency.setValueAtTime(from, t); filter.frequency.exponentialRampToValueAtTime(to, t + length);
+  const voice = (source, { at, length, level, attack = 0.002, pan = 0, wet = 0 }) => {
+    const gain = ctx.createGain(), side = ctx.createStereoPanner(), t = ctx.currentTime + at;
     gain.gain.setValueAtTime(0.0001, t); gain.gain.exponentialRampToValueAtTime(level, t + attack); gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
-    side.pan.value = pan; src.connect(filter).connect(gain).connect(side).connect(out); src.start(t, Math.random()); src.stop(t + length + 0.05);
+    side.pan.value = clamp(pan, -1, 1); source.connect(gain).connect(side).connect(dry);
+    if (wet) { const send = ctx.createGain(); send.gain.value = wet; side.connect(send).connect(echo); }
+    return t;
   };
-  const thump = (from, to, length, level) => {
-    const t = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
-    osc.frequency.setValueAtTime(from, t); osc.frequency.exponentialRampToValueAtTime(to, t + length * 0.6);
-    gain.gain.setValueAtTime(level, t); gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
-    osc.connect(gain).connect(out); osc.start(t); osc.stop(t + length + 0.05);
+  const hiss = (type, from, to, length, level, { at = 0, q = 0.7, sweep = length, ...rest } = {}) => {
+    const src = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), t = voice(filter, { at, length, level, ...rest });
+    src.buffer = noise; src.loop = true; filter.type = type; filter.Q.value = q;
+    filter.frequency.setValueAtTime(from, t); filter.frequency.exponentialRampToValueAtTime(to, t + sweep);
+    src.connect(filter); src.start(t, Math.random()); src.stop(t + length + 0.05);
+  };
+  const tone = (from, to, length, level, { type = "sine", at = 0, sweep = length * 0.6, ...rest } = {}) => {
+    const osc = ctx.createOscillator(), t = voice(osc, { at, length, level, ...rest });
+    osc.type = type; osc.frequency.setValueAtTime(from, t); osc.frequency.exponentialRampToValueAtTime(to, t + sweep);
+    osc.start(t); osc.stop(t + length + 0.05);
   };
   return {
-    enabled: true,
-    launch(pan) { if (!this.enabled) return; ready(); hiss("bandpass", 420, 2400, 0.85, 0.4, pan, 0.04); thump(150, 60, 0.22, 0.3); },
-    blast(pan, near) { if (!this.enabled) return; ready(); hiss("lowpass", 4200, 90, 1.7, 1.0 * near, pan); thump(120, 30, 1.2, 1.2 * near); },
+    enabled: true, ready,
+    // A rifle crack with a chest thump, then the missile tearing away for as long as it flies.
+    launch(pan, flight) {
+      if (!this.enabled) return; ready();
+      hiss("highpass", vary(2600), 1400, 0.09, 2.6, { attack: 0.0008, pan: pan * 0.5, wet: 0.5 });
+      hiss("lowpass", vary(3800), 260, 0.3, 2.4, { pan: pan * 0.5, wet: 0.4 });
+      tone(vary(210), 44, 0.24, 1.3, { sweep: 0.09, wet: 0.15 });
+      hiss("bandpass", vary(1900), 420, flight * 1.3, 1.1, { at: 0.03, q: 1.3, attack: flight * 0.25, pan, wet: 0.25 });
+      tone(vary(330), 95, flight, 0.09, { type: "sawtooth", at: 0.03, attack: 0.05, sweep: flight, pan });
+    },
+    // Crack, two booms, a long sub drop and rumble, then the pieces landing. Far towers lose their top end.
+    blast(pan, near) {
+      if (!this.enabled) return; ready();
+      const bright = 0.25 + 0.75 * near;
+      hiss("highpass", vary(1800), 900, 0.09, 1.5 * near * near, { attack: 0.0008, pan, wet: 0.5 });
+      hiss("lowpass", vary(7000) * bright, 130, 1.1, 1.7 * near, { sweep: 0.7, pan, wet: 0.55 });
+      hiss("lowpass", vary(1500) * bright, 70, 1.5, 1.2 * near, { at: vary(0.1, 0.25), attack: 0.012, pan: -pan * 0.5, wet: 0.4 });
+      tone(vary(125), 27, 1.7, 1.7 * near, { sweep: 0.5, wet: 0.1 });
+      hiss("lowpass", 170, 45, 3.2, 1.3 * near, { at: 0.08, attack: 0.18 });
+      for (let i = 0; i < 26; i++) {
+        const at = 0.25 + Math.random() ** 1.5 * 2.1, level = rand(0.05, 0.22) * near * (1 - at * 0.3), side = pan + rand(-0.6, 0.6);
+        if (i % 3) hiss("bandpass", rand(500, 2600), rand(300, 900), rand(0.03, 0.09), level * 1.8, { at, q: 3, pan: side, wet: 0.35 });
+        else tone(rand(900, 2600), rand(700, 1500), rand(0.05, 0.14), level * 0.35, { type: "triangle", at, pan: side, wet: 0.5 });
+      }
+    },
     close() { ctx?.close(); },
   };
 }
@@ -410,15 +448,19 @@ export async function createMainframe({ canvas, hud, radar, onImpact }) {
 
   const loadData = () => (dataPromise ??= fetch("/bio/mainframe-data.json").then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => d || { logos: {}, code: {} }));
 
+  // Stars and the last 30 days of commits make a tower taller, measured against the busiest repo.
+  const activity = (repo) => 2 * (repo.stars || 0) + (repo.commits || 0);
+
   async function setRepos(repos) {
     const job = ++artJob, data = await loadData();
     const icons = await Promise.all(repos.map((r) => (data.logos[r.name] ? loadImage(`/bio/assets/logos/${data.logos[r.name]}`) : null)));
     await document.fonts?.ready;
     if (job !== artJob) return;
-    const previous = new Map(towers.map((t) => [t.repo.name, t])), span = Math.max(repos.length * TOWER_GAP, 88);
+    const previous = new Map(towers.map((t) => [t.repo.name, t])), span = Math.max(repos.length * TOWER_GAP, 88), busiest = Math.max(1, ...repos.map(activity));
     towers = repos.map((repo, i) => {
       const old = previous.get(repo.name), lane = i % 2 ? 1 : -1;
-      return { repo, layer: i, icon: icons[i], seed: ((i * 37 + 13) % 97) / 97, x: lane * (3.15 + ((i * 2) % 3) * 0.85), z: old ? old.z : 11 + i * (span / repos.length), span, w: TOWER_WIDTH, h: TOWER_WIDTH * (2.55 + ((i * 5) % 4) * 0.22), alive: old ? old.alive : true, doomed: old ? old.doomed : false, kills: old ? old.kills : 0, lock: 0, box: null };
+      const height = TOWER_WIDTH * (1.9 + 2.5 * (activity(repo) / busiest) ** 0.7);
+      return { repo, layer: i, icon: icons[i], seed: ((i * 37 + 13) % 97) / 97, x: lane * (3.15 + ((i * 2) % 3) * 0.85), z: old ? old.z : 11 + i * (span / repos.length), span, w: TOWER_WIDTH, h: old ? old.h : height, height, alive: old ? old.alive : true, doomed: old ? old.doomed : false, kills: old ? old.kills : 0, lock: 0, box: null };
     });
     for (const m of missiles) m.target = towers.find((t) => t.repo.name === m.target.repo.name) || m.target;
     for (const r of wrecks) r.layer = towers.find((t) => t.repo.name === r.tower.repo.name)?.layer ?? 0;
@@ -497,7 +539,7 @@ export async function createMainframe({ canvas, hud, radar, onImpact }) {
     tower.doomed = true; side = -side;
     const from = [cam.x + side * 0.62, cam.y - 0.62, 1.5], dist = Math.max(4, tower.z);
     missiles.push({ target: tower, t: 0, length: 0.62 + dist * 0.021, from, bend: [from[0] + side * 1.5, from[1] + 0.9, from[2] + dist * 0.38], pos: [...from], dir: [0, 0, 1], roll: 0 });
-    sound.launch(side * 0.35);
+    sound.launch(side * 0.35, missiles.at(-1).length);
     return true;
   }
 
@@ -600,7 +642,7 @@ export async function createMainframe({ canvas, hud, radar, onImpact }) {
     const shake = calm ? 0 : trauma * trauma, wob = performance.now() * 0.001;
     cam.jx = shake * 0.1 * (Math.sin(wob * 47) + Math.sin(wob * 71 + 2)); cam.jy = shake * 0.07 * (Math.sin(wob * 53 + 1) + Math.sin(wob * 83)) + Math.sin(time * 0.5) * 0.03;
 
-    for (const t of towers) { t.z -= moved; if (t.z < -2) { t.z += t.span; t.alive = true; } }
+    for (const t of towers) { t.h += (t.height - t.h) * (1 - Math.exp(-dt * 1.6)); t.z -= moved; if (t.z < -2) { t.z += t.span; t.alive = true; } }
     for (const w of waves) { w.age += dt; w.z -= moved; }
     for (let i = missiles.length - 1; i >= 0; i--) if (flyMissile(missiles[i], dt, moved)) detonate(missiles.splice(i, 1)[0].target);
     updateWrecks(dt, moved); updateParticles(dt, moved);
@@ -677,7 +719,8 @@ export async function createMainframe({ canvas, hud, radar, onImpact }) {
     const corners = (x0, y0, x1, y1, n) => { c.beginPath(); for (const [x, y, sx, sy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) { c.moveTo(x + sx * n, y); c.lineTo(x, y); c.lineTo(x, y + sy * n); } c.stroke(); };
     if (aimed?.box) {
       const { x0, x1, y0, y1 } = aimed.box, pad = 9 + (1 - aimed.lock) * 22; c.strokeStyle = ink(0.3 + 0.7 * aimed.lock); corners(x0 - pad, y0 - pad, x1 + pad, y1 + pad, clamp((x1 - x0) * 0.2, 8, 22));
-      const stats = `★ ${aimed.repo.stars ?? 0} · ${aimed.repo.lang || "Code"} · ${Math.round(aimed.z * 4)}m`, width = Math.max(c.measureText(aimed.repo.name).width, c.measureText(stats).width) + 18;
+      const { stars, commits, lang } = aimed.repo, recent = commits == null ? "" : ` · ${commits} commit${commits === 1 ? "" : "s"}/30d`;
+      const stats = `★ ${stars ?? 0}${recent} · ${lang || "Code"} · ${Math.round(aimed.z * 4)}m`, width = Math.max(c.measureText(aimed.repo.name).width, c.measureText(stats).width) + 18;
       const right = x1 + pad + 12 + width < W, lx = right ? x1 + pad + 12 : x0 - pad - 12 - width, ly = clamp(y0 - pad, 130, H - 150);
       c.globalAlpha = aimed.lock; c.fillStyle = "#141414"; c.fillRect(lx, ly, width, 38); c.strokeStyle = "#323232"; c.lineWidth = 1; c.strokeRect(lx + 0.5, ly + 0.5, width - 1, 37);
       c.fillStyle = "#dadada"; c.fillText(aimed.repo.name, lx + 9, ly + 16); c.fillStyle = ink(1); c.fillText(stats, lx + 9, ly + 30); c.globalAlpha = 1;
@@ -708,6 +751,7 @@ export async function createMainframe({ canvas, hud, radar, onImpact }) {
   }
 
   resize();
+  sound.ready(); // building the echo takes a moment, so not on the first shot
   return {
     sound, setRepos, resize, fire,
     get aimed() { return aimed; },
