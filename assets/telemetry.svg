@@ -34,7 +34,7 @@
       <text x="392" y="89" text-anchor="end" fill="#cecece" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="12" font-weight="700">Rust Desktop · AI · Sec · TUI</text>
       <line x1="16" y1="96" x2="392" y2="96" stroke="#242424" stroke-dasharray="2 3"/>
       <text x="16" y="111" fill="#969696" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="12">public code</text>
-      <text x="392" y="111" text-anchor="end" fill="#cecece" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="12" font-weight="700">6.29 MB · 12 repos · 16 ★</text>
+      <text x="392" y="111" text-anchor="end" fill="#cecece" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="12" font-weight="700">6.29 MB · 11 repos · 16 ★</text>
       <line x1="16" y1="118" x2="392" y2="118" stroke="#242424" stroke-dasharray="2 3"/>
       <text x="16" y="133" fill="#969696" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="12">commits</text>
       <text x="392" y="133" text-anchor="end" fill="#cecece" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="12" font-weight="700">SSH-Signed · Active</text>
