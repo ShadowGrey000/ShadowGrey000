@@ -78,6 +78,7 @@
       background-image: url('/bio/assets/background-cyan.png?v=2');
       background-size: cover;
       background-position: center;
+      opacity: 0.54;
       transition: background-image 280ms ease;
     }
     .bg-mouse-glow {
@@ -1405,7 +1406,7 @@
         mouseGlowEl.style.transform = `translate3d(${mouse.x.toFixed(1)}px, ${mouse.y.toFixed(1)}px, 0)`;
 
         if (mouse.x >= minX - 240 && mouse.x <= maxX + 240 && mouse.y >= minY - 240 && mouse.y <= maxY + 240) {
-          illuminateGridField(mouse.x, mouse.y, step * (mouse.active ? 4.4 : 3.2), mouse.active ? 0.34 : 0.14, grooveW);
+          illuminateGridField(mouse.x, mouse.y, step * (mouse.active ? 4.2 : 3.0), mouse.active ? 0.17 : 0.06, grooveW);
         }
 
         // 2. Slow warm corner-bending light worms gliding strictly inside the wallpaper grid grooves
@@ -1468,7 +1469,7 @@
           nodesLit.set(key, next);
           const [c, r] = key.split(",").map(Number);
           const x = gx(c), y = gy(r);
-          const a = (next * 0.42).toFixed(3);
+          const a = (next * 0.28).toFixed(3);
 
           const gh = ctx.createLinearGradient(x - refSpan, y, x + refSpan, y);
           gh.addColorStop(0, `rgba(${accentRgb}, 0)`);
