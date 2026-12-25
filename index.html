@@ -816,7 +816,22 @@
     .cmd-item small { font-size: 9px; color: var(--accent); text-transform: uppercase; }
 
     /* SYSTEM24 3D CYBER-GRID MAINFRAME COCKPIT */
-    #drive-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #ov-drive { background: var(--bg); backdrop-filter: none; }
+    #drive-canvas, #drive-hud-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #drive-hud-canvas { z-index: 1; pointer-events: none; }
+    .drive-aim { position: absolute; inset: 0; z-index: 1; }
+    .drive-aim[hidden] { display: none; }
+    .drive-key { color: var(--accent); }
+    #drive-vel, #drive-node-count { white-space: nowrap; }
+    @media (hover: none) { .drive-mouse { display: none; } }
+    .drive-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .drive-kills { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .drive-kill {
+      pointer-events: auto; display: flex; gap: 12px; padding: 5px 10px; font-size: 10px; text-decoration: none;
+      color: var(--text); background: rgba(12, 12, 12, 0.86); border: 1px solid var(--line);
+    }
+    .drive-kill b { color: var(--accent); }
+    .drive-kill:hover { border-color: var(--accent); }
     .drive-hud {
       position: relative; z-index: 2; width: 100%; height: 100%; padding: 16px 18px;
       display: flex; flex-direction: column; justify-content: space-between; pointer-events: none;
@@ -828,7 +843,7 @@
     }
     .drive-radar-wrap {
       pointer-events: auto;
-      width: 96px; height: 96px;
+      width: 96px; height: 96px; flex-shrink: 0;
       border: 1px solid var(--accent);
       background: rgba(10, 10, 10, 0.86);
       position: relative;
@@ -1208,7 +1223,7 @@
           <div>
             <div class="eyebrow">[ END OF 8-PAGE 3D RAIL // ENTER CYBERSPACE ]</div>
             <h3 style="margin:3px 0 2px;font-size:16px">Enough reading. Jack into the Mainframe.</h3>
-            <div style="font-size:10px;color:var(--muted)">Fly through a live 3D system24 laser grid, audio-reactive ridges &amp; interactive repo monoliths.</div>
+            <div style="font-size:10px;color:var(--muted)">Drive a mountain valley under deep space, past a tower for every repo. Shoot one down to open it.</div>
           </div>
           <button type="button" class="s-btn primary" id="cta-drive">◈ LAUNCH 3D MAINFRAME</button>
         </div>
@@ -1263,29 +1278,35 @@
 
   <!-- OVERLAY 3: SYSTEM24 3D CYBER-GRID MAINFRAME (100% SYSTEM24 DNA!) -->
   <div class="overlay" id="ov-drive">
-    <canvas id="drive-canvas"></canvas>
+    <canvas id="drive-hud-canvas"></canvas>
+    <a class="drive-aim" id="drive-aim" target="_blank" rel="noopener noreferrer" draggable="false" aria-label="Fire at the aimed project" hidden></a>
     <div class="drive-lock-banner" id="drive-lock-banner"></div>
     <div class="drive-hud">
       <div class="drive-row">
         <div class="drive-panel">
           <div style="color:var(--accent);font-weight:700">SYSTEM24 // CYBER-GRID MAINFRAME</div>
-          <div style="color:var(--muted);margin-top:2px">Mouse / WASD to fly &amp; bank · SPACE overclock · Click locked monolith to open</div>
+          <div style="color:var(--muted);margin-top:2px"><span class="drive-mouse">Mouse / WASD to steer · SPACE overclock · </span>CLICK a tower to fire</div>
+          <div class="drive-mouse" style="color:var(--muted);margin-top:2px"><b class="drive-key">MIDDLE-CLICK</b> or <b class="drive-key" id="drive-newtab-key">CTRL+CLICK</b> fires and opens the project in a background tab</div>
           <div style="color:var(--dim);margin-top:3px" id="drive-music-line">♫ Standby · Angelcore / Live IRT</div>
         </div>
         <div class="drive-radar-wrap" title="Live Tactical Grid Radar">
-          <canvas id="radar-canvas"></canvas>
+          <canvas id="radar-canvas" width="96" height="96"></canvas>
         </div>
       </div>
       <div class="drive-row" style="align-items:flex-end">
         <div style="display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap">
-          <button type="button" class="hud-btn primary" id="drive-warp">⚡ OVERCLOCK</button>
+          <button type="button" class="hud-btn primary" id="drive-warp">▲ OVERCLOCK</button>
           <button type="button" class="hud-btn" id="drive-audio">♫ MUSIC</button>
           <button type="button" class="hud-btn" id="drive-shuffle">⏭ SHUFFLE</button>
+          <button type="button" class="hud-btn" id="drive-sfx">◉ SFX ON</button>
           <button type="button" class="hud-btn" id="drive-exit">[ESC // DISCONNECT]</button>
         </div>
-        <div class="drive-panel" style="text-align:right">
-          <div style="color:var(--accent)" id="drive-vel">BUS 1.0x NOMINAL</div>
-          <div style="color:var(--dim);font-size:9px" id="drive-node-count">MAINFRAME MONOLITHS ONLINE</div>
+        <div class="drive-side">
+          <div class="drive-kills" id="drive-kills"></div>
+          <div class="drive-panel" style="text-align:right">
+            <div style="color:var(--accent)" id="drive-vel">BUS 1.0x NOMINAL</div>
+            <div style="color:var(--dim);font-size:9px" id="drive-node-count"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -1822,10 +1843,9 @@
     }
     paintGitHubStats(GH_FALLBACK, false);
 
-    function rebuildConstellationAndMonoliths() {
+    function rebuildConstellation() {
       const n = Math.max(1, livePublicRepos.length);
       document.getElementById("orb-repo-count").textContent = `${n} PUBLIC REPOS`;
-      document.getElementById("drive-node-count").textContent = `${n} MAINFRAME MONOLITHS`;
       const namesStr = livePublicRepos.map((r) => r.name).join(" <span>/</span> ");
       if (namesStr) document.getElementById("marquee-track").innerHTML = `${namesStr} <span>/</span> ${namesStr} <span>/</span> `;
       // Refresh hero orb stars
@@ -1835,7 +1855,7 @@
         const phi = Math.acos(1 - 2 * (idx + 0.5) / n), th = idx * 2.399;
         orbPts[idx] = { x: Math.sin(phi)*Math.cos(th)*1.06, y: Math.cos(phi)*0.95, z: Math.sin(phi)*Math.sin(th)*1.06, repo: r };
       });
-      rebuildMainframeMonoliths();
+      mainframe?.setRepos(livePublicRepos).then(updateDriveCount);
     }
 
     async function fetchLiveGitHub(forceRefresh = false) {
@@ -1901,7 +1921,7 @@
         livePublicRepos = [...liveApps.filter((a) => a.status === "public"), ...liveThemes.filter((t) => t.status === "public")];
         renderApps();
         renderThemes();
-        rebuildConstellationAndMonoliths();
+        rebuildConstellation();
 
         const totalStars = allRepos.reduce((s, r) => s + (r.stargazers_count || 0), 0);
         const totalKb = allRepos.reduce((s, r) => s + (r.size || 0), 0);
@@ -2613,509 +2633,89 @@
     });
 
     /* =========================================================================
-       ◈ SYSTEM24 // CYBER-GRID MAINFRAME 3D ENGINE (100% PURE SYSTEM24 DNA!)
-       Infinite 3D laser grid floor & ceiling + audio-reactive wireframe ridges +
-       3D grid data-worms + interactive clickable GitHub repo monoliths + radar!
+       MAINFRAME OVERLAY (the WebGL2 engine lives in /bio/mainframe.js, loaded on launch)
        ========================================================================= */
-    const ovDrive = document.getElementById("ov-drive");
-    const driveCanvas = document.getElementById("drive-canvas"), driveCtx = driveCanvas.getContext("2d");
-    const radarCanvas = document.getElementById("radar-canvas"), radarCtx = radarCanvas.getContext("2d");
-    const lockBanner = document.getElementById("drive-lock-banner");
+    const ovDrive = document.getElementById("ov-drive"), driveAim = document.getElementById("drive-aim"), driveKills = document.getElementById("drive-kills");
+    const lockBanner = document.getElementById("drive-lock-banner"), driveCount = document.getElementById("drive-node-count");
+    const keysDown = {}, driveInput = { steerX: 0, steerY: 0, strafe: 0, throttle: 0, overclock: false, pointer: null };
+    let mainframe = null, driveSession = 0, driveSfx = true, bannerTimer = null;
+    const openedRepos = new Set();
+    document.getElementById("drive-newtab-key").textContent = /Mac/.test(navigator.platform) ? "⌘+CLICK" : "CTRL+CLICK";
+    rebuildConstellation();
 
-    let dSteerX = 0, dSteerY = 0, dCamX = 0, dBank = 0, dScroll = 0, dPortalScroll = 0;
-    let lockedMonolith = null;
-    const keysDown = {};
-    let monoliths = [];
-    const gridBeams = Array.from({ length: 22 }, (_, i) => ({
-      lane: (i % 9) - 4,
-      z: Math.random() * 32 + 1.5,
-      spd: 9 + Math.random() * 11,
-      ceil: i % 4 === 0,
-    }));
-
-    // 4D Tesseract (Hypercube) vertices & 32 edges for the Horizon Core!
-    const TESS_VERTS = [];
-    for (let i = 0; i < 16; i++) {
-      TESS_VERTS.push([i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1, i & 8 ? 1 : -1]);
-    }
-    const TESS_EDGES = [];
-    for (let i = 0; i < 16; i++) {
-      for (let b = 0; b < 4; b++) {
-        const j = i ^ (1 << b);
-        if (j > i) TESS_EDGES.push([i, j, b === 3]);
-      }
+    function showBanner(text, ms = 0) {
+      clearTimeout(bannerTimer);
+      lockBanner.textContent = text;
+      lockBanner.classList.add("show");
+      if (ms) bannerTimer = setTimeout(() => lockBanner.classList.remove("show"), ms);
     }
 
-    function rebuildMainframeMonoliths() {
-      monoliths = livePublicRepos.map((repo, i) => {
-        const side = i % 2 === 0 ? -1 : 1;
-        const laneX = side * (2.3 + (i % 3) * 1.45);
-        return {
-          repo,
-          x: laneX,
-          z: 5.2 + i * 3.1,
-          h: 2.0 + (i % 3) * 0.6,
-          w: 0.78,
-          seed: (i * 37 + 13) % 97,
-          screenBox: null,
-        };
-      });
-    }
-    rebuildConstellationAndMonoliths();
-
-    function drawMainframe(ts, dt) {
-      const dw = driveCanvas.clientWidth || window.innerWidth;
-      const dh = driveCanvas.clientHeight || window.innerHeight;
-      const tSec = ts * 0.001;
-
-      // WASD / Arrow flight steering + throttle + smooth banking roll
-      const keyX = (keysDown["KeyD"] || keysDown["ArrowRight"] ? 1 : 0) - (keysDown["KeyA"] || keysDown["ArrowLeft"] ? 1 : 0);
-      const keyThrottle = (keysDown["KeyW"] || keysDown["ArrowUp"] ? 0.65 : 0) - (keysDown["KeyS"] || keysDown["ArrowDown"] ? 0.45 : 0);
-      const speedMult = Math.max(0.45, (driveWarp ? 3.2 : 1.0) + keyThrottle);
-      const fwdSpd = 6.4 * speedMult * dt;
-      dScroll = (dScroll + fwdSpd) % 2.0;
-      dPortalScroll = (dPortalScroll + fwdSpd) % 9.0;
-
-      const targetCamX = dSteerX * 3.6 + keyX * 4.0;
-      const prevCamX = dCamX;
-      dCamX += (targetCamX - dCamX) * Math.min(1, dt * 4.8);
-      const targetBank = Math.max(-0.065, Math.min(0.065, (dCamX - prevCamX) * -0.18 - (dSteerX * 0.025 + keyX * 0.04)));
-      dBank += (targetBank - dBank) * Math.min(1, dt * 6.5);
-
-      const audioBeat = musicPlaying
-        ? (1.0 + 0.45 * Math.abs(Math.sin(tSec * 5.6)) + 0.25 * Math.cos(tSec * 11.2))
-        : (0.58 + 0.16 * Math.sin(tSec * 2.4));
-
-      const horizonY = dh * (0.485 - dSteerY * 0.065);
-      const fov = dw * (driveWarp ? 0.54 : 0.64);
-      const proj = (wx, wy, wz) => {
-        if (wz <= 0.2) return null;
-        const k = fov / wz;
-        return [dw * 0.5 + (wx - dCamX) * k, horizonY + wy * k, k];
-      };
-
-      // 1. Deep obsidian #07080b backdrop + subtle ambient horizon aura
-      driveCtx.fillStyle = "#07080b";
-      driveCtx.fillRect(0, 0, dw, dh);
-
-      driveCtx.save();
-      driveCtx.translate(dw * 0.5, dh * 0.5);
-      driveCtx.rotate(dBank);
-      driveCtx.translate(-dw * 0.5, -dh * 0.5);
-
-      const hGlow = driveCtx.createLinearGradient(0, horizonY - 150, 0, horizonY + 130);
-      hGlow.addColorStop(0, "rgba(0,0,0,0)");
-      hGlow.addColorStop(0.46, `rgba(${accentRgb}, ${(driveWarp ? 0.28 : 0.16) * (0.85 + 0.15 * audioBeat)})`);
-      hGlow.addColorStop(0.52, `rgba(${accentRgb}, ${driveWarp ? 0.36 : 0.20})`);
-      hGlow.addColorStop(1, "rgba(0,0,0,0)");
-      driveCtx.fillStyle = hGlow;
-      driveCtx.fillRect(-80, horizonY - 150, dw + 160, 280);
-
-      // 2. SYSTEM24 HORIZON TERMINAL SUN (Sliced Cyber Diamond + 4D Rotating Tesseract Core!)
-      const coreCx = dw * 0.5 - dCamX * 14;
-      const coreCy = horizonY - Math.min(96, dh * 0.135);
-      const coreR = Math.min(dw, dh) * (0.115 + (driveWarp ? 0.02 : 0)) * (0.94 + 0.06 * audioBeat);
-
-      // Sliced terminal sun scan-bars inside a crisp 0px diamond silhouette
-      driveCtx.save();
-      driveCtx.beginPath();
-      driveCtx.moveTo(coreCx, coreCy - coreR * 1.12);
-      driveCtx.lineTo(coreCx + coreR * 1.12, coreCy);
-      driveCtx.lineTo(coreCx, coreCy + coreR * 1.12);
-      driveCtx.lineTo(coreCx - coreR * 1.12, coreCy);
-      driveCtx.closePath();
-      driveCtx.clip();
-      for (let sy = -coreR * 1.1; sy <= coreR * 1.1; sy += 6) {
-        const norm = (sy + coreR * 1.1) / (coreR * 2.2);
-        const barH = Math.max(1.2, (1 - norm * 0.72) * 3.6);
-        const al = (0.28 - norm * 0.2) * (driveWarp ? 1.35 : 1.0);
-        driveCtx.fillStyle = `rgba(${accentRgb}, ${Math.max(0.03, al).toFixed(3)})`;
-        driveCtx.fillRect(coreCx - coreR * 1.2, coreCy + sy, coreR * 2.4, barH);
-      }
-      driveCtx.restore();
-
-      // Crisp diamond outer frame around core
-      driveCtx.strokeStyle = `rgba(${accentRgb}, 0.42)`;
-      driveCtx.lineWidth = 1.1;
-      driveCtx.beginPath();
-      driveCtx.moveTo(coreCx, coreCy - coreR * 1.14);
-      driveCtx.lineTo(coreCx + coreR * 1.14, coreCy);
-      driveCtx.lineTo(coreCx, coreCy + coreR * 1.14);
-      driveCtx.lineTo(coreCx - coreR * 1.14, coreCy);
-      driveCtx.closePath();
-      driveCtx.stroke();
-
-      // Real 4D Rotating Tesseract Hypercube projected at the Horizon Core!
-      const a1 = tSec * (driveWarp ? 1.5 : 0.65), a2 = tSec * (driveWarp ? 1.1 : 0.48), a3 = tSec * 0.35;
-      const c1 = Math.cos(a1), s1 = Math.sin(a1), c2 = Math.cos(a2), s2 = Math.sin(a2), c3 = Math.cos(a3), s3 = Math.sin(a3);
-      const tPts = TESS_VERTS.map(([x, y, z, w]) => {
-        // 4D rotations in XW and ZW planes
-        const x1 = x * c1 - w * s1, w1 = x * s1 + w * c1;
-        const z1 = z * c2 - w1 * s2, w2 = z * s2 + w1 * c2;
-        const x2 = x1 * c3 - z1 * s3, z2 = x1 * s3 + z1 * c3;
-        const k4 = 2.4 / (3.2 - w2);
-        const px3 = x2 * k4, py3 = y * k4, pz3 = z2 * k4;
-        const k3 = (coreR * 0.58) / (3.1 - pz3 * 0.55);
-        return [coreCx + px3 * k3 * 2.1, coreCy + py3 * k3 * 2.1, w2];
-      });
-      for (const [ia, ib, is4D] of TESS_EDGES) {
-        const pa = tPts[ia], pb = tPts[ib];
-        const depthA = Math.max(0.22, Math.min(0.95, ((pa[2] + pb[2]) * 0.5 + 1.6) / 3.0));
-        driveCtx.strokeStyle = is4D
-          ? `rgba(240, 250, 255, ${(depthA * 0.78).toFixed(3)})`
-          : `rgba(${accentRgb}, ${(depthA * 0.92).toFixed(3)})`;
-        driveCtx.lineWidth = is4D ? 1.25 : 1.05;
-        driveCtx.beginPath(); driveCtx.moveTo(pa[0], pa[1]); driveCtx.lineTo(pb[0], pb[1]); driveCtx.stroke();
-      }
-      for (const p of tPts) {
-        driveCtx.fillStyle = `rgba(245, 252, 255, ${Math.max(0.3, (p[2] + 1.5) / 2.6).toFixed(2)})`;
-        driveCtx.fillRect(p[0] - 1.4, p[1] - 1.4, 2.8, 2.8);
-      }
-
-      // Sharp horizon laser scanline
-      driveCtx.strokeStyle = `rgba(${accentRgb}, ${driveWarp ? 0.9 : 0.62})`;
-      driveCtx.lineWidth = 1.4;
-      driveCtx.beginPath(); driveCtx.moveTo(-80, horizonY); driveCtx.lineTo(dw + 80, horizonY); driveCtx.stroke();
-
-      // 3. Infinite 3D Perspective system24 Laser Grid Floor & Ceiling
-      const floorY = 2.65, ceilY = -2.95, maxDepth = 38;
-      for (let gx = -16; gx <= 16; gx += 1.4) {
-        const pNearF = proj(gx, floorY, 0.75), pFarF = proj(gx, floorY, maxDepth);
-        if (pNearF && pFarF) {
-          const isCenterHighway = Math.abs(gx) <= 2.1;
-          const distFade = Math.max(0.06, (isCenterHighway ? 0.44 : 0.30) - Math.abs(gx - dCamX) * 0.015);
-          driveCtx.strokeStyle = `rgba(${accentRgb}, ${distFade.toFixed(3)})`;
-          driveCtx.lineWidth = isCenterHighway ? 1.25 : 0.95;
-          driveCtx.beginPath(); driveCtx.moveTo(pNearF[0], pNearF[1]); driveCtx.lineTo(pFarF[0], pFarF[1]); driveCtx.stroke();
-        }
-        if (Math.abs(gx) % 2.8 < 0.25) {
-          const pNearC = proj(gx, ceilY, 0.85), pFarC = proj(gx, ceilY, maxDepth);
-          if (pNearC && pFarC) {
-            driveCtx.strokeStyle = `rgba(${accentRgb}, 0.12)`;
-            driveCtx.lineWidth = 0.9;
-            driveCtx.beginPath(); driveCtx.moveTo(pNearC[0], pNearC[1]); driveCtx.lineTo(pFarC[0], pFarC[1]); driveCtx.stroke();
-          }
-        }
-      }
-      for (let iz = 0; iz < 19; iz++) {
-        const wz = 1.1 + iz * 2.0 - dScroll;
-        if (wz < 0.45) continue;
-        const a = Math.max(0.03, (1 - wz / maxDepth) * 0.48);
-        const pfL = proj(-20, floorY, wz), pfR = proj(20, floorY, wz);
-        if (pfL && pfR) {
-          driveCtx.strokeStyle = `rgba(${accentRgb}, ${a.toFixed(3)})`;
-          driveCtx.lineWidth = wz < 6 ? 1.4 : 0.95;
-          driveCtx.beginPath(); driveCtx.moveTo(-80, pfL[1]); driveCtx.lineTo(dw + 80, pfR[1]); driveCtx.stroke();
-        }
-        if (iz % 2 === 0) {
-          const pcL = proj(-20, ceilY, wz);
-          if (pcL) {
-            driveCtx.strokeStyle = `rgba(${accentRgb}, ${(a * 0.28).toFixed(3)})`;
-            driveCtx.lineWidth = 0.85;
-            driveCtx.beginPath(); driveCtx.moveTo(-80, pcL[1]); driveCtx.lineTo(dw + 80, pcL[1]); driveCtx.stroke();
-          }
-        }
-      }
-
-      // 4. Dual-Layer Audio-Reactive 3D Wireframe Equalizer Canyon Mountains (Left & Right!)
-      for (const side of [-1, 1]) {
-        const innerX = side * 6.9, outerX = side * 10.6;
-        const innerPts = [], outerPts = [];
-        for (let iz = 1; iz <= 18; iz++) {
-          const wz = iz * 2.0 - dScroll;
-          if (wz < 1.1) continue;
-          const h1 = (0.75 + Math.abs(Math.sin(wz * 0.46 + tSec * 2.1 + side)) * 1.65) * audioBeat;
-          const h2 = (1.65 + Math.abs(Math.cos(wz * 0.34 - tSec * 1.4 + side * 2)) * 2.55) * audioBeat;
-          const pI = proj(innerX, floorY - h1, wz);
-          const pIB = proj(innerX, floorY, wz);
-          const pO = proj(outerX, floorY - h2, wz);
-          if (pI && pIB && pO) {
-            innerPts.push({ p: pI, b: pIB, wz });
-            outerPts.push({ p: pO, wz });
-          }
-        }
-        // Dark canyon silhouette fill between outer ridge and floor
-        if (outerPts.length > 1) {
-          driveCtx.fillStyle = "rgba(8, 10, 14, 0.72)";
-          driveCtx.beginPath();
-          driveCtx.moveTo(outerPts[0].p[0], horizonY + 260);
-          for (const pt of outerPts) driveCtx.lineTo(pt.p[0], pt.p[1]);
-          driveCtx.lineTo(outerPts[outerPts.length - 1].p[0], horizonY);
-          driveCtx.closePath();
-          driveCtx.fill();
-        }
-        // Cross-ribs connecting inner ridge, outer ridge, and floor
-        for (let i = 0; i < innerPts.length; i++) {
-          const al = Math.max(0.06, (1 - innerPts[i].wz / maxDepth) * 0.42);
-          driveCtx.strokeStyle = `rgba(${accentRgb}, ${al.toFixed(3)})`;
-          driveCtx.lineWidth = 0.95;
-          driveCtx.beginPath();
-          driveCtx.moveTo(innerPts[i].b[0], innerPts[i].b[1]);
-          driveCtx.lineTo(innerPts[i].p[0], innerPts[i].p[1]);
-          driveCtx.lineTo(outerPts[i].p[0], outerPts[i].p[1]);
-          driveCtx.stroke();
-        }
-        // Bright glowing ridge crest lines
-        if (innerPts.length > 1) {
-          driveCtx.strokeStyle = `rgba(${accentRgb}, 0.62)`;
-          driveCtx.lineWidth = 1.45;
-          driveCtx.beginPath();
-          innerPts.forEach((pt, idx) => idx ? driveCtx.lineTo(pt.p[0], pt.p[1]) : driveCtx.moveTo(pt.p[0], pt.p[1]));
-          driveCtx.stroke();
-          driveCtx.strokeStyle = `rgba(${accentRgb}, 0.34)`;
-          driveCtx.lineWidth = 1.1;
-          driveCtx.beginPath();
-          outerPts.forEach((pt, idx) => idx ? driveCtx.lineTo(pt.p[0], pt.p[1]) : driveCtx.moveTo(pt.p[0], pt.p[1]));
-          driveCtx.stroke();
-        }
-      }
-
-      // 5. Overhead Square system24 Cyber-Portal Arches rushing past!
-      for (let ip = 0; ip < 4; ip++) {
-        const wz = 2.0 + ip * 9.0 - dPortalScroll;
-        if (wz < 1.2 || wz > 34) continue;
-        const pBL = proj(-6.2, floorY, wz), pTL = proj(-6.2, ceilY, wz);
-        const pTR = proj(6.2, ceilY, wz), pBR = proj(6.2, floorY, wz);
-        if (pBL && pTL && pTR && pBR) {
-          const a = Math.max(0.04, (1 - wz / 34) * (driveWarp ? 0.56 : 0.30));
-          driveCtx.strokeStyle = `rgba(${accentRgb}, ${a.toFixed(3)})`;
-          driveCtx.lineWidth = wz < 8 ? 1.8 : 1.05;
-          driveCtx.beginPath();
-          driveCtx.moveTo(pBL[0], pBL[1]); driveCtx.lineTo(pTL[0], pTL[1]);
-          driveCtx.lineTo(pTR[0], pTR[1]); driveCtx.lineTo(pBR[0], pBR[1]);
-          driveCtx.stroke();
-          // Crisp corner ticks on portal top
-          const tk = Math.max(6, Math.min(20, 120 / wz));
-          driveCtx.strokeStyle = `rgba(240, 250, 255, ${(a * 0.9).toFixed(3)})`;
-          driveCtx.beginPath();
-          driveCtx.moveTo(pTL[0], pTL[1] + tk); driveCtx.lineTo(pTL[0], pTL[1]); driveCtx.lineTo(pTL[0] + tk, pTL[1]);
-          driveCtx.moveTo(pTR[0] - tk, pTR[1]); driveCtx.lineTo(pTR[0], pTR[1]); driveCtx.lineTo(pTR[0], pTR[1] + tk);
-          driveCtx.stroke();
-        }
-      }
-
-      // 6. High-Speed 3D Grid Data-Worms streaking along floor & ceiling lanes
-      for (const b of gridBeams) {
-        b.z -= b.spd * speedMult * dt;
-        if (b.z < 0.6) { b.z = 33 + Math.random() * 7; b.lane = Math.floor(Math.random() * 9) - 4; }
-        const wy = b.ceil ? ceilY : floorY;
-        const pHead = proj(b.lane * 1.4, wy, b.z);
-        const pTail = proj(b.lane * 1.4, wy, b.z + (driveWarp ? 5.6 : 2.6));
-        if (pHead && pTail) {
-          const grad = driveCtx.createLinearGradient(pTail[0], pTail[1], pHead[0], pHead[1]);
-          grad.addColorStop(0, `rgba(${accentRgb}, 0)`);
-          grad.addColorStop(0.75, `rgba(${accentRgb}, 0.85)`);
-          grad.addColorStop(1, "rgba(245, 252, 255, 0.98)");
-          driveCtx.strokeStyle = grad;
-          driveCtx.lineWidth = b.ceil ? 1.8 : 2.8;
-          driveCtx.beginPath(); driveCtx.moveTo(pTail[0], pTail[1]); driveCtx.lineTo(pHead[0], pHead[1]); driveCtx.stroke();
-        }
-      }
-
-      // 7. Interactive 3D GitHub Repo Holo-Server Monoliths rising from the Mainframe floor!
-      const sorted = [...monoliths].sort((a, b) => b.z - a.z);
-      lockedMonolith = null;
-      let bestLockDist = 86;
-
-      for (const m of sorted) {
-        m.z -= fwdSpd;
-        if (m.z < 1.1) m.z += Math.max(26, monoliths.length * 3.1);
-        m.screenBox = null;
-        if (m.z > 34) continue;
-
-        const alpha = Math.max(0.08, Math.min(1, (34 - m.z) / 14));
-        const hw = m.w * 0.5, hd = m.w * 0.5, y0 = floorY, y1 = floorY - m.h;
-        const corners = [
-          proj(m.x - hw, y0, m.z - hd), proj(m.x + hw, y0, m.z - hd),
-          proj(m.x + hw, y1, m.z - hd), proj(m.x - hw, y1, m.z - hd),
-          proj(m.x - hw, y0, m.z + hd), proj(m.x + hw, y0, m.z + hd),
-          proj(m.x + hw, y1, m.z + hd), proj(m.x - hw, y1, m.z + hd),
-        ];
-        if (corners.some((c) => !c)) continue;
-
-        // Glowing base anchor pad on the laser floor
-        const pad = [
-          proj(m.x - hw * 1.45, y0, m.z - hd * 1.45), proj(m.x + hw * 1.45, y0, m.z - hd * 1.45),
-          proj(m.x + hw * 1.45, y0, m.z + hd * 1.45), proj(m.x - hw * 1.45, y0, m.z + hd * 1.45),
-        ];
-        if (!pad.some((c) => !c)) {
-          driveCtx.fillStyle = `rgba(${accentRgb}, ${(alpha * 0.12).toFixed(3)})`;
-          driveCtx.beginPath();
-          driveCtx.moveTo(pad[0][0], pad[0][1]); driveCtx.lineTo(pad[1][0], pad[1][1]);
-          driveCtx.lineTo(pad[2][0], pad[2][1]); driveCtx.lineTo(pad[3][0], pad[3][1]);
-          driveCtx.closePath(); driveCtx.fill();
-        }
-
-        // Translucent cyber-glass dark monolith body + upward accent glow gradient
-        const bodyGrad = driveCtx.createLinearGradient(0, corners[0][1], 0, corners[3][1]);
-        bodyGrad.addColorStop(0, `rgba(${accentRgb}, ${(alpha * 0.22).toFixed(3)})`);
-        bodyGrad.addColorStop(0.35, `rgba(10, 14, 18, ${(alpha * 0.86).toFixed(3)})`);
-        bodyGrad.addColorStop(1, `rgba(12, 18, 24, ${(alpha * 0.72).toFixed(3)})`);
-        driveCtx.fillStyle = bodyGrad;
-        driveCtx.beginPath();
-        driveCtx.moveTo(corners[0][0], corners[0][1]);
-        driveCtx.lineTo(corners[1][0], corners[1][1]);
-        driveCtx.lineTo(corners[2][0], corners[2][1]);
-        driveCtx.lineTo(corners[3][0], corners[3][1]);
-        driveCtx.closePath(); driveCtx.fill();
-
-        // Check reticle target lock
-        const cxMid = (corners[0][0] + corners[1][0]) * 0.5;
-        const cyMid = (corners[0][1] + corners[2][1]) * 0.5;
-        const distToCenter = Math.hypot(cxMid - dw * 0.5, cyMid - dh * 0.5);
-        const isNearCenter = m.z < 22 && distToCenter < bestLockDist;
-        if (isNearCenter) { bestLockDist = distToCenter; lockedMonolith = { m, cxMid, cyMid, corners }; }
-
-        // Crisp 3D wireframe server chassis edges
-        driveCtx.strokeStyle = `rgba(${accentRgb}, ${(alpha * (isNearCenter ? 1.0 : 0.78)).toFixed(2)})`;
-        driveCtx.lineWidth = isNearCenter ? 2.1 : 1.2;
-        const wireEdges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
-        driveCtx.beginPath();
-        for (const [a, b] of wireEdges) { driveCtx.moveTo(corners[a][0], corners[a][1]); driveCtx.lineTo(corners[b][0], corners[b][1]); }
-        driveCtx.stroke();
-
-        // Internal Server-Rack LED Telemetry Rows + Animated Scanline!
-        const fx0 = Math.min(corners[0][0], corners[3][0]), fx1 = Math.max(corners[1][0], corners[2][0]);
-        const fyTop = corners[3][1], fyBot = corners[0][1];
-        const fW = fx1 - fx0, fH = fyBot - fyTop;
-        if (fW > 14 && fH > 24) {
-          const rows = Math.min(9, Math.max(3, Math.floor(fH / 16)));
-          for (let r = 1; r <= rows; r++) {
-            const ry = fyTop + (r / (rows + 1)) * fH;
-            const blink = Math.sin(tSec * 4.5 + m.seed + r * 1.7) > 0.15;
-            // Rack shelf divider
-            driveCtx.strokeStyle = `rgba(${accentRgb}, ${(alpha * 0.22).toFixed(3)})`;
-            driveCtx.lineWidth = 0.8;
-            driveCtx.beginPath(); driveCtx.moveTo(fx0 + 3, ry); driveCtx.lineTo(fx1 - 3, ry); driveCtx.stroke();
-            // Active status LED block + telemetry data bar
-            driveCtx.fillStyle = blink ? `rgba(245, 252, 255, ${(alpha * 0.88).toFixed(2)})` : `rgba(${accentRgb}, ${(alpha * 0.45).toFixed(2)})`;
-            driveCtx.fillRect(fx0 + 4, ry - 3, 2.5, 2.5);
-            const barFrac = 0.22 + ((m.seed * (r + 3)) % 55) / 100;
-            driveCtx.fillStyle = `rgba(${accentRgb}, ${(alpha * (blink ? 0.42 : 0.18)).toFixed(3)})`;
-            driveCtx.fillRect(fx0 + 9, ry - 2.5, Math.max(3, (fW - 14) * barFrac), 2);
-          }
-          // Glowing vertical sweep scanline
-          const scanY = fyTop + ((tSec * 52 + m.z * 11) % Math.max(8, fH));
-          driveCtx.strokeStyle = `rgba(240, 252, 255, ${(alpha * 0.72).toFixed(2)})`;
-          driveCtx.lineWidth = 1.2;
-          driveCtx.beginPath(); driveCtx.moveTo(fx0 + 1, scanY); driveCtx.lineTo(fx1 - 1, scanY); driveCtx.stroke();
-        }
-
-        // Repo label callout plate above monolith
-        if (m.z < 24) {
-          const lx = fx0, ly = fyTop - 9;
-          driveCtx.fillStyle = `rgba(242, 250, 255, ${alpha.toFixed(2)})`;
-          driveCtx.font = "700 10.5px 'DM Mono', ui-monospace, monospace";
-          driveCtx.fillText(`[${m.repo.name}]`, lx, ly);
-          driveCtx.fillStyle = `rgba(${accentRgb}, ${(alpha * 0.88).toFixed(2)})`;
-          driveCtx.font = "500 9px 'DM Mono', ui-monospace, monospace";
-          driveCtx.fillText(`★${m.repo.stars ?? 0} · ${m.repo.lang || "CODE"} · ${Math.round(m.z * 10)}m`, lx, ly - 12);
-          m.screenBox = { x0: fx0 - 12, x1: fx1 + 12, y0: ly - 26, y1: fyBot + 8 };
-        }
-      }
-
-      // Overclock radial hyperspace speedlines!
-      if (driveWarp) {
-        driveCtx.strokeStyle = `rgba(${accentRgb}, 0.26)`;
-        driveCtx.lineWidth = 1.2;
-        for (let i = 0; i < 18; i++) {
-          const ang = (i / 18) * Math.PI * 2 + Math.sin(tSec * 2 + i) * 0.05;
-          const r0 = 110 + ((tSec * 420 + i * 73) % 240);
-          const r1 = r0 + 75;
-          driveCtx.beginPath();
-          driveCtx.moveTo(dw * 0.5 + Math.cos(ang) * r0, horizonY + Math.sin(ang) * r0);
-          driveCtx.lineTo(dw * 0.5 + Math.cos(ang) * r1, horizonY + Math.sin(ang) * r1);
-          driveCtx.stroke();
-        }
-      }
-
-      driveCtx.restore(); // End banking transform
-
-      // 8. Center Targeting Reticle + Vector Target-Lock Brackets!
-      const rx = dw * 0.5, ry = dh * 0.5;
-      const isLocked = Boolean(lockedMonolith);
-      driveCtx.strokeStyle = `rgba(${accentRgb}, ${isLocked ? 0.98 : 0.48})`;
-      driveCtx.lineWidth = isLocked ? 1.8 : 1.1;
-      const rs = isLocked ? 22 : 16;
-      driveCtx.strokeRect(rx - rs, ry - rs, rs * 2, rs * 2);
-      driveCtx.beginPath();
-      driveCtx.moveTo(rx - rs - 10, ry); driveCtx.lineTo(rx - rs + 4, ry);
-      driveCtx.moveTo(rx + rs - 4, ry); driveCtx.lineTo(rx + rs + 10, ry);
-      driveCtx.moveTo(rx, ry - rs - 10); driveCtx.lineTo(rx, ry - rs + 4);
-      driveCtx.moveTo(rx, ry + rs - 4); driveCtx.lineTo(rx, ry + rs + 10);
-      driveCtx.stroke();
-
-      if (lockedMonolith) {
-        const lm = lockedMonolith.m;
-        const bx = lockedMonolith.cxMid, by = lockedMonolith.cyMid;
-        // Dashed vector tether from center reticle to locked monolith
-        driveCtx.save();
-        driveCtx.setLineDash([4, 4]);
-        driveCtx.strokeStyle = `rgba(245, 252, 255, 0.72)`;
-        driveCtx.lineWidth = 1.1;
-        driveCtx.beginPath(); driveCtx.moveTo(rx, ry); driveCtx.lineTo(bx, by); driveCtx.stroke();
-        driveCtx.restore();
-        // Corner lock brackets around target monolith
-        if (lm.screenBox) {
-          const { x0, x1, y0, y1 } = lm.screenBox, br = 12;
-          driveCtx.strokeStyle = "rgba(245, 252, 255, 0.92)";
-          driveCtx.lineWidth = 1.8;
-          driveCtx.beginPath();
-          driveCtx.moveTo(x0, y0 + br); driveCtx.lineTo(x0, y0); driveCtx.lineTo(x0 + br, y0);
-          driveCtx.moveTo(x1 - br, y0); driveCtx.lineTo(x1, y0); driveCtx.lineTo(x1, y0 + br);
-          driveCtx.moveTo(x0, y1 - br); driveCtx.lineTo(x0, y1); driveCtx.lineTo(x0 + br, y1);
-          driveCtx.moveTo(x1 - br, y1); driveCtx.lineTo(x1, y1); driveCtx.lineTo(x1, y1 - br);
-          driveCtx.stroke();
-        }
-        lockBanner.classList.add("show");
-        lockBanner.textContent = `⌖ TARGET LOCK // ${lm.repo.name.toUpperCase()} — CLICK TO OPEN ON GITHUB ↗`;
-      } else {
-        lockBanner.classList.remove("show");
-      }
-
-      // 9. Live 2D Tactical Grid Radar (top-right cockpit)
-      const rw = radarCanvas.width, rh = radarCanvas.height;
-      radarCtx.clearRect(0, 0, rw, rh);
-      radarCtx.strokeStyle = `rgba(${accentRgb}, 0.18)`;
-      radarCtx.lineWidth = 1;
-      for (let g = 1; g < 4; g++) {
-        radarCtx.beginPath(); radarCtx.moveTo((rw / 4) * g, 0); radarCtx.lineTo((rw / 4) * g, rh); radarCtx.stroke();
-        radarCtx.beginPath(); radarCtx.moveTo(0, (rh / 4) * g); radarCtx.lineTo(rw, (rh / 4) * g); radarCtx.stroke();
-      }
-      // Sweeping radar scan beam
-      const sweepY = rh - 14 - ((tSec * 42) % (rh - 20));
-      radarCtx.strokeStyle = `rgba(${accentRgb}, 0.45)`;
-      radarCtx.beginPath(); radarCtx.moveTo(0, sweepY); radarCtx.lineTo(rw, sweepY); radarCtx.stroke();
-      // Player craft chevron
-      radarCtx.fillStyle = accentHex;
-      radarCtx.beginPath(); radarCtx.moveTo(rw * 0.5, rh - 14); radarCtx.lineTo(rw * 0.5 - 5, rh - 5); radarCtx.lineTo(rw * 0.5 + 5, rh - 5); radarCtx.closePath(); radarCtx.fill();
-      for (const m of monoliths) {
-        if (m.z > 34) continue;
-        const bx = rw * 0.5 + (m.x - dCamX) * 4.2;
-        const by = rh - 14 - (m.z / 34) * (rh - 22);
-        if (bx < 4 || bx > rw - 4 || by < 4 || by > rh - 4) continue;
-        radarCtx.fillStyle = (lockedMonolith && m === lockedMonolith.m) ? "#ffffff" : accentHex;
-        radarCtx.fillRect(bx - 2, by - 2, 4, 4);
-      }
+    function updateDriveCount() {
+      const { downed = 0, total = livePublicRepos.length } = mainframe?.stats || {};
+      driveCount.textContent = `${downed} / ${total} TOWERS DOWN`;
     }
 
-    function openDrive() {
+    function logKill(repo) {
+      const opened = openedRepos.delete(repo.name), row = document.createElement("a");
+      row.className = "drive-kill"; row.href = repo.url; row.target = "_blank"; row.rel = "noopener noreferrer";
+      row.append(`✕ ${repo.name}`, Object.assign(document.createElement("b"), { textContent: opened ? "OPENED ✓" : "OPEN ↗" }));
+      driveKills.append(row);
+      while (driveKills.children.length > 5) driveKills.firstChild.remove();
+      showBanner(`✕ TOWER DESTROYED // ${repo.name.toUpperCase()}`, 2200);
+      updateDriveCount();
+    }
+
+    async function openDrive() {
+      if (driveOpen) return;
+      const session = ++driveSession;
       driveOpen = true;
       ovDrive.classList.add("open");
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      driveCanvas.width = Math.max(1, ovDrive.clientWidth * dpr);
-      driveCanvas.height = Math.max(1, ovDrive.clientHeight * dpr);
-      driveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      radarCanvas.width = 96; radarCanvas.height = 96;
-      drawMainframe(performance.now(), 1 / 60);
+      driveKills.replaceChildren(); openedRepos.clear();
+      showBanner("◌ ENTERING SECTOR...");
+      const canvas = document.createElement("canvas");
+      canvas.id = "drive-canvas";
+      ovDrive.prepend(canvas);
+      try {
+        const { createMainframe } = await import("/bio/mainframe.js");
+        if (session !== driveSession) return;
+        const engine = await createMainframe({ canvas, hud: document.getElementById("drive-hud-canvas"), radar: document.getElementById("radar-canvas"), onImpact: logKill });
+        await engine.setRepos(livePublicRepos);
+        if (session !== driveSession) { engine.dispose(); return; }
+        engine.sound.enabled = driveSfx;
+        mainframe = engine;
+        updateDriveCount();
+        lockBanner.classList.remove("show");
+      } catch (err) {
+        console.error(err);
+        if (session === driveSession) showBanner("THIS BROWSER CANNOT RUN THE 3D MAINFRAME (WEBGL2 NEEDED)");
+      }
     }
-    function closeDrive() { driveOpen = false; ovDrive.classList.remove("open"); lockBanner.classList.remove("show"); }
+
+    function closeDrive() {
+      if (!driveOpen) return;
+      driveOpen = false; driveSession++;
+      mainframe?.dispose(); mainframe = null;
+      document.getElementById("drive-canvas")?.remove();
+      ovDrive.classList.remove("open");
+      lockBanner.classList.remove("show");
+      driveAim.hidden = true; driveInput.pointer = null;
+    }
+
+    function drawDrive(dt) {
+      if (!mainframe) return;
+      driveInput.strafe = (keysDown.KeyD || keysDown.ArrowRight ? 1 : 0) - (keysDown.KeyA || keysDown.ArrowLeft ? 1 : 0);
+      driveInput.throttle = (keysDown.KeyW || keysDown.ArrowUp ? 1 : 0) - (keysDown.KeyS || keysDown.ArrowDown ? 1 : 0);
+      driveInput.overclock = driveWarp;
+      if (!mainframe.frame(dt, driveInput, { hex: accentHex, rgb: accentRgb, playing: musicPlaying })) { closeDrive(); showToast("GPU RESET // LAUNCH MAINFRAME AGAIN"); return; }
+      const url = mainframe.aimed?.repo.url;
+      driveAim.hidden = !url;
+      if (url && driveAim.getAttribute("href") !== url) driveAim.href = url;
+    }
 
     function toggleOverclock() {
       driveWarp = !driveWarp;
-      document.getElementById("drive-warp").textContent = driveWarp ? "⚡ OVERCLOCK ON" : "⚡ OVERCLOCK";
-      document.getElementById("drive-vel").textContent = driveWarp ? "BUS 3.2x OVERCLOCK" : "BUS 1.0x NOMINAL";
-      if (driveWarp) spawnStars(30, 1.3);
+      document.getElementById("drive-warp").textContent = driveWarp ? "▲ OVERCLOCK ON" : "▲ OVERCLOCK";
+      document.getElementById("drive-vel").textContent = driveWarp ? "BUS 2.6x OVERCLOCK" : "BUS 1.0x NOMINAL";
     }
 
     document.getElementById("btn-drive").onclick = openDrive;
@@ -3123,20 +2723,35 @@
     document.getElementById("cta-drive").onclick = openDrive;
     document.getElementById("drive-exit").onclick = closeDrive;
     document.getElementById("drive-warp").onclick = toggleOverclock;
-    driveCanvas.addEventListener("pointermove", (e) => {
-      const r = driveCanvas.getBoundingClientRect();
-      dSteerX = ((e.clientX - r.left) / r.width - 0.5) * 2;
-      dSteerY = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    document.getElementById("drive-sfx").onclick = (e) => {
+      driveSfx = !driveSfx;
+      if (mainframe) mainframe.sound.enabled = driveSfx;
+      e.currentTarget.textContent = driveSfx ? "◉ SFX ON" : "○ SFX OFF";
+    };
+
+    function steerDrive(e) {
+      const r = ovDrive.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      driveInput.steerX = (x / r.width - 0.5) * 2;
+      driveInput.steerY = (y / r.height - 0.5) * 2;
+      driveInput.pointer = e.target.closest("button, .drive-panel, .drive-kill") ? null : { x, y };
+    }
+    ovDrive.addEventListener("pointermove", steerDrive);
+    ovDrive.addEventListener("pointerdown", steerDrive);
+    ovDrive.addEventListener("mousedown", (e) => { if (e.button === 1) e.preventDefault(); });
+
+    // Browsers only open a tab behind the current one for a real middle-click or Ctrl/Cmd+click on a real
+    // link, so the aimed tower is that link. A plain click just fires: opening from it would switch tabs.
+    function shoot(opensTab) {
+      const tower = mainframe?.aimed;
+      if (!mainframe?.fire(tower)) return;
+      if (opensTab) openedRepos.add(tower.repo.name);
+    }
+    driveAim.addEventListener("click", (e) => {
+      const opensTab = e.ctrlKey || e.metaKey;
+      if (!opensTab) e.preventDefault();
+      shoot(opensTab);
     });
-    driveCanvas.addEventListener("click", (e) => {
-      const r = driveCanvas.getBoundingClientRect(), cx = e.clientX - r.left, cy = e.clientY - r.top;
-      const directHit = monoliths.find((m) => m.screenBox && cx >= m.screenBox.x0 && cx <= m.screenBox.x1 && cy >= m.screenBox.y0 && cy <= m.screenBox.y1);
-      const target = directHit || (lockedMonolith ? lockedMonolith.m : null);
-      if (target?.repo?.url) {
-        window.open(target.repo.url, "_blank", "noopener,noreferrer");
-        showToast(`OPENED // ${target.repo.name}`);
-      }
-    });
+    driveAim.addEventListener("auxclick", (e) => { if (e.button === 1) shoot(true); });
 
     /* ---------- Seamless 3D Scroll Controls ---------- */
     function flyTo(z) {
@@ -3264,11 +2879,7 @@
       orbCanvas.width = ow * dpr; orbCanvas.height = oh * dpr; orbCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const mw = morphCanvas.clientWidth || 320, mh = morphCanvas.clientHeight || 295;
       morphCanvas.width = mw * dpr; morphCanvas.height = mh * dpr; morphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (driveOpen) {
-        driveCanvas.width = Math.max(1, ovDrive.clientWidth * dpr);
-        driveCanvas.height = Math.max(1, ovDrive.clientHeight * dpr);
-        driveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
+      mainframe?.resize();
     }
     resizeCanvases();
     window.addEventListener("resize", resizeCanvases);
@@ -3346,6 +2957,7 @@
     function masterFrame(ts) {
       const dt = prevTs ? Math.min(0.05, (ts - prevTs) * 0.001) : 1 / 60;
       prevTs = ts; const tSec = ts * 0.001; rot += dt * 0.55;
+      if (driveOpen) { drawDrive(dt); requestAnimationFrame(masterFrame); return; } // it covers the whole page
 
       if (filmPlaying) {
         targetZ += dt * 0.36;
@@ -3449,9 +3061,6 @@
         s.x += s.vx * dt; s.y += s.vy * dt; s.rot += dt * 1.4;
         drawStar4(starCtx, s.x, s.y, s.size, s.rot, 1 - s.age / s.life, s.rgb);
       }
-
-      // 3D system24 Cyber-Grid Mainframe
-      if (driveOpen) drawMainframe(ts, dt);
 
       requestAnimationFrame(masterFrame);
     }
