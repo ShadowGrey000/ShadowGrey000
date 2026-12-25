@@ -80,42 +80,30 @@
       background-position: center;
       transition: background-image 280ms ease;
     }
-    .bg-lights {
+    .bg-mouse-glow {
       position: fixed;
-      inset: -15%;
+      top: 0;
+      left: 0;
+      width: 640px;
+      height: 640px;
+      margin-left: -320px;
+      margin-top: -320px;
+      border-radius: 50% !important;
       z-index: 1;
       pointer-events: none;
-      overflow: hidden;
-    }
-    .orb {
-      position: absolute;
-      width: 46vw;
-      height: 46vw;
-      max-width: 680px;
-      max-height: 680px;
-      border-radius: 50% !important;
-      filter: blur(88px);
-      opacity: 0.24;
-      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.75) 0%, rgba(var(--accent-rgb), 0.14) 45%, transparent 72%);
+      filter: blur(58px);
+      opacity: 0.28;
+      background: radial-gradient(
+        circle,
+        rgba(var(--accent-rgb), 0.72) 0%,
+        rgba(var(--accent-rgb), 0.28) 32%,
+        rgba(var(--accent-rgb), 0.08) 58%,
+        transparent 74%
+      );
       will-change: transform, opacity;
+      transition: opacity 480ms ease;
     }
-    .orb-1 { top: 4%; left: 6%; animation: drift1 34s ease-in-out infinite alternate; }
-    .orb-2 { bottom: 2%; right: 4%; width: 52vw; height: 52vw; max-width: 760px; max-height: 760px; opacity: 0.2; animation: drift2 42s ease-in-out infinite alternate; }
-    .orb-3 { top: 38%; left: 44%; width: 34vw; height: 34vw; max-width: 500px; max-height: 500px; opacity: 0.14; animation: drift3 29s ease-in-out infinite alternate; }
-    @keyframes drift1 {
-      0%   { transform: translate3d(-4%, -3%, 0) scale(1); opacity: 0.18; }
-      50%  { transform: translate3d(18%, 12%, 0) scale(1.12); opacity: 0.28; }
-      100% { transform: translate3d(8%, 22%, 0) scale(0.96); opacity: 0.2; }
-    }
-    @keyframes drift2 {
-      0%   { transform: translate3d(6%, 4%, 0) scale(1.06); opacity: 0.16; }
-      50%  { transform: translate3d(-16%, -10%, 0) scale(0.95); opacity: 0.26; }
-      100% { transform: translate3d(-6%, -18%, 0) scale(1.1); opacity: 0.18; }
-    }
-    @keyframes drift3 {
-      0%   { transform: translate3d(-12%, 10%, 0) scale(0.9); opacity: 0.12; }
-      100% { transform: translate3d(14%, -12%, 0) scale(1.15); opacity: 0.22; }
-    }
+    .bg-mouse-glow.idle { opacity: 0.16; }
 
     #bg-canvas {
       position: fixed;
@@ -879,11 +867,7 @@
 </head>
 <body>
   <div class="bg-layer" id="bg-layer"></div>
-  <div class="bg-lights" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-  </div>
+  <div class="bg-mouse-glow idle" id="bg-mouse-glow" aria-hidden="true"></div>
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
   <div class="bg-scrim"></div>
 
@@ -1162,6 +1146,7 @@
     (function initAnimatedBackground() {
       const canvas = document.getElementById("bg-canvas");
       const ctx = canvas.getContext("2d");
+      const mouseGlowEl = document.getElementById("bg-mouse-glow");
       // Exact measured geometry of bio/assets/background-*.png (1344x756, 42px pitch)
       // Inner frame walls sit at col 1 (x=42), col 31 (x=1302), row 1 (y=42), row 17 (y=714)
       const IMG_W = 1344, IMG_H = 756, CELL = 42;
@@ -1367,12 +1352,27 @@
       }
 
       resize();
-      window.addEventListener("resize", resize);
+      mouse.x = mouse.tx = W * 0.5;
+      mouse.y = mouse.ty = H * 0.5;
+      mouseGlowEl.style.transform = `translate3d(${mouse.x.toFixed(1)}px, ${mouse.y.toFixed(1)}px, 0)`;
+
+      window.addEventListener("resize", () => {
+        resize();
+        if (!mouse.active) { mouse.tx = W * 0.5; mouse.ty = H * 0.5; }
+      });
       window.addEventListener("pointermove", (e) => {
         mouse.tx = e.clientX; mouse.ty = e.clientY;
-        if (!mouse.active) { mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true; }
+        if (!mouse.active) {
+          mouse.active = true;
+          mouseGlowEl.classList.remove("idle");
+        }
       }, { passive: true });
-      document.addEventListener("mouseleave", () => { mouse.active = false; mouse.tx = -999; mouse.ty = -999; });
+      document.addEventListener("mouseleave", () => {
+        mouse.active = false;
+        mouse.tx = W * 0.5;
+        mouse.ty = H * 0.5;
+        mouseGlowEl.classList.add("idle");
+      });
 
       for (let i = 0; i < 16; i++) worms.push(spawnWorm(true));
 
@@ -1398,14 +1398,14 @@
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
 
-        // 1. Warm smoothed cursor illumination strictly inside nearby grid grooves
-        if (mouse.active) {
-          const ease = 1 - Math.exp(-dt * 7);
-          mouse.x += (mouse.tx - mouse.x) * ease;
-          mouse.y += (mouse.ty - mouse.y) * ease;
-          if (mouse.x >= minX - 180 && mouse.x <= maxX + 180 && mouse.y >= minY - 180 && mouse.y <= maxY + 180) {
-            illuminateGridField(mouse.x, mouse.y, step * 3.2, 0.22, grooveW);
-          }
+        // 1. Smoothly track mouse for BOTH the soft background glow and nearby grid grooves
+        const ease = 1 - Math.exp(-dt * (mouse.active ? 6.5 : 2.2));
+        mouse.x += (mouse.tx - mouse.x) * ease;
+        mouse.y += (mouse.ty - mouse.y) * ease;
+        mouseGlowEl.style.transform = `translate3d(${mouse.x.toFixed(1)}px, ${mouse.y.toFixed(1)}px, 0)`;
+
+        if (mouse.x >= minX - 240 && mouse.x <= maxX + 240 && mouse.y >= minY - 240 && mouse.y <= maxY + 240) {
+          illuminateGridField(mouse.x, mouse.y, step * (mouse.active ? 4.4 : 3.2), mouse.active ? 0.34 : 0.14, grooveW);
         }
 
         // 2. Slow warm corner-bending light worms gliding strictly inside the wallpaper grid grooves
