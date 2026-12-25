@@ -2679,7 +2679,7 @@
     const ovDrive = document.getElementById("ov-drive"), driveAim = document.getElementById("drive-aim"), driveKills = document.getElementById("drive-kills");
     const lockBanner = document.getElementById("drive-lock-banner"), driveCount = document.getElementById("drive-node-count");
     const keysDown = {}, driveInput = { steerX: 0, steerY: 0, strafe: 0, throttle: 0, overclock: false, pointer: null };
-    let mainframe = null, driveSession = 0, driveSfx = true, bannerTimer = null, driveClean = false, driveTouch = false;
+    let mainframe = null, driveSession = 0, driveSfx = true, bannerTimer = null, blockedRepo = null, blockedTimer = null, driveClean = false, driveTouch = false;
     let driveOpens = localStorage.getItem("s24:drive:opens") !== "0";
     const openedRepos = new Set(), reposToOpen = new Set(), scopeCursor = document.getElementById("hd-cursor");
     rebuildConstellation();
@@ -2707,11 +2707,26 @@
       updateDriveCount();
       // Leave time to see the tower fall, but stay inside the few seconds a browser lets a click open a tab.
       if (reposToOpen.delete(repo.name)) setTimeout(() => {
-        if (session !== driveSession || !driveOpens) return;
-        const tab = window.open(repo.url, "_blank");
-        if (tab) { tab.opener = null; label.textContent = "OPENED ✓"; }
-      }, 1000);
+        if (session === driveSession && driveOpens) openRepo(repo, label);
+      }, 700);
     }
+
+    // A browser allows one new tab per click, so after quick shots, or with a strict pop-up blocker, it refuses.
+    // The next click on the scene then opens that repo instead of firing.
+    function openRepo(repo, label) {
+      clearTimeout(blockedTimer); blockedRepo = null;
+      const tab = window.open(repo.url, "_blank");
+      if (tab) { tab.opener = null; label.textContent = "OPENED ✓"; lockBanner.classList.remove("show"); return; }
+      blockedRepo = { repo, label };
+      blockedTimer = setTimeout(() => { blockedRepo = null; }, 6000);
+      const text = `TAB BLOCKED // CLICK TO OPEN ${repo.name.toUpperCase()}`;
+      driveClean ? showToast(text) : showBanner(text, 6000);
+    }
+    ovDrive.addEventListener("click", (e) => {
+      if (!blockedRepo || e.target.closest("button, .drive-panel, .drive-kill")) return;
+      e.preventDefault(); e.stopPropagation();
+      openRepo(blockedRepo.repo, blockedRepo.label);
+    }, true);
 
     function setDriveOpens(on) {
       driveOpens = on;
@@ -2719,7 +2734,7 @@
       const button = document.getElementById("drive-opens"), key = /Mac/.test(navigator.platform) ? "⌘+CLICK" : "CTRL+CLICK";
       button.textContent = on ? "↗ OPEN REPO ON" : "↗ OPEN REPO OFF";
       button.classList.toggle("active", on);
-      if (!on) driveKills.replaceChildren();
+      if (!on) { driveKills.replaceChildren(); blockedRepo = null; }
       document.getElementById("drive-click-line").innerHTML = on
         ? `Shoot a tower to open its repo<span class="drive-mouse"> · <b class="drive-key">MIDDLE-CLICK</b> or <b class="drive-key">${key}</b> opens it in a background tab</span>`
         : "Shoot freely, nothing opens";
@@ -2767,7 +2782,7 @@
       ovDrive.classList.remove("open");
       lockBanner.classList.remove("show");
       driveAim.hidden = true; driveInput.pointer = null;
-      setDriveClean(false);
+      setDriveClean(false); blockedRepo = null;
       document.documentElement.classList.remove("driving");
       scopeCursor.classList.remove("locked", "over-ui");
     }
