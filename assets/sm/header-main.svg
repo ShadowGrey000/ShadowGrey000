@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="284" viewBox="0 0 340 142"><rect width="340" height="142" fill="#0c0c0c"/><rect x="0.75" y="0.75" width="338.5" height="140.5" fill="#0c0c0c" stroke="#323232" stroke-width="1.4"/>
+    <text x="14" y="44" fill="#cecece" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="32" font-weight="800">GREY SHADOW</text>
+    <rect x="231.2" y="19" width="13" height="28" fill="#79c7d6"/>
+    <text x="14" y="72" fill="#79c7d6" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="15" font-weight="700">Vibe Coding ^_^</text>
+    <text x="14" y="92" fill="#969696" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="13" font-weight="400">rust · egui · glsl · ai · system24</text>
+    <rect x="14" y="104" width="312" height="26" fill="#203338" stroke="#79c7d6"/>
+    <text x="24" y="121.5" fill="#79c7d6" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="13" font-weight="700">OPEN LIVE HUB</text><text x="316" y="121.5" fill="#79c7d6" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="13" font-weight="700" text-anchor="end">↗</text></svg>

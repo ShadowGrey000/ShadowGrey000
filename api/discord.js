@@ -1,7 +1,7 @@
 // Vercel Serverless Function — Method 2 Custom Native system24 Live Discord SVG
 // Reads live accent from Upstash Redis + live presence from Lanyard!
 
-import { DISCORD_ID, GH_USER, getActiveAccent, setNoCacheSvgHeaders } from "./_lib/theme.js";
+import { DISCORD_ID, GH_USER, getActiveAccent, resizeSvg, setNoCacheSvgHeaders } from "./_lib/theme.js";
 
 const STATUS_MAP = {
   online: { label: "ONLINE", color: "#50c878" },
@@ -29,6 +29,33 @@ async function fetchDataUri(url) {
   } catch {
     return null;
   }
+}
+
+// Phone version: 340px wide, the same facts stacked with larger text.
+function renderSmall({ accent, st, isLive, avatarDataUri, displayName, username, customStatus, activityTag, activityTitle, activitySub, progress }) {
+  const font = `font-family="'Cascadia Mono','DM Mono',Consolas,monospace"`;
+  const cut = (s, max) => { const c = [...String(s ?? "")]; return esc(c.length > max ? `${c.slice(0, max - 1).join("").trimEnd()}…` : c.join("")); };
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="680" height="352" viewBox="0 0 340 176">
+    <style>
+      @keyframes pulse { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
+      .p { animation: pulse 2s ease-in-out infinite; }
+      @media (prefers-reduced-motion: reduce) { .p { animation: none; } }
+    </style>
+    <rect x="0.75" y="0.75" width="338.5" height="174.5" fill="#141414" stroke="#323232" stroke-width="1.4"/>
+    <rect x="13" y="13" width="64" height="64" fill="#0c0c0c" stroke="${st.color}" stroke-width="1.8"/>
+    ${avatarDataUri ? `<image href="${avatarDataUri}" x="15" y="15" width="60" height="60" preserveAspectRatio="xMidYMid slice"/>` : `<text x="45" y="53" text-anchor="middle" fill="${accent.hex}" ${font} font-size="22" font-weight="800">SG</text>`}
+    <text x="90" y="33" fill="#cecece" ${font} font-size="20" font-weight="800">${cut(displayName, 12)}</text>
+    <text x="90" y="53" fill="#969696" ${font} font-size="13">${cut(username, 28)}</text>
+    <rect x="90" y="64" width="9" height="9" fill="${st.color}" class="${isLive ? "p" : ""}"/>
+    <text x="106" y="73" fill="${st.color}" ${font} font-size="13" font-weight="700">${st.label}</text>
+    <text x="326" y="73" text-anchor="end" fill="#969696" ${font} font-size="12">message ↗</text>
+    <text x="14" y="98" fill="#cecece" ${font} font-size="13"><tspan fill="${accent.hex}">&gt;</tspan> ${cut(customStatus, 36)}</text>
+    <rect x="12" y="109" width="316" height="56" fill="#0c0c0c" stroke="#242424"/>
+    <text x="21" y="125" fill="${accent.hex}" ${font} font-size="11.5" font-weight="700">${cut(activityTag, 28)}</text>
+    <text x="21" y="142" fill="#cecece" ${font} font-size="13" font-weight="700">${cut(activityTitle, 37)}</text>
+    <text x="21" y="156" fill="#969696" ${font} font-size="11.5">${cut(activitySub, 42)}</text>
+    ${progress === null ? "" : `<rect x="12" y="162" width="316" height="3" fill="#1c1c1c"/><rect x="12" y="162" width="${Math.round(316 * progress)}" height="3" fill="${accent.hex}"/>`}
+  </svg>`;
 }
 
 export default async function handler(req, res) {
@@ -109,6 +136,12 @@ export default async function handler(req, res) {
   const st = STATUS_MAP[statusKey] || STATUS_MAP.offline;
   const isLive = statusKey !== "offline";
 
+  if (req.query?.size === "sm") {
+    setNoCacheSvgHeaders(res);
+    res.status(200).send(renderSmall({ accent, st, isLive, avatarDataUri, displayName, username, customStatus, activityTag, activityTitle, activitySub, progress }));
+    return;
+  }
+
   const avatarBlock = avatarDataUri
     ? `<image href="${avatarDataUri}" x="20" y="30" width="70" height="70" preserveAspectRatio="xMidYMid slice"/>`
     : `<rect x="20" y="30" width="70" height="70" fill="#141414"/><text x="55" y="72" text-anchor="middle" fill="${accent.hex}" font-family="monospace" font-size="24" font-weight="800">SG</text>`;
@@ -170,5 +203,5 @@ export default async function handler(req, res) {
   </svg>`;
 
   setNoCacheSvgHeaders(res);
-  res.status(200).send(svg);
+  res.status(200).send(resizeSvg(svg, req.query));
 }

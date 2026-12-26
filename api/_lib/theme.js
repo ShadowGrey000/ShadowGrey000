@@ -93,6 +93,13 @@ export async function incrementBioViews(shouldIncrement = true) {
   }
 }
 
+// ?w= and ?h= set the size an SVG asks for, so one drawing fits every width of the GitHub page.
+export function resizeSvg(svg, query) {
+  const w = Number.parseInt(query?.w, 10), h = Number.parseInt(query?.h, 10);
+  if (!(w >= 10 && w <= 1700 && h >= 10 && h <= 1700)) return svg;
+  return svg.replace(/<svg ([^>]*?)width="[\d.]+" height="[\d.]+"/, `<svg $1width="${w}" height="${h}" preserveAspectRatio="none"`);
+}
+
 export function setNoCacheSvgHeaders(res) {
   res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
   res.setHeader("Cache-Control", "no-cache, no-store, max-age=0, must-revalidate");

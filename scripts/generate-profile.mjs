@@ -1,13 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { makePhonePanels } from "./phone-panels.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const ASSETS = path.join(ROOT, "assets");
 const CONFIG_PATH = path.join(ROOT, "config.json");
+const STATS_PATH = path.join(ROOT, "bio", "stats.json");
 
-fs.mkdirSync(ASSETS, { recursive: true });
+fs.mkdirSync(path.join(ASSETS, "sm"), { recursive: true });
 
 const config = JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
 const ACCENT_ORDER = ["cyan", "red", "green", "purple", "amber"];
@@ -71,6 +73,20 @@ async function fetchDataUri(url) {
   }
 }
 
+const isTheme = (repo) => repo.category === "tui-theme";
+const shortName = (name) => config.featuredRepos.find((r) => r.name === name)?.short || name;
+const versionOf = (tag) => (/^\d/.test(tag) ? `v${tag}` : tag);
+// Checksums, install scripts and pictures are fetched along with a package, so counting them would inflate the total.
+const isPackage = (file) => !/\.(sha\d+|sig|asc|txt|md|png|jpe?g|webp|gif)$/i.test(file) && !/^install[.-]/i.test(file);
+
+// The first screenshot the website shows for a project, small enough to put inside an SVG.
+function thumbUri(repo) {
+  const slug = repo.name.replace(/(-And-Vertical-Servers)?-Theme(-For-Browser)?$/i, "").toLowerCase();
+  const file = path.join(ROOT, "bio", "assets", "shots", slug, "thumb.webp");
+  return fs.existsSync(file) ? `data:image/webp;base64,${fs.readFileSync(file).toString("base64")}` : null;
+}
+
+// Fetches everything live and saves it to bio/stats.json, which the website reads too, so both show the same numbers.
 async function loadGitHubData() {
   const ghHeaders = {
     Accept: "application/vnd.github+json",
@@ -80,77 +96,61 @@ async function loadGitHubData() {
     ghHeaders.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   }
 
-  const fallback = {
-    totalStars: 11,
-    publicRepos: 6,
-    totalBytes: 5_630_000,
-    reposByName: {
-      CrackOrTrap: { stars: 4, lang: "Rust", bytes: 1_277_098, updated: "2026-12-10" },
-      "T3-Model-Router": { stars: 2, lang: "Rust", bytes: 1_212_490, updated: "2026-12-22" },
-      "wallpaper-creator": { stars: 1, lang: "Rust", bytes: 2_325_222, updated: "2026-12-23" },
-      "yt-dlp-studio": { stars: 1, lang: "Rust", bytes: 602_799, updated: "2026-12-12" },
-      "Discord-system24-And-Vertical-Servers-Theme-For-Browser": { stars: 2, lang: "CSS", bytes: 135_554, updated: "2026-11-27" },
-      "YTMusic-system24-Theme-For-Browser": { stars: 1, lang: "CSS", bytes: 79_954, updated: "2026-11-29" },
-    },
-    languages: [
-      { name: "Rust", pct: 79.1 },
-      { name: "JS", pct: 9.0 },
-      { name: "GLSL", pct: 6.4 },
-      { name: "CSS", pct: 3.1 },
-      { name: "PS/PY", pct: 1.5 },
-      { name: "YARA", pct: 0.9 },
-    ],
-    recentPushes: [
-      { date: "2026-12-23", repo: "wallpaper-creator", msg: "GLSL looks, clocks, weather & visual editor" },
-      { date: "2026-12-22", repo: "T3-Model-Router", msg: "Rust desktop app, CLI & MCP model router" },
-      { date: "2026-12-12", repo: "yt-dlp-studio", msg: "Local desktop UI & Chrome/Edge MV3 extension" },
-    ],
-  };
-
   try {
     const repos = await fetchJson(
       `https://api.github.com/users/${config.username}/repos?per_page=100&type=owner`,
       ghHeaders
     );
     const pubRepos = repos.filter((r) => !r.private && !r.fork && r.name.toLowerCase() !== config.username.toLowerCase());
-    if (!pubRepos.length) return fallback;
+    if (!pubRepos.length) throw new Error("no public repositories returned");
+
+    const details = await Promise.all(pubRepos.map(async (r) => {
+      const [langs, releases] = await Promise.all([
+        fetchJson(r.languages_url, ghHeaders),
+        fetchJson(`https://api.github.com/repos/${r.full_name}/releases?per_page=100`, ghHeaders),
+      ]);
+      return { langs, releases: releases.filter((x) => !x.draft && !x.prerelease) };
+    }));
 
     const langTotals = {};
     const reposByName = {};
     let totalStars = 0;
     let totalBytes = 0;
+    let totalDownloads = 0;
 
-    for (const r of pubRepos) {
+    pubRepos.forEach((r, i) => {
+      const { langs, releases } = details[i];
       totalStars += r.stargazers_count || 0;
       let repoBytes = 0;
-      try {
-        const langs = await fetchJson(r.languages_url, ghHeaders);
-        for (const [k, v] of Object.entries(langs)) {
-          repoBytes += v;
-          totalBytes += v;
-          langTotals[k] = (langTotals[k] || 0) + v;
-        }
-      } catch {
-        repoBytes = (r.size || 0) * 1024;
+      for (const [k, v] of Object.entries(langs)) {
+        repoBytes += v;
+        totalBytes += v;
+        langTotals[k] = (langTotals[k] || 0) + v;
       }
+      const downloads = releases.flatMap((x) => x.assets).filter((a) => isPackage(a.name)).reduce((sum, a) => sum + a.download_count, 0);
+      totalDownloads += downloads;
+      const latest = [...releases].sort((a, b) => new Date(b.published_at) - new Date(a.published_at))[0];
+      const file = latest?.assets.find((a) => isPackage(a.name));
       reposByName[r.name] = {
         stars: r.stargazers_count || 0,
         lang: r.language || "Code",
         bytes: repoBytes,
-        updated: (r.pushed_at || r.updated_at || "").slice(0, 10),
+        downloads,
+        version: latest ? versionOf(latest.tag_name) : null,
+        released: latest ? latest.published_at.slice(0, 10) : null,
+        file: file ? { name: file.name, bytes: file.size, url: file.browser_download_url } : null,
       };
-    }
+    });
 
     const sortedLangs = Object.entries(langTotals).sort((a, b) => b[1] - a[1]);
-    const labelMap = { JavaScript: "JS", PowerShell: "PS", Python: "PY", TypeScript: "TS", Batchfile: "BAT" };
     const topLangs = [];
     let otherBytes = 0;
     sortedLangs.forEach(([k, v], i) => {
-      if (i < 5) topLangs.push({ name: labelMap[k] || k, pct: Number(((v / Math.max(totalBytes, 1)) * 100).toFixed(1)) });
+      if (i < 5) topLangs.push({ name: k, pct: Number(((v / Math.max(totalBytes, 1)) * 100).toFixed(1)) });
       else otherBytes += v;
     });
     if (otherBytes > 0) {
-      topLangs.push({ name: "YARA+", pct: Number(((otherBytes / Math.max(totalBytes, 1)) * 100).toFixed(1)) });
+      topLangs.push({ name: "Other", pct: Number(((otherBytes / Math.max(totalBytes, 1)) * 100).toFixed(1)) });
     }
 
     const recentPushes = [...pubRepos]
@@ -162,21 +162,18 @@ async function loadGitHubData() {
         return {
           date: (r.pushed_at || "").slice(0, 10),
           repo: r.name,
+          short: shortName(r.name),
           msg,
         };
       });
 
-    return {
-      totalStars,
-      publicRepos: pubRepos.length,
-      totalBytes: totalBytes || fallback.totalBytes,
-      reposByName,
-      languages: topLangs.length ? topLangs : fallback.languages,
-      recentPushes: recentPushes.length ? recentPushes : fallback.recentPushes,
-    };
+    const stats = { publicRepos: pubRepos.length, totalStars, totalDownloads, totalBytes, languages: topLangs, repos: reposByName, recentPushes };
+    fs.writeFileSync(STATS_PATH, JSON.stringify(stats, null, 2) + "\n", "utf8");
+    return { ...stats, reposByName };
   } catch (err) {
     console.warn("GitHub API fallback used:", err.message);
-    return fallback;
+    const stats = JSON.parse(fs.readFileSync(STATS_PATH, "utf8"));
+    return { ...stats, reposByName: stats.repos };
   }
 }
 
@@ -390,7 +387,7 @@ function makeHeaderMain(gh) {
       <circle cx="779" cy="46" r="9.5" fill="${COLORS.panel}"/>
 
       <!-- Bottom hotkey bar -->
-      <text x="18" y="110" fill="${COLORS.dim}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11"><tspan fill="${COLORS.accent}">[1]</tspan> discord.live  <tspan fill="${COLORS.accent}">[2]</tspan> telemetry  <tspan fill="${COLORS.accent}">[3]</tspan> topology  <tspan fill="${COLORS.accent}">[4]</tspan> repos (${gh.publicRepos})  <tspan fill="${COLORS.accent}">[5]</tspan> snake  <tspan fill="${COLORS.accent}">[6]</tspan> uplinks</text>
+      <text x="18" y="110" fill="${COLORS.dim}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11"><tspan fill="${COLORS.accent}">[02]</tspan> discord  <tspan fill="${COLORS.accent}">[03]</tspan> telemetry  <tspan fill="${COLORS.accent}">[04]</tspan> apps  <tspan fill="${COLORS.accent}">[05]</tspan> themes  <tspan fill="${COLORS.accent}">[06]</tspan> activity  <tspan fill="${COLORS.accent}">[08]</tspan> uplinks</text>
       <text x="812" y="110" text-anchor="end" fill="${COLORS.accent}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="10.5" font-weight="700">OPEN LIVE HUB ↗  <tspan fill="${COLORS.dim}" font-weight="400">│</tspan>  accent: ${esc(activeKey)}</text>
     </svg>`
   );
@@ -467,13 +464,15 @@ function makeDiscordSvg(dc) {
   );
 }
 
+const LANG_LABELS = { JavaScript: "JS", PowerShell: "PS", Python: "PY", TypeScript: "TS", Batchfile: "BAT" };
+
 function makeTelemetrySvg(gh) {
   const rowsLeft = [
     ["handle", `@${config.username}`, true],
     ["location", `${config.location} (${config.coordinates})`, false],
     ["focus", "Rust Desktop · AI · Sec · TUI", false],
     ["public code", `${fmtBytes(gh.totalBytes)} · ${gh.publicRepos} repos · ${gh.totalStars} ★`, false],
-    ["commits", "SSH-Signed · Active", false],
+    ["downloads", `${gh.totalDownloads.toLocaleString("en-US")} from releases`, false],
     ["status", `● ${config.motto} / Hireable`, true],
   ];
 
@@ -494,7 +493,7 @@ function makeTelemetrySvg(gh) {
       const barW = Math.max(4, Math.round((Math.min(l.pct, 100) / 100) * 238));
       const op = i === 0 ? 1 : i === 1 ? 0.78 : i === 2 ? 0.62 : i === 3 ? 0.48 : 0.36;
       return `
-      <text x="438" y="${y}" fill="${COLORS.text}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="12">${esc(l.name)}</text>
+      <text x="438" y="${y}" fill="${COLORS.text}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="12">${esc(LANG_LABELS[l.name] || l.name)}</text>
       <rect x="506" y="${y - 9}" width="238" height="10" fill="${COLORS.bg}" stroke="${COLORS.line}"/>
       <rect x="507" y="${y - 8}" width="${barW}" height="8" fill="${COLORS.accent}" opacity="${op}"/>
       <text x="814" y="${y}" text-anchor="end" fill="${i === 0 ? COLORS.accent : COLORS.muted}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="12" font-weight="${i === 0 ? "700" : "500"}">${l.pct.toFixed(1)}%</text>`;
@@ -545,64 +544,8 @@ function makeTelemetrySvg(gh) {
   );
 }
 
-function makeTopologySvg() {
-  writeSvg(
-    "topology.svg",
-    `<svg xmlns="http://www.w3.org/2000/svg" width="830" height="148" viewBox="0 0 830 148">
-      <style>
-        @keyframes dashFlow { to { stroke-dashoffset: -36; } }
-        .flow { stroke-dasharray: 6 6; animation: dashFlow 1.6s linear infinite; }
-      </style>
-      <rect x="0.75" y="9" width="828.5" height="138" fill="${COLORS.panel}" stroke="${COLORS.line}" stroke-width="1.5"/>
-      <rect x="14" y="0" width="184" height="18" fill="${COLORS.bg}"/>
-      <text x="22" y="13" fill="${COLORS.accent}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5" font-weight="700">04</text>
-      <text x="42" y="13" fill="${COLORS.muted}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5">// system.topology</text>
-      <rect x="712" y="0" width="104" height="18" fill="${COLORS.bg}"/>
-      <text x="720" y="13" fill="${COLORS.dim}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="10">animated-svg</text>
 
-      <rect x="14" y="22" width="802" height="114" fill="${COLORS.bg}"/>
-      <!-- Orthogonal system24 signal traces -->
-      <path d="M 192 79 L 236 79 L 236 39 L 280 39" fill="none" stroke="${COLORS.accent}" stroke-width="1.5" class="flow"/>
-      <path d="M 192 79 L 236 79 L 236 66 L 280 66" fill="none" stroke="${COLORS.accent}" stroke-width="1.5" class="flow"/>
-      <path d="M 192 79 L 236 79 L 236 93 L 280 93" fill="none" stroke="${COLORS.accent}" stroke-width="1.5" class="flow"/>
-      <path d="M 192 79 L 236 79 L 236 120 L 280 120" fill="none" stroke="${COLORS.accent}" stroke-width="1.5" class="flow"/>
-
-      <line x1="504" y1="39" x2="544" y2="39" stroke="${COLORS.line}" stroke-width="1.3"/>
-      <line x1="504" y1="66" x2="544" y2="66" stroke="${COLORS.line}" stroke-width="1.3"/>
-      <line x1="504" y1="93" x2="544" y2="93" stroke="${COLORS.line}" stroke-width="1.3"/>
-      <line x1="504" y1="120" x2="544" y2="120" stroke="${COLORS.line}" stroke-width="1.3"/>
-
-      <!-- Core Node -->
-      <rect x="26" y="44" width="166" height="70" fill="${COLORS.panel}" stroke="${COLORS.accent}" stroke-width="1.6"/>
-      <text x="40" y="68" fill="${COLORS.accent}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="12.5" font-weight="800">CORE // RUST</text>
-      <text x="40" y="86" fill="${COLORS.text}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="12">${esc(config.username)}</text>
-      <text x="40" y="103" fill="#777777" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="10.5">egui · tokio · mv3</text>
-
-      <!-- Domain Nodes -->
-      <rect x="280" y="27" width="224" height="23" fill="${COLORS.panel}" stroke="${COLORS.line}"/>
-      <text x="292" y="42.5" fill="${COLORS.text}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5">[01] AI ROUTING</text>
-      <rect x="544" y="27" width="260" height="23" fill="${COLORS.panel}" stroke="${COLORS.line}"/>
-      <text x="556" y="42.5" fill="${COLORS.muted}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11">T3-Model-Router · MCP · CLI</text>
-
-      <rect x="280" y="54" width="224" height="23" fill="${COLORS.panel}" stroke="${COLORS.line}"/>
-      <text x="292" y="69.5" fill="${COLORS.text}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5">[02] SEC &amp; RE LAB</text>
-      <rect x="544" y="54" width="260" height="23" fill="${COLORS.panel}" stroke="${COLORS.line}"/>
-      <text x="556" y="69.5" fill="${COLORS.muted}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11">CrackOrTrap · YARA-X · VT · FLOSS</text>
-
-      <rect x="280" y="81" width="224" height="23" fill="${COLORS.panel}" stroke="${COLORS.line}"/>
-      <text x="292" y="96.5" fill="${COLORS.text}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5">[03] MEDIA &amp; GPU</text>
-      <rect x="544" y="81" width="260" height="23" fill="${COLORS.panel}" stroke="${COLORS.line}"/>
-      <text x="556" y="96.5" fill="${COLORS.muted}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11">wallpaper-creator · GLSL · yt-dlp</text>
-
-      <rect x="280" y="108" width="224" height="23" fill="${COLORS.panel}" stroke="${COLORS.line}"/>
-      <text x="292" y="123.5" fill="${COLORS.text}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5">[04] SYSTEM24 TUI</text>
-      <rect x="544" y="108" width="260" height="23" fill="${COLORS.panel}" stroke="${COLORS.line}"/>
-      <text x="556" y="123.5" fill="${COLORS.muted}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11">Discord &amp; YTMusic Browser Themes</text>
-    </svg>`
-  );
-}
-
-function makeSectionHeader(filename, num, title, rightLabel) {
+function makeSectionHeader(filename, num, title, rightLabel, rightColor = COLORS.dim) {
   writeSvg(
     filename,
     `<svg xmlns="http://www.w3.org/2000/svg" width="830" height="24" viewBox="0 0 830 24">
@@ -611,12 +554,12 @@ function makeSectionHeader(filename, num, title, rightLabel) {
       <text x="20" y="16" fill="${COLORS.accent}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5" font-weight="700">${esc(num)}</text>
       <text x="42" y="16" fill="${COLORS.muted}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5">// ${esc(title)}</text>
       <rect x="${818 - rightLabel.length * 7 - 16}" y="3" width="${rightLabel.length * 7 + 16}" height="18" fill="${COLORS.bg}"/>
-      <text x="810" y="16" text-anchor="end" fill="${COLORS.dim}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="10.5">${esc(rightLabel)}</text>
+      <text x="810" y="16" text-anchor="end" fill="${rightColor}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="10.5">${esc(rightLabel)}</text>
     </svg>`
   );
 }
 
-function wrapText(str, maxChars) {
+function wrapText(str, maxChars, maxLines = 2) {
   const words = str.split(/\s+/);
   const lines = [];
   let cur = "";
@@ -628,45 +571,60 @@ function wrapText(str, maxChars) {
     }
   }
   if (cur) lines.push(cur);
-  return lines.slice(0, 2);
+  return lines.slice(0, maxLines);
 }
 
 function makeRepoCards(gh) {
-  makeSectionHeader("projects-header.svg", "05", "pinned.projects", "click any card to open repo");
+  const themes = config.featuredRepos.filter(isTheme).length;
+  makeSectionHeader("projects-header.svg", "04", "apps", "click any card to open repo");
+  makeSectionHeader("suite-header.svg", "05", `system24.suite (${themes} themes)`, "compare before / after ↗", COLORS.accent);
 
   config.featuredRepos.forEach((repo, idx) => {
-    const live = gh.reposByName[repo.name] || { stars: 0, lang: "Rust", bytes: 0 };
-    const num = String(idx + 1).padStart(2, "0");
-    const lines = wrapText(repo.desc, 48);
-    const allTags = [...repo.tags, live.bytes ? fmtBytes(live.bytes) : null].filter(Boolean);
-
-    let tagX = 14;
-    const tagSvg = allTags
-      .map((t) => {
-        const tw = Math.max(40, t.length * 6.8 + 14);
-        const el = `<rect x="${tagX}" y="86" width="${tw}" height="18" fill="${COLORS.panel}" stroke="${COLORS.line}"/><text x="${tagX + 7}" y="98.5" fill="${COLORS.muted}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="10">${esc(t)}</text>`;
-        tagX += tw + 6;
-        return el;
-      })
-      .join("");
-
-    const starText = `★ ${live.stars} · ${live.lang}`;
-    const starW = Math.max(76, starText.length * 7.2 + 16);
-
-    writeSvg(
-      `repo-${idx + 1}.svg`,
-      `<svg xmlns="http://www.w3.org/2000/svg" width="408" height="116" viewBox="0 0 408 116">
-        <rect x="0.75" y="0.75" width="406.5" height="114.5" fill="${COLORS.bg}" stroke="${COLORS.line}" stroke-width="1.4"/>
-        <rect x="0.75" y="0.75" width="3" height="114.5" fill="${COLORS.accent}"/>
-        <text x="14" y="26" fill="${COLORS.text}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="13.5" font-weight="800">${num}/ ${esc(repo.short)}</text>
-        <rect x="${394 - starW}" y="11" width="${starW}" height="21" fill="${COLORS.accentBg}" stroke="${COLORS.accent}" stroke-width="1"/>
-        <text x="${394 - starW / 2}" y="25" text-anchor="middle" fill="${COLORS.accent}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="10.5" font-weight="700">${esc(starText)}</text>
-        <text x="14" y="51" fill="${COLORS.muted}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11">${esc(lines[0] || "")}</text>
-        <text x="14" y="68" fill="${COLORS.muted}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11">${esc(lines[1] || "")}</text>
-        ${tagSvg}
-      </svg>`
-    );
+    const live = gh.reposByName[repo.name] || { stars: 0, downloads: 0, lang: "Code" };
+    writeSvg(`repo-${idx + 1}.svg`, isTheme(repo) ? themeTile(repo, live) : appCard(repo, live, idx));
   });
+}
+
+const FONT = `font-family="'Cascadia Mono','DM Mono',Consolas,monospace"`;
+
+function themeTile(repo, live) {
+  const thumb = thumbUri(repo);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="166" viewBox="0 0 200 166">
+    <rect width="200" height="166" fill="${COLORS.bg}"/>
+    ${thumb ? `<image href="${thumb}" x="1" y="1" width="198" height="111.4" preserveAspectRatio="xMidYMid slice"/>` : `<rect x="1" y="1" width="198" height="111" fill="${COLORS.panel}"/>`}
+    <rect x="0.75" y="0.75" width="198.5" height="164.5" fill="none" stroke="${COLORS.line}" stroke-width="1.4"/>
+    <rect x="0.75" y="112" width="198.5" height="2" fill="${COLORS.accent}"/>
+    <text x="11" y="134" fill="${COLORS.text}" ${FONT} font-size="13" font-weight="800">${esc(repo.short)}</text>
+    <text x="11" y="153" fill="${COLORS.accent}" ${FONT} font-size="11" font-weight="700">★ ${live.stars}  ↓ ${live.downloads}</text>
+    <text x="189" y="153" text-anchor="end" fill="${COLORS.muted}" ${FONT} font-size="11">${esc(live.version || "")}</text>
+  </svg>`;
+}
+
+function appCard(repo, live, idx) {
+  const num = String(idx + 1).padStart(2, "0");
+  const lines = wrapText(repo.desc, 48);
+  let tagX = 14;
+  const tagSvg = [live.lang, ...repo.tags.filter((t) => t.toLowerCase() !== live.lang.toLowerCase())]
+    .map((t) => {
+      const tw = Math.max(40, t.length * 6.8 + 14);
+      const el = `<rect x="${tagX}" y="86" width="${tw}" height="18" fill="${COLORS.panel}" stroke="${COLORS.line}"/><text x="${tagX + 7}" y="98.5" fill="${COLORS.muted}" ${FONT} font-size="10">${esc(t)}</text>`;
+      tagX += tw + 6;
+      return el;
+    })
+    .join("");
+  const counts = `★ ${live.stars} · ↓ ${live.downloads}`;
+  const countW = Math.max(76, counts.length * 7.2 + 16);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="408" height="116" viewBox="0 0 408 116">
+    <rect x="0.75" y="0.75" width="406.5" height="114.5" fill="${COLORS.bg}" stroke="${COLORS.line}" stroke-width="1.4"/>
+    <rect x="0.75" y="0.75" width="3" height="114.5" fill="${COLORS.accent}"/>
+    <text x="14" y="26" fill="${COLORS.text}" ${FONT} font-size="13.5" font-weight="800">${num}/ ${esc(repo.short)}</text>
+    <rect x="${394 - countW}" y="11" width="${countW}" height="21" fill="${COLORS.accentBg}" stroke="${COLORS.accent}" stroke-width="1"/>
+    <text x="${394 - countW / 2}" y="25" text-anchor="middle" fill="${COLORS.accent}" ${FONT} font-size="10.5" font-weight="700">${esc(counts)}</text>
+    <text x="14" y="51" fill="${COLORS.muted}" ${FONT} font-size="11">${esc(lines[0] || "")}</text>
+    <text x="14" y="68" fill="${COLORS.muted}" ${FONT} font-size="11">${esc(lines[1] || "")}</text>
+    ${tagSvg}
+    <text x="394" y="99" text-anchor="end" fill="${COLORS.text}" ${FONT} font-size="11" font-weight="700">${esc(live.version || "")}</text>
+  </svg>`;
 }
 
 function makeActivityLogSvg(gh) {
@@ -675,7 +633,7 @@ function makeActivityLogSvg(gh) {
   const rows = lines
     .map((p, i) => {
       const y = 24 + i * 21;
-      return `<text x="16" y="${y}" fill="${COLORS.muted}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5"><tspan fill="${COLORS.accent}" font-weight="700">${esc(p.date)}</tspan>  pushed to  <tspan fill="${COLORS.text}" font-weight="700">${esc(p.repo)}</tspan>  <tspan fill="#555">—</tspan>  ${esc(p.msg)}</text>`;
+      return `<text x="16" y="${y}" fill="${COLORS.muted}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11.5"><tspan fill="${COLORS.accent}" font-weight="700">${esc(p.date)}</tspan>  pushed to  <tspan fill="${COLORS.text}" font-weight="700">${esc(p.short)}</tspan>  <tspan fill="#555">—</tspan>  ${esc(p.msg)}</text>`;
     })
     .join("");
 
@@ -763,83 +721,71 @@ function makeUplinksAndStatusline(gh) {
 }
 
 function buildReadme() {
-  const vercelBase = (config.vercelUrl || "").replace(/\/+$/, "");
-  const imgSrc = (part) => (vercelBase ? `${vercelBase}/api/svg?part=${part}` : `./assets/${part}.svg`);
-  const swatchHref = (key) =>
-    vercelBase
-      ? `${vercelBase}/api/theme?set=${key}`
-      : `https://github.com/${config.username}/${config.username}/issues/new?title=theme:${key}&body=Click+%22Create%22+to+switch+${config.username}%27s+system24+profile+accent+to+${key}+%28updates+automatically+in+~15s%29.`;
+  const base = config.vercelUrl.replace(/\/+$/, "");
+  const repoUrl = (repo) => `https://github.com/${config.username}/${repo.name}`;
 
-  const discordImgSrc = vercelBase
-    ? `${vercelBase}/api/discord`
-    : `./assets/discord-live.svg`;
+  // GitHub scales an image down but never lays it out again, so each one lists the drawing to use per window
+  // width. The totals are what GitHub's profile column leaves free: 556px, 680px and 820px. Below that comes
+  // the phone panel, or `phone` for the swatches, which sit side by side there too.
+  const pic = (src, alt, [w, h], { phone = "", unit = (total) => Math.round((w * total) / 830) } = {}) => {
+    const url = (query) => `${base}/api/${src}${src.includes("?") ? "&amp;" : "?"}${query}`;
+    const at = (total) => { const width = unit(total); return url(`w=${width}&amp;h=${Math.round((h * width) / w)}`); };
+    return `<picture><source media="(max-width: 1011px)" srcset="${url(`size=sm${phone}`)}" /><source media="(max-width: 1137px)" srcset="${at(556)}" /><source media="(max-width: 1279px)" srcset="${at(680)}" /><img src="${at(820)}" alt="${alt}" /></picture>`;
+  };
+  const svg = (part, alt, size, options) => pic(`svg?part=${part}`, alt, size, options);
+  // n equal images in a row, minus the spaces between them
+  const across = (n) => ({ unit: (total) => Math.floor((total - (n - 1) * 6) / n) });
+  const inRows = (items, n) => {
+    const rows = [];
+    for (let i = 0; i < items.length; i += n) rows.push(`<p align="center">${items.slice(i, i + n).join("&nbsp;")}</p>`);
+    return rows.join("\n");
+  };
 
-  const snakeDarkSrc = vercelBase
-    ? `${vercelBase}/api/svg?part=snake-dark`
-    : `https://raw.githubusercontent.com/${config.username}/${config.username}/output/github-contribution-grid-snake-dark.svg`;
+  const cards = config.featuredRepos.map((repo, i) => ({ repo, part: `repo-${i + 1}` }));
+  const appRows = inRows(cards.filter(({ repo }) => !isTheme(repo)).map(({ repo, part }) =>
+    `<a href="${repoUrl(repo)}">${svg(part, `${repo.short}: ${esc(repo.desc)}`, [408, 116], across(2))}</a>`), 2);
+  const themeRows = inRows(cards.filter(({ repo }) => isTheme(repo)).map(({ repo, part }) =>
+    `<a href="${repoUrl(repo)}">${svg(part, `${repo.short}: ${esc(repo.desc)}`, [200, 166], across(4))}</a>`), 4);
 
-  const snakeLightSrc = vercelBase
-    ? `${vercelBase}/api/svg?part=snake-light`
-    : `https://raw.githubusercontent.com/${config.username}/${config.username}/output/github-contribution-grid-snake.svg`;
-
-  const repoRows = [];
-  for (let i = 0; i < config.featuredRepos.length; i += 2) {
-    const r1 = config.featuredRepos[i];
-    const r2 = config.featuredRepos[i + 1];
-    const c1 = `<a href="https://github.com/${config.username}/${r1.name}"><img src="${imgSrc(`repo-${i + 1}`)}" width="49.2%" alt="${r1.short}" /></a>`;
-    const c2 = r2
-      ? `&nbsp;<a href="https://github.com/${config.username}/${r2.name}"><img src="${imgSrc(`repo-${i + 2}`)}" width="49.2%" alt="${r2.short}" /></a>`
-      : "";
-    repoRows.push(`<p align="center">${c1}${c2}</p>`);
-  }
-
+  const snake = (variant) => `${base}/api/svg?part=snake-${variant}`;
   const swatchesHtml = ACCENT_ORDER.map(
-    (k) => `<a href="${swatchHref(k)}" title="Switch system24 accent to ${k}"><img src="${imgSrc(`swatch-${k}`)}" width="7.47%" alt="Accent ${k}" /></a>`
+    (k) => `<a href="${base}/api/theme?set=${k}" title="Switch system24 accent to ${k}">${svg(`swatch-${k}`, `Accent ${k}`, [62, 32])}</a>`
   ).join("");
 
-  const hubUrl = vercelBase ? `${vercelBase}/` : "https://shadowgrey000.vercel.app/";
+  const hubUrl = `${base}/`;
+  const discordUrl = `https://discord.com/users/${config.discordId}`;
+  const uplinks = [["GitHub", `https://github.com/${config.username}`], ["Discord", discordUrl], ["Repositories", `https://github.com/${config.username}?tab=repositories`], ["Personal Hub", hubUrl]]
+    .map(([name, url], i) => `<a href="${url}">${svg(`uplink-${i + 1}`, name, [200, 62], across(4))}</a>`);
   const readme = `<!-- Auto-generated by scripts/generate-profile.mjs (system24 // default: ${activeKey}) -->
 <!-- Anyone can switch the profile accent color live using the swatches in the top bar! -->
 
-<p align="center"><img src="${imgSrc("bar-left")}" width="47.71%" alt="Session ShadowGrey000" />${swatchesHtml}<a href="https://discord.com/users/${config.discordId}" title="Hireable · Open on Discord"><img src="${imgSrc("bar-right")}" width="14.94%" alt="Hireable" /></a><br /><a href="${hubUrl}" title="Open Interactive SHADOW Personal Hub (HD cursor + moving lights)"><img src="${imgSrc("header-main")}" width="100%" alt="Grey Shadow — system24 (Click to open Live Personal Hub)" /></a></p>
+<p align="center">${svg("bar-left", "Session ShadowGrey000", [396, 32])}${swatchesHtml}<a href="${discordUrl}" title="Hireable · Open on Discord">${svg("bar-right", "Hireable", [124, 32])}</a><br /><a href="${hubUrl}" title="Open the interactive SHADOW hub">${svg("header-main", "Grey Shadow — system24 (open the live hub)", [830, 122])}</a></p>
 
-<p align="center">
-  <a href="https://discord.com/users/${config.discordId}">
-    <img src="${discordImgSrc}" width="100%" alt="Live Discord Presence — ShadowGrey000" />
-  </a>
-</p>
+<p align="center"><a href="${discordUrl}">${pic("discord", "Live Discord presence — ShadowGrey000", [830, 176])}</a></p>
 
-<p align="center">
-  <img src="${imgSrc("telemetry")}" width="100%" alt="Neofetch and Language Telemetry" />
-</p>
+<p align="center">${svg("telemetry", "Profile facts and languages", [830, 178])}</p>
 
-<p align="center">
-  <img src="${imgSrc("topology")}" width="100%" alt="System Architecture Topology" />
-</p>
+<p align="center">${svg("projects-header", "Apps", [830, 24])}</p>
 
-<p align="center">
-  <img src="${imgSrc("projects-header")}" width="100%" alt="Pinned Projects" />
-</p>
+${appRows}
 
-${repoRows.join("\n")}
+<p align="center"><a href="${hubUrl}#demo" title="Compare the themes before and after">${svg("suite-header", "system24 themes — compare before and after", [830, 24])}</a></p>
 
-<p align="center">
-  <img src="${imgSrc("activity-header")}" width="100%" alt="Contribution Snake and Live Log" />
-</p>
+${themeRows}
+
+<p align="center">${svg("activity-header", "Activity", [830, 24])}</p>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="${snakeDarkSrc}" />
-    <source media="(prefers-color-scheme: light)" srcset="${snakeLightSrc}" />
-    <img alt="Contribution Snake" src="${snakeDarkSrc}" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="${snake("dark")}" />
+    <source media="(prefers-color-scheme: light)" srcset="${snake("light")}" />
+    <img alt="Contribution Snake" src="${snake("dark")}" width="100%" />
   </picture>
 </p>
 
-<p align="center">
-  <img src="${imgSrc("activity-log")}" width="100%" alt="Recent Activity Log" />
-</p>
+<p align="center">${svg("activity-log", "Recent activity log", [830, 82])}</p>
 
-<details open>
+<details>
 <summary><code>07 // cat ~/src/shadowgrey.rs</code> — <em>Rust profile manifest</em></summary>
 
 \`\`\`rust
@@ -893,15 +839,11 @@ default_accent = "${activeKey}" # cyan | red | green | purple | amber
 
 </details>
 
-<p align="center">
-  <img src="${imgSrc("uplinks-header")}" width="100%" alt="Uplinks" />
-</p>
+<p align="center">${svg("uplinks-header", "Links", [830, 24])}</p>
 
-<p align="center"><a href="https://github.com/${config.username}"><img src="${imgSrc("uplink-1")}" width="24.2%" alt="GitHub" /></a>&nbsp;<a href="https://discord.com/users/${config.discordId}"><img src="${imgSrc("uplink-2")}" width="24.2%" alt="Discord" /></a>&nbsp;<a href="https://github.com/${config.username}?tab=repositories"><img src="${imgSrc("uplink-3")}" width="24.2%" alt="Repositories" /></a>&nbsp;<a href="${hubUrl}" title="Open Interactive SHADOW Personal Hub"><img src="${imgSrc("uplink-4")}" width="24.2%" alt="Personal Hub" /></a></p>
+${inRows(uplinks, 4)}
 
-<p align="center">
-  <img src="${imgSrc("statusline")}" width="100%" alt="system24 statusline" />
-</p>
+<p align="center">${svg("statusline", "system24 statusline", [830, 30])}</p>
 `;
 
   fs.writeFileSync(path.join(ROOT, "README.md"), readme, "utf8");
@@ -914,10 +856,10 @@ async function main() {
   makeHeaderMain(gh);
   makeDiscordSvg(dc);
   makeTelemetrySvg(gh);
-  makeTopologySvg();
   makeRepoCards(gh);
   makeActivityLogSvg(gh);
   makeUplinksAndStatusline(gh);
+  makePhonePanels({ config, gh, accentKey: activeKey, COLORS, esc, wrapText, isTheme, thumbUri, writeSvg });
   buildReadme();
   console.log(`Done! Generated assets/ and README.md with accent=${activeKey}.`);
 }

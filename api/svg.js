@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { ACCENTS, GH_USER, getActiveAccent, setNoCacheSvgHeaders } from "./_lib/theme.js";
+import { ACCENTS, GH_USER, getActiveAccent, resizeSvg, setNoCacheSvgHeaders } from "./_lib/theme.js";
 
 const ALLOWED_PARTS = new Set([
   "bar-left",
@@ -12,7 +12,6 @@ const ALLOWED_PARTS = new Set([
   "swatch-amber",
   "header-main",
   "telemetry",
-  "topology",
   "projects-header",
   "repo-1",
   "repo-2",
@@ -22,6 +21,11 @@ const ALLOWED_PARTS = new Set([
   "repo-6",
   "repo-7",
   "repo-8",
+  "repo-9",
+  "repo-10",
+  "repo-11",
+  "repo-12",
+  "suite-header",
   "activity-header",
   "activity-log",
   "uplinks-header",
@@ -37,9 +41,17 @@ const ALLOWED_PARTS = new Set([
 const snakeCache = new Map();
 const SNAKE_TTL_MS = 10 * 60 * 1000;
 
-function renderSwatchSvg(swatchKey, activeKey) {
+function renderSwatchSvg(swatchKey, activeKey, small) {
   const a = ACCENTS[swatchKey];
   const isAct = swatchKey === activeKey;
+  if (small) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="54" height="44" viewBox="0 0 54 44">
+  <rect width="54" height="44" fill="#0c0c0c"/>
+  <rect x="2" y="3" width="50" height="38" fill="${isAct ? a.bg : "#141414"}" stroke="${isAct ? a.hex : "#323232"}" stroke-width="${isAct ? "1.6" : "1"}"/>
+  <rect x="20" y="9" width="14" height="12" fill="${a.hex}"/>
+  <text x="27" y="34" text-anchor="middle" fill="${isAct ? a.hex : "#969696"}" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="11" font-weight="${isAct ? "700" : "500"}">${a.label}</text>
+</svg>`;
+  }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="62" height="32" viewBox="0 0 62 32">
   <rect width="62" height="32" fill="#0c0c0c"/>
   <line x1="0" y1="0.75" x2="62" y2="0.75" stroke="#323232" stroke-width="1.5"/>
@@ -50,12 +62,14 @@ function renderSwatchSvg(swatchKey, activeKey) {
 </svg>`;
 }
 
-async function loadAssetSvg(part) {
-  const filePath = path.join(process.cwd(), "assets", `${part}.svg`);
+// The phone version of a panel has the same name, in assets/sm.
+async function loadAssetSvg(part, small) {
+  const file = small ? `sm/${part}.svg` : `${part}.svg`;
+  const filePath = path.join(process.cwd(), "assets", file);
   try {
     return fs.readFileSync(filePath, "utf8");
   } catch {
-    const res = await fetch(`https://raw.githubusercontent.com/${GH_USER}/${GH_USER}/main/assets/${part}.svg`);
+    const res = await fetch(`https://raw.githubusercontent.com/${GH_USER}/${GH_USER}/main/assets/${file}`);
     if (!res.ok) throw new Error(`Missing asset ${part}`);
     return res.text();
   }
@@ -90,12 +104,13 @@ export default async function handler(req, res) {
     return;
   }
 
+  const small = req.query?.size === "sm";
   const active = await getActiveAccent(req.query?.accent);
   setNoCacheSvgHeaders(res);
 
   if (part.startsWith("swatch-")) {
     const swatchKey = part.slice("swatch-".length);
-    res.status(200).send(renderSwatchSvg(swatchKey, active.key));
+    res.status(200).send(resizeSvg(renderSwatchSvg(swatchKey, active.key, small), req.query));
     return;
   }
 
@@ -107,9 +122,9 @@ export default async function handler(req, res) {
       return;
     }
 
-    const raw = await loadAssetSvg(part);
+    const raw = await loadAssetSvg(part, small);
     const tinted = recolorSystem24Svg(raw, active);
-    res.status(200).send(tinted);
+    res.status(200).send(resizeSvg(tinted, req.query));
   } catch (err) {
     res.status(404).send(`SVG error: ${err.message}`);
   }

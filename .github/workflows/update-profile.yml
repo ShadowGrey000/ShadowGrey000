@@ -29,8 +29,8 @@ jobs:
         id: accent
         run: |
           ARG=""
-          if [[ "${{ github.event.inputs.accent }}" =~ ^(cyan|red|green|purple|amber)$ ]]; then
-            ARG="--accent=${{ github.event.inputs.accent }}"
+          if [[ "$ACCENT" =~ ^(cyan|red|green|purple|amber)$ ]]; then
+            ARG="--accent=$ACCENT"
           fi
           node scripts/generate-profile.mjs $ARG
           HEX=$(node --input-type=module -e "import fs from 'node:fs'; const c=JSON.parse(fs.readFileSync('./config.json','utf8')); console.log(c.accents[c.accent]?.hex || '#79c7d6')")
@@ -38,6 +38,7 @@ jobs:
           echo "hex=$HEX" >> "$GITHUB_OUTPUT"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
         env:
+          ACCENT: ${{ github.event.inputs.accent }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Generate system24 contribution snake
@@ -60,5 +61,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/ README.md config.json
+          git add assets/ README.md config.json bio/stats.json
           git diff --cached --quiet || (git commit -m "chore(system24): refresh profile [${{ steps.accent.outputs.name }}]" && git push)

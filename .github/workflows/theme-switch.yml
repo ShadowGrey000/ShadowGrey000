@@ -1,8 +1,8 @@
 name: Switch system24 Accent
 
+# Visitors change the accent through the website (api/theme.js). This is the manual switch for the owner.
+# It must never run on issues or comments: anyone can write those, and this job can push to the repository.
 on:
-  issues:
-    types: [opened]
   workflow_dispatch:
     inputs:
       accent:
@@ -18,50 +18,30 @@ on:
 
 permissions:
   contents: write
-  issues: write
 
 jobs:
   switch-theme:
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.issue.title, 'theme:')
     steps:
-      - name: Validate requested accent
-        id: parse
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            RAW="${{ github.event.inputs.accent }}"
-          else
-            RAW=$(echo "${{ github.event.issue.title }}" | sed 's/^theme://' | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')
-          fi
-          if [[ "$RAW" =~ ^(cyan|red|green|purple|amber)$ ]]; then
-            echo "valid=true" >> "$GITHUB_OUTPUT"
-            echo "accent=$RAW" >> "$GITHUB_OUTPUT"
-          else
-            echo "valid=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Checkout repository
-        if: steps.parse.outputs.valid == 'true'
         uses: actions/checkout@v4
 
       - name: Setup Node.js
-        if: steps.parse.outputs.valid == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: "20"
 
       - name: Regenerate profile with new accent
         id: gen
-        if: steps.parse.outputs.valid == 'true'
         run: |
-          node scripts/generate-profile.mjs --accent=${{ steps.parse.outputs.accent }}
+          node scripts/generate-profile.mjs "--accent=$ACCENT"
           HEX=$(node --input-type=module -e "import fs from 'node:fs'; const c=JSON.parse(fs.readFileSync('./config.json','utf8')); console.log(c.accents[c.accent].hex)")
           echo "hex=$HEX" >> "$GITHUB_OUTPUT"
         env:
+          ACCENT: ${{ inputs.accent }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Regenerate contribution snake with new accent
-        if: steps.parse.outputs.valid == 'true'
         uses: Platane/snk/svg-only@v3
         with:
           github_user_name: ShadowGrey000
@@ -70,7 +50,6 @@ jobs:
             dist/github-contribution-grid-snake-dark.svg?palette=github-dark&color_snake=${{ steps.gen.outputs.hex }}&color_dots=#141414,#242424,#363636,#4a4a4a,#666666
 
       - name: Publish snake to output branch
-        if: steps.parse.outputs.valid == 'true'
         uses: crazy-max/ghaction-github-pages@v4
         with:
           target_branch: output
@@ -79,27 +58,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Commit and push new theme
-        if: steps.parse.outputs.valid == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/ README.md config.json
-          git diff --cached --quiet || (git commit -m "style(system24): switch accent to ${{ steps.parse.outputs.accent }}" && git push)
-
-      - name: Reply and close theme issue
-        if: github.event_name == 'issues' && steps.parse.outputs.valid == 'true'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              body: `✓ Switched **system24** profile accent to **\`${{ steps.parse.outputs.accent }}\`** (\`${{ steps.gen.outputs.hex }}\`)!\n\nRefresh [github.com/ShadowGrey000](https://github.com/ShadowGrey000) to see the live update.`
-            });
-            await github.rest.issues.update({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              state: 'closed'
-            });
+          git add assets/ README.md config.json bio/stats.json
+          git diff --cached --quiet || (git commit -m "style(system24): switch accent to $ACCENT" && git push)
+        env:
+          ACCENT: ${{ inputs.accent }}

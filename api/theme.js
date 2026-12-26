@@ -18,7 +18,6 @@ export default async function handler(req, res) {
     return;
   }
 
-  // Fallback to GitHub Issue trigger only if Redis is not configured
-  const issueUrl = `https://github.com/${GH_USER}/${GH_USER}/issues/new?title=theme:${accent}&body=Click+%22Create%22+to+switch+${GH_USER}%27s+system24+profile+accent+to+${accent}+%28updates+automatically+in+~15s%29.`;
-  res.redirect(302, issueUrl);
+  // Redis is not configured or did not answer: go back without a change
+  res.redirect(302, `https://github.com/${GH_USER}`);
 }

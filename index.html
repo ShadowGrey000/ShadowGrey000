@@ -7,6 +7,8 @@
   <meta name="description" content="SHADOW — Native Rust tools, system24 browser themes, live GitHub stats, synced IRT music & interactive 3D Mainframe." />
   <meta name="theme-color" id="meta-theme-color" content="#79c7d6" />
 
+  <link rel="canonical" href="https://shadowgrey000.vercel.app/" />
+
   <!-- OpenGraph & Discord / Social Embed -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://shadowgrey000.vercel.app/" />
@@ -537,6 +539,7 @@
       height: 100%;
       max-height: 620px;
       transform-style: preserve-3d;
+      pointer-events: none; /* tilted, it is level with its own cards and would take their clicks */
       will-change: transform;
     }
     .plane-3d {
@@ -890,6 +893,66 @@
     }
     .drive-lock-banner.show { display: block; }
 
+    /* PROJECT PANEL + BEFORE / AFTER DEMO (bio/showcase.js) */
+    .overlay.show { align-items: flex-start; overflow-y: auto; overscroll-behavior: contain; padding: 24px; }
+    .show-box { width: 100%; max-width: 1040px; margin: auto; padding: 18px 20px 20px; background: var(--panel); border: 1px solid var(--accent); box-shadow: 0 0 38px rgba(var(--accent-rgb), 0.2); font-size: 12px; line-height: 1.55; color: var(--muted); user-select: text; }
+    .show-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+    .show-head h2 { margin: 0; display: flex; align-items: center; gap: 12px; min-width: 0; font-size: 20px; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
+    .show-head h2 .item-logo { width: 40px; height: 40px; padding: 5px; }
+    .show-head small { display: block; font-size: 10px; font-weight: 400; letter-spacing: 0.1em; color: var(--accent); }
+    .show-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; }
+    .show-shot { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: var(--bg); border: 1px solid var(--line); }
+    .show-empty { display: grid; place-items: center; }
+    .show-empty .item-logo { width: 90px; height: 90px; padding: 14px; }
+    .show-caption { margin: 6px 0 10px; font-size: 11px; }
+    .show-thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .show-thumbs button { padding: 0; background: var(--bg); border: 1px solid var(--line); }
+    .show-thumbs button:hover, .show-thumbs button[aria-pressed="true"] { border-color: var(--accent); }
+    .show-thumbs img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .show-info { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .show-info p, .show-facts, .show-facts dd, .show-steps { margin: 0; }
+    .show-info h3 { margin: 2px 0 -4px; font-size: 10px; letter-spacing: 0.12em; color: var(--accent); }
+    .show-facts { display: flex; flex-wrap: wrap; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+    .show-facts div { flex: 1 0 auto; padding: 7px 9px; background: var(--bg); }
+    .show-facts dt { font-size: 9.5px; color: var(--muted); }
+    .show-facts dd { color: var(--text); font-weight: 700; white-space: nowrap; }
+    .show-info .tag { font-size: 10px; }
+    .show-command { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; padding: 8px 10px; background: var(--bg); border: 1px solid var(--line); font-size: 10px; }
+    .show-command code { width: 100%; font: inherit; font-size: 11px; color: var(--text); overflow-wrap: anywhere; }
+    .show-steps { padding-left: 22px; }
+    .show-steps li::marker { color: var(--accent); }
+    .show-steps li + li { margin-top: 4px; }
+    .show-info .show-needs { font-size: 11px; }
+    .show-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .show-box .s-btn { padding: 8px 12px; font-size: 11px; text-decoration: none; }
+    .show-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .show-tabs a { padding: 7px 12px; font-size: 11px; text-decoration: none; }
+    .demo-stage { --at: 50%; position: relative; width: min(100%, calc((100dvh - 230px) * 1.6)); margin: 0 auto; overflow: hidden; border: 1px solid var(--line); background: var(--bg); user-select: none; }
+    .demo-stage:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .demo-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .demo-stage .demo-after { clip-path: inset(0 0 0 var(--at)); }
+    .demo-line { position: absolute; top: 0; bottom: 0; left: var(--at); width: 2px; margin-left: -1px; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .demo-line::after { content: "◂ ▸"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 7px 8px; background: var(--bg); border: 1px solid var(--accent); color: var(--accent); font-size: 12px; font-style: normal; line-height: 1; white-space: nowrap; }
+    .demo-label { position: absolute; bottom: 10px; left: 10px; padding: 3px 8px; background: rgba(12, 12, 12, 0.9); border: 1px solid var(--line); color: var(--text); font-size: 10px; letter-spacing: 0.08em; }
+    .demo-label.after { left: auto; right: 10px; border-color: var(--accent); color: var(--accent); }
+    .demo-stage input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; appearance: none; cursor: ew-resize; touch-action: pan-y; }
+    .demo-stage input::-webkit-slider-thumb { appearance: none; width: 2px; height: 100vh; }
+    .demo-stage input::-moz-range-thumb { width: 2px; height: 100vh; border: 0; }
+    .demo-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 12px; }
+    .demo-foot p { flex: 1 1 260px; margin: 0; font-size: 11px; }
+    .demo-foot .sw { width: 26px; height: 26px; }
+    /* The before/after card that fills the last cell of the themes page */
+    .demo-card { min-height: 104px; }
+    .demo-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    .demo-card .demo-after { clip-path: polygon(45% 0, 100% 0, 100% 100%, 33% 100%); }
+    .demo-card b { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 12px; background: rgba(12, 12, 12, 0.92); border-top: 1px solid var(--accent); color: var(--accent); font-size: 10.5px; }
+
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
     /* Toast */
     .s24-toast {
       position: fixed; bottom: 56px; left: 50%; transform: translateX(-50%) translateY(10px);
@@ -902,9 +965,25 @@
        MOBILE RESPONSIVE MODE (<= 780px): Clean stacked vertical browser
        ========================================================================= */
     @media (max-width: 780px) {
-      html, body { overflow: auto; height: auto; min-height: 100%; }
-      .s24-nav { position: sticky; flex-wrap: wrap; padding: 8px 12px; }
-      .chapter-rail, .film-dock { display: none; }
+      /* Overflow stays off html and body here, or the sticky menu would scroll away with the page. */
+      html, body { overflow: visible; height: auto; min-height: 100%; }
+      body { overflow-x: clip; }
+      html.showing body { overflow: hidden; }
+      .s24-nav { position: sticky; flex-wrap: wrap; gap: 8px; padding: 8px 12px; background: rgba(12, 12, 12, 0.97); }
+      .nav-links { order: 3; width: 100%; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .nav-link { font-size: 11px; padding: 7px 10px; }
+      .nav-tools .hud-btn { min-height: 30px; }
+      .nav-tools .sw { width: 21px; height: 21px; }
+      .chapter-rail, .film-dock, #btn-clean, .wide-only { display: none; }
+      .plane-3d { scroll-margin-top: 96px; }
+      .eyebrow, .chip, .tag, .item-head, .c-head, .ch-head, .portal-sub, .gh-kpi small, .gh-kpi span, .glance-cell dt { font-size: 10.5px; }
+      .item-card p, .focus-card p, .prin-tile span, .ch-desc, .c-desc, .about-bio p, .d-sub, .log-row, .bar-row, .lang-legend, .glance-cell dd { font-size: 12px; }
+      .item-card h3 { font-size: 15px; }
+      .s-btn { font-size: 11.5px; padding: 9px 12px; }
+      .show-cols { grid-template-columns: 1fr; }
+      .show-box { padding: 14px; }
+      .overlay.show { padding: 10px; }
       .stage-3d { position: relative; inset: auto; display: block; perspective: none; padding: 14px 12px 48px; }
       .camera-rig { max-height: none; transform: none !important; display: flex; flex-direction: column; gap: 28px; }
       .plane-3d { position: relative !important; visibility: visible !important; pointer-events: auto !important; }
@@ -971,13 +1050,13 @@
       <button type="button" class="nav-link" data-z="7">CONTACTS</button>
     </nav>
     <div class="nav-tools">
-      <button type="button" class="hud-btn" id="btn-clean" title="Clean view (click empty space to exit)">◉</button>
+      <button type="button" class="hud-btn" id="btn-clean" title="Clean view (click empty space to exit)" aria-label="Clean view">◉</button>
       <button type="button" class="hud-btn" id="btn-cmd" title="Search & Commands (Ctrl+K)">⌘K</button>
-      <button type="button" class="hud-btn" id="btn-audio" title="Toggle live IRT / Angelcore music">
+      <button type="button" class="hud-btn" id="btn-audio" title="Toggle live IRT / Angelcore music" aria-label="Toggle music">
         <span class="eq"><span></span><span></span><span></span></span>
-        <span id="audio-lbl">MUSIC</span>
+        <span id="audio-lbl" class="wide-only">MUSIC</span>
       </button>
-      <button type="button" class="hud-btn primary" id="btn-drive" title="Launch 3D system24 Mainframe">◈ MAINFRAME</button>
+      <button type="button" class="hud-btn primary" id="btn-drive" title="Launch 3D system24 Mainframe" aria-label="Launch 3D Mainframe">◈<span class="wide-only"> MAINFRAME</span></button>
       <div class="swatches" id="swatches" aria-label="Accent color switcher"></div>
     </div>
   </header>
@@ -1022,8 +1101,9 @@
               <div class="bio-tw"><span id="typewriter"></span><span class="tw-caret"></span></div>
             </div>
             <div class="cta-row">
-              <button type="button" class="s-btn primary" data-z="4">APPS &amp; TOOLS ↓</button>
-              <button type="button" class="s-btn" id="hero-drive">◈ MAINFRAME 3D</button>
+              <button type="button" class="s-btn primary" data-z="4">APPS ↓</button>
+              <button type="button" class="s-btn" id="hero-drive">◈ MAINFRAME</button>
+              <a class="s-btn" href="#demo" style="text-decoration:none">◐ THEME DEMO</a>
               <button type="button" class="s-btn" id="hero-intro">↻ INTRO</button>
               <button type="button" class="s-btn" id="share-btn">[COPY LINK]</button>
             </div>
@@ -1181,10 +1261,10 @@
         </div>
 
         <div class="gh-kpis">
-          <div class="f-surface gh-kpi free-card"><small>PUBLIC REPOS</small><b id="gh-repos">12</b><span>shipped on GitHub</span></div>
+          <div class="f-surface gh-kpi free-card"><small>PUBLIC REPOS</small><b id="gh-repos">12</b><span id="gh-followers">shipped on GitHub</span></div>
           <div class="f-surface gh-kpi free-card"><small>TOTAL STARS</small><b id="gh-stars">17</b><span>across all repos</span></div>
-          <div class="f-surface gh-kpi free-card"><small>FOLLOWERS</small><b id="gh-followers">—</b><span id="gh-following">live profile</span></div>
-          <div class="f-surface gh-kpi free-card"><small>CODE VOLUME</small><b id="gh-size">6.12 MB</b><span>public source</span></div>
+          <div class="f-surface gh-kpi free-card"><small>DOWNLOADS</small><b id="gh-downloads">—</b><span>apps &amp; themes</span></div>
+          <div class="f-surface gh-kpi free-card"><small>CODE VOLUME</small><b id="gh-size">—</b><span>public source</span></div>
         </div>
 
         <div class="f-surface lang-strip free-card">
@@ -1296,6 +1376,9 @@
       <button type="button" class="hud-btn primary" id="intro-skip">[ENTER 3D STAGE →]</button>
     </div>
   </div>
+
+  <!-- PROJECT PANEL + BEFORE / AFTER DEMO, filled by bio/showcase.js -->
+  <div class="overlay show" id="ov-show" role="dialog" aria-modal="true" aria-labelledby="show-title"><div class="show-box corners" id="show-box"></div></div>
 
   <!-- OVERLAY 2: CTRL+K COMMAND PALETTE -->
   <div class="overlay" id="ov-cmd">
@@ -1452,6 +1535,25 @@
     let recentCommits = {}; // full repo name → commits in the last 30 days, empty until /api/commits answers
     const towerRepos = () => livePublicRepos.map((r) => ({ ...r, commits: recentCommits[r.url.split("/").pop()] }));
 
+    const repoName = (item) => item.url.split("/").pop();
+    const slugOf = (item) => repoName(item).replace(/(-And-Vertical-Servers)?-Theme(-For-Browser)?$/i, "").toLowerCase();
+    let sharedStats = { repos: {} }; // bio/stats.json, the numbers the GitHub profile shows too
+    let projectInfo = {};            // bio/projects.json, screenshots and install steps by repo name
+    let pickedTags = {};             // hand-picked tags from bio/links.json by repo URL
+    const dataReady = Promise.all(["stats", "projects", "links"].map((file) => fetch(`/bio/${file}.json`).then((res) => (res.ok ? res.json() : null)).catch(() => null)))
+      .then(([stats, projects, links]) => {
+        if (stats) sharedStats = stats;
+        if (projects) projectInfo = projects;
+        for (const project of links?.projects || []) pickedTags[project.url] = project.tags;
+        return links;
+      });
+    // Without hand-picked tags the GitHub topics are used, minus plurals of a topic already listed.
+    const tagsOf = (item) => pickedTags[item.url] || (item.tags || []).filter((tag, i, all) => !all.includes(tag.replace(/s$/, "")) || !tag.endsWith("s")).slice(0, 4);
+    const cardChip = (item) => {
+      const downloads = item.url && sharedStats.repos[repoName(item)]?.downloads;
+      return item.status === "soon" ? "SOON" : `★ ${item.stars}${downloads ? ` · ↓ ${downloads}` : ""}`;
+    };
+
     /* 8 UNIQUE FREE-CARD 3D TRANSITIONS — ONE PER PAGE */
     const TRANSITIONS = {
       supernova: (d, m) => { const a=Math.abs(d), s=Math.sign(d); return { tx:m.dx*a*340*(s<0?1.25:1), ty:m.dy*a*220+s*a*24, tz:d>=0?-a*(580+m.seed*260):a*(440+m.seed*200), rx:-m.dy*a*42, ry:m.dx*a*46, rz:m.side*a*12, sc:d>=0?Math.max(0.55,1-a*0.34):1+a*0.24, bl:a>0.3?(a-0.3)*6:0 }; },
@@ -1474,6 +1576,7 @@
       { num:"07", name:"CONTENT",       tx:"cylinder",  txLabel:"CYLINDER",   shape:"wave" },
       { num:"08", name:"CONTACTS",      tx:"tesseract", txLabel:"TESSERACT",  shape:"tunnel" },
     ];
+    const PAGE_HASHES = ["", "about", "story", "github", "apps", "themes", "content", "contacts"];
     const MAX_Z = PAGES.length - 1;
 
     const CHAPTERS = [
@@ -1556,6 +1659,9 @@
     let filmPlaying = false, driveOpen = false, driveWarp = false;
     let toastTimer = null, bgShockwaves = [], bgGridPings = [];
     let tiltX = 0, tiltY = 0, targetTiltX = 0, targetTiltY = 0;
+    let showcase = null, routed = false;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const demoAfter = () => `/bio/assets/demo/gmail-${curAccent}.webp`;
 
     // Ad blockers such as AdGuard refuse every window.open, but let a link through, so this clicks one.
     function openTab(url) {
@@ -1589,6 +1695,8 @@
       document.documentElement.style.setProperty("--accent-bg", a.bg);
       bgLayer.style.backgroundImage = `url('/bio/assets/background-${key}.png?v=2')`;
       updateFavicon(a.hex);
+      document.querySelector(".demo-card .demo-after").src = demoAfter();
+      showcase?.recolor();
       document.querySelectorAll(".sw").forEach((b) => b.classList.toggle("active", b.dataset.key === key));
       if (burst) {
         bgShockwaves.push({ size: 80, alpha: 0.58, speed: 28 });
@@ -1603,7 +1711,7 @@
     for (const wrap of [swWrap, document.getElementById("drive-swatches")]) {
       for (const [k, a] of Object.entries(ACCENTS)) {
         const b = document.createElement("button");
-        b.type = "button"; b.className = "sw"; b.dataset.key = k; b.title = `Accent: ${a.label}`;
+        b.type = "button"; b.className = "sw"; b.dataset.key = k; b.title = `Accent: ${a.label}`; b.setAttribute("aria-label", b.title);
         b.style.setProperty("--sw", a.hex); b.style.setProperty("--sw-bg", a.bg);
         b.innerHTML = "<i></i>";
         b.onclick = () => pickAccent(k);
@@ -1621,7 +1729,7 @@
     window.addEventListener("pointerdown", (e) => {
       if (window.innerWidth <= 780) return;
       if (!enterScreen.classList.contains("hidden")) return;
-      if (driveOpen || ovCmd.classList.contains("open") || ovIntro.classList.contains("open")) return;
+      if (document.querySelector(".overlay.open")) return;
       if (e.button !== 0) return;
       const hitUI = e.target && e.target.closest && e.target.closest(".free-card, .s24-nav, .chapter-rail, .film-dock, button, a, input");
       if (!hitUI) {
@@ -1677,16 +1785,16 @@
       const grid = document.getElementById("apps-grid");
       grid.innerHTML = shown.map((a) => {
         const tag = a.url ? "a" : "div";
-        const href = a.url ? `href="${a.url}" target="_blank" rel="noopener noreferrer"` : "";
+        const href = a.url ? `href="#${slugOf(a)}"` : "";
         return `
           <${tag} ${href} class="f-surface item-card free-card ${a.status === "soon" ? "soon" : ""} ${a.name === "CrackOrTrap" ? "featured" : ""}">
             <div class="item-head">
               <span>${a.cat} · ${a.lang || "Code"}</span>
-              <span class="chip ${a.status === "soon" ? "soon" : ""}">${a.status === "soon" ? "SOON" : `★ ${a.stars} ↗`}</span>
+              <span class="chip ${a.status === "soon" ? "soon" : ""}">${cardChip(a)}</span>
             </div>
             <div class="item-title">${cardLogo(a.name)}<h3>${a.name}</h3></div>
             <p>${a.desc || "Open-source project on GitHub."}</p>
-            <div class="tag-list">${(a.tags || []).slice(0, 4).map((t) => `<span class="tag">${t}</span>`).join("")}</div>
+            <div class="tag-list">${tagsOf(a).map((t) => `<span class="tag">${t}</span>`).join("")}</div>
           </${tag}>`;
       }).join("");
       const pubCount = liveApps.filter((a) => a.status === "public").length;
@@ -1706,18 +1814,22 @@
     function renderThemes() {
       document.getElementById("themes-grid").innerHTML = liveThemes.map((t) => {
         const tag = t.url ? "a" : "div";
-        const href = t.url ? `href="${t.url}" target="_blank" rel="noopener noreferrer"` : "";
+        const href = t.url ? `href="#${slugOf(t)}"` : "";
         return `
           <${tag} ${href} class="f-surface item-card free-card ${t.status === "soon" ? "soon" : ""} ${t.name.startsWith("Discord") ? "featured" : ""}">
             <div class="item-head">
               <span>${t.target}</span>
-              <span class="chip ${t.status === "soon" ? "soon" : ""}">${t.status === "soon" ? "SOON" : `★ ${t.stars} · ${t.lang} ↗`}</span>
+              <span class="chip ${t.status === "soon" ? "soon" : ""}">${cardChip(t)}</span>
             </div>
             <div class="item-title">${cardLogo(t.name)}<h3>${t.name}</h3></div>
             <p>${t.desc}</p>
-            <div class="tag-list">${(t.tags || []).slice(0, 4).map((x) => `<span class="tag">${x}</span>`).join("")}</div>
+            <div class="tag-list">${tagsOf(t).map((x) => `<span class="tag">${x}</span>`).join("")}</div>
           </${tag}>`;
-      }).join("");
+      }).join("") + `
+          <a href="#demo-gmail" class="f-surface item-card demo-card free-card">
+            <img src="/bio/assets/demo/thumb-stock.webp" alt="" /><img class="demo-after" src="${demoAfter()}" alt="" />
+            <b>◐ BEFORE / AFTER →</b>
+          </a>`;
       const pubT = liveThemes.filter((t) => t.status === "public").length;
       document.getElementById("glance-themes").textContent = `${pubT} Public`;
       indexFreeCards();
@@ -1856,19 +1968,12 @@
     }
 
     const GH_FALLBACK = {
-      publicRepos: 12, totalStars: 17, followers: 4, following: 5, totalKb: 6120,
-      langs: [
-        { name:"Rust", pct:72.4, color:"var(--accent)" },
-        { name:"JavaScript", pct:14.2, color:"#dadada" },
-        { name:"CSS", pct:7.8, color:"#50c878" },
-        { name:"GLSL", pct:4.1, color:"#b388ff" },
-        { name:"Other", pct:1.5, color:"#ffab40" },
-      ],
+      publicRepos: 12, totalStars: 17, followers: 4, following: 5,
       topRepos: [
-        { name:"CrackOrTrap", stars:4, lang:"Rust", size:1277 },
-        { name:"T3-Model-Router", stars:2, lang:"Rust", size:1212 },
-        { name:"Discord-system24", stars:2, lang:"CSS", size:135 },
-        { name:"wallpaper-creator", stars:1, lang:"Rust", size:2325 },
+        { name:"CrackOrTrap", stars:4, lang:"Rust", size:1368810 },
+        { name:"T3-Model-Router", stars:2, lang:"Rust", size:1212000 },
+        { name:"Discord-system24", stars:2, lang:"CSS", size:208517 },
+        { name:"wallpaper-creator", stars:1, lang:"Rust", size:2325000 },
       ],
       events: [
         { repo:"ShadowGrey000", date:"2026-12-25", msg:"system24 3D interactive hub + Mainframe" },
@@ -1881,12 +1986,16 @@
       document.getElementById("gh-live-badge").textContent = isLive ? "● LIVE GITHUB API" : "● CACHED SNAPSHOT";
       document.getElementById("gh-repos").textContent = d.publicRepos;
       document.getElementById("gh-stars").textContent = d.totalStars;
-      document.getElementById("gh-followers").textContent = d.followers;
-      document.getElementById("gh-following").textContent = `${d.following} following`;
-      document.getElementById("gh-size").textContent = d.totalKb >= 1000 ? `${(d.totalKb/1000).toFixed(2)} MB` : `${d.totalKb} KB`;
-      if (d.langs.length) document.getElementById("gh-top-lang").textContent = `${d.langs[0].name.toUpperCase()} ${d.langs[0].pct}%`;
-      document.getElementById("gh-lang-bar").innerHTML = d.langs.map((l) => `<div style="width:${l.pct}%;background:${l.color}"></div>`).join("");
-      document.getElementById("gh-lang-legend").innerHTML = d.langs.map((l) => `<span><i style="background:${l.color}"></i>${l.name} ${l.pct}%</span>`).join("");
+      document.getElementById("gh-followers").textContent = `${d.followers} followers · ${d.following} following`;
+      if (sharedStats.languages) {
+        const colors = ["var(--accent)", "#dadada", "#50c878", "#b388ff", "#ffab40", "#666666"];
+        const langs = sharedStats.languages.map((l, i) => ({ ...l, color: colors[i % colors.length] }));
+        document.getElementById("gh-downloads").textContent = sharedStats.totalDownloads.toLocaleString("en-US");
+        document.getElementById("gh-size").textContent = `${(sharedStats.totalBytes / 1e6).toFixed(2)} MB`;
+        document.getElementById("gh-top-lang").textContent = `${langs[0].name.toUpperCase()} ${langs[0].pct}%`;
+        document.getElementById("gh-lang-bar").innerHTML = langs.map((l) => `<div style="width:${l.pct}%;background:${l.color}"></div>`).join("");
+        document.getElementById("gh-lang-legend").innerHTML = langs.map((l) => `<span><i style="background:${l.color}"></i>${l.name} ${l.pct}%</span>`).join("");
+      }
       const maxSz = Math.max(1, ...d.topRepos.map((r) => r.size || 100));
       document.getElementById("gh-repo-bars").innerHTML = d.topRepos.map((r) => `
         <div class="bar-row">
@@ -1918,6 +2027,7 @@
 
     async function fetchLiveGitHub(forceRefresh = false) {
       document.getElementById("gh-live-badge").textContent = "◌ FETCHING LIVE...";
+      await dataReady;
       try {
         let user = null, allRepos = null, eventsRaw = [];
         try {
@@ -1981,20 +2091,11 @@
         renderThemes();
         rebuildConstellation();
 
-        const totalStars = allRepos.reduce((s, r) => s + (r.stargazers_count || 0), 0);
-        const totalKb = allRepos.reduce((s, r) => s + (r.size || 0), 0);
-        const langMap = {};
-        allRepos.forEach((r) => { if (r.language) langMap[r.language] = (langMap[r.language] || 0) + Math.max(10, r.size || 10); });
-        const lTotal = Object.values(langMap).reduce((a, b) => a + b, 0) || 1;
-        const pal = ["var(--accent)", "#dadada", "#50c878", "#b388ff", "#ffab40"];
-        const langs = Object.entries(langMap).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, val], i) => ({
-          name, pct: Number(((val / lTotal) * 100).toFixed(1)), color: pal[i % pal.length],
-        }));
-
+        const totalStars = nonProfile.reduce((s, r) => s + (r.stargazers_count || 0), 0);
         const topRepos = [...nonProfile]
           .sort((a, b) => (b.stargazers_count - a.stargazers_count) || (b.size - a.size))
           .slice(0, 4)
-          .map((r) => ({ name: shortRepoName(r.name), stars: r.stargazers_count || 0, lang: r.language || "Code", size: r.size || 50 }));
+          .map((r) => ({ name: shortRepoName(r.name), stars: r.stargazers_count || 0, lang: r.language || "Code", size: sharedStats.repos[r.name]?.bytes || r.size * 1000 }));
 
         const pushes = eventsRaw.filter((e) => e.type === "PushEvent").slice(0, 3).map((e) => {
           const rawRepo = typeof e.repo === "string" ? e.repo : (e.repo?.name || "");
@@ -2006,9 +2107,8 @@
         });
 
         paintGitHubStats({
-          publicRepos: user.public_repos ?? allRepos.length,
-          totalStars, followers: user.followers ?? 0, following: user.following ?? 0, totalKb,
-          langs: langs.length ? langs : GH_FALLBACK.langs,
+          publicRepos: nonProfile.length, // the profile's own repo is not a project
+          totalStars, followers: user.followers ?? 0, following: user.following ?? 0,
           topRepos: topRepos.length ? topRepos : GH_FALLBACK.topRepos,
           events: pushes.length ? pushes : GH_FALLBACK.events,
         }, true);
@@ -2291,7 +2391,10 @@
       startActiveAudio(false);
     }
     enterScreen.addEventListener("click", dismissEnter);
-    if (new URLSearchParams(location.search).get("skip") === "1") {
+    if (location.hash.length > 1) {
+      enterScreen.classList.add("hidden");
+      musicWantPlay = false; // a link to one page or project stays quiet until PLAY is pressed
+    } else if (new URLSearchParams(location.search).get("skip") === "1") {
       enterScreen.classList.add("hidden");
       // Unlock audio on first interaction if browser blocked unmuted autoplay
       const unlockOnce = () => {
@@ -2312,6 +2415,7 @@
     setInterval(tickClock, 15000);
 
     (function animateTitle() {
+      if (calm.matches) return;
       const frames = ["SHADOW // system24", "SHADOW // system24 _"];
       let i = 0;
       setInterval(() => { i = (i + 1) % frames.length; document.title = frames[i]; }, 1200);
@@ -2326,6 +2430,7 @@
       const el = document.getElementById("typewriter");
       let li = 0, ci = lines[0].length, del = true;
       el.textContent = lines[0];
+      if (calm.matches) return;
       function step() {
         const s = lines[li];
         if (!del) { ci++; el.textContent = s.slice(0, ci); if (ci >= s.length) { del = true; setTimeout(step, 2400); return; } setTimeout(step, 42); }
@@ -2335,7 +2440,7 @@
     })();
 
     const kt = document.getElementById("kinetic-title"), kSpans = Array.from(kt.querySelectorAll("span"));
-    kt.addEventListener("pointermove", (e) => kSpans.forEach((sp) => {
+    kt.addEventListener("pointermove", (e) => !calm.matches && kSpans.forEach((sp) => {
       const r = sp.getBoundingClientRect();
       const k = Math.max(0, 1 - Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) / 95);
       sp.style.transform = `translateY(${(-k * 6).toFixed(1)}px) scale(${(1 + k * 0.14).toFixed(3)})`;
@@ -2344,7 +2449,7 @@
     kt.addEventListener("pointerleave", () => kSpans.forEach((sp) => { sp.style.transform = ""; sp.style.color = ""; }));
 
     document.getElementById("share-btn").onclick = () => {
-      const url = location.origin + "/";
+      const url = location.origin + "/" + location.hash;
       navigator.clipboard?.writeText(url);
       showToast(`COPIED // ${url}`);
     };
@@ -2483,7 +2588,9 @@
       function tickBg(ts) {
         const now = ts || 0, dt = prevTs ? Math.min(0.05, (now - prevTs) * 0.001) : 1 / 60;
         prevTs = now; const t = now * 0.001;
-        ctx.clearRect(0, 0, W, H); ctx.save();
+        ctx.clearRect(0, 0, W, H);
+        if (calm.matches) { bgGridPings.length = bgShockwaves.length = 0; requestAnimationFrame(tickBg); return; }
+        ctx.save();
         const minX = gx(WALL_C0) - 1, maxX = gx(WALL_C1) + 1, minY = gy(WALL_R0) - 1, maxY = gy(WALL_R1) + 1;
         ctx.beginPath(); ctx.rect(minX, minY, maxX - minX, maxY - minY); ctx.clip();
 
@@ -2592,9 +2699,9 @@
           surf.style.setProperty("--my", `${(my - r.top).toFixed(0)}px`);
         }
 
-        trail.push({ x: mx + 2, y: my + 2, life: 1 });
+        if (!calm.matches) trail.push({ x: mx + 2, y: my + 2, life: 1 });
         if (trail.length > 26) trail.shift();
-        if (Math.hypot(mx - prevX, my - prevY) > 8 && sparks.length < 36) {
+        if (!calm.matches && Math.hypot(mx - prevX, my - prevY) > 8 && sparks.length < 36) {
           sparks.push({ x: mx + 2 + (Math.random() - 0.5) * 4, y: my + 2 + (Math.random() - 0.5) * 4, vx: (Math.random() - 0.5) * 1.1, vy: (Math.random() - 0.5) * 1.1, size: 1.5 + Math.random() * 1.8, life: 1 });
         }
         const isHover = Boolean(e.target && e.target.closest && e.target.closest(interactiveSel));
@@ -2604,7 +2711,7 @@
 
       window.addEventListener("pointerdown", () => {
         cursorEl.classList.add("clicking");
-        if (visible) ripples.push({ x: mx + 2, y: my + 2, r: 4, life: 1 });
+        if (visible && !calm.matches) ripples.push({ x: mx + 2, y: my + 2, r: 4, life: 1 });
       });
       window.addEventListener("pointerup", () => cursorEl.classList.remove("clicking"));
       document.addEventListener("mouseleave", () => { visible = false; cursorEl.style.opacity = "0"; reticleEl.classList.remove("hovering"); targetTiltX = 0; targetTiltY = 0; });
@@ -2644,6 +2751,7 @@
     /* ---------- 4-Point Transition Stars ---------- */
     const starCanvas = document.getElementById("star-canvas"), starCtx = starCanvas.getContext("2d"), starsArr = [];
     function spawnStars(count = 26, speedBias = 1) {
+      if (calm.matches) return;
       const w = window.innerWidth, h = window.innerHeight, cx = w * 0.5, cy = h * 0.5;
       for (let i = 0; i < count; i++) {
         const ang = Math.random() * Math.PI * 2, spd = (110 + Math.random() * 260) * speedBias;
@@ -2693,7 +2801,7 @@
     orbCanvas.addEventListener("pointerleave", () => { omx = -999; omy = -999; starTip.style.display = "none"; document.getElementById("orb-hover-name").textContent = "READY"; });
     orbCanvas.addEventListener("click", () => {
       if (hoveredRepo) {
-        if (hoveredRepo.url) openTab(hoveredRepo.url);
+        if (hoveredRepo.url) openPanel(`#${slugOf(hoveredRepo)}`);
         else flyTo(hoveredRepo.target ? 5 : 4);
       }
     });
@@ -2882,11 +2990,82 @@
     driveAim.addEventListener("click", (e) => shoot(e, e.ctrlKey || e.metaKey));
     driveAim.addEventListener("auxclick", (e) => { if (e.button === 1) shoot(e, true); });
 
+    /* ---------- Page Links: #themes, #crackortrap, #demo-gmail ---------- */
+    const stage = document.getElementById("stage-3d");
+    const isDemo = (hash) => /^demo(-|$)/.test(hash);
+    const findProject = (slug) => livePublicRepos.find((r) => slugOf(r) === slug);
+    const currentHash = () => location.hash.slice(1).toLowerCase();
+
+    function syncHash() {
+      if (!routed || showcase?.isOpen) return;
+      const page = PAGE_HASHES[Math.round(targetZ)], hash = page && `#${page}`;
+      if (location.hash !== hash) history.replaceState(null, "", location.pathname + location.search + hash);
+    }
+
+    function route() {
+      const hash = currentHash(), project = findProject(hash);
+      if (isDemo(hash)) showcase?.openDemo(hash.slice(5));
+      else if (project) {
+        const repo = repoName(project);
+        showcase?.openProject({ ...project, slug: hash, kind: project.cat || project.target, description: project.desc, tags: tagsOf(project), stats: sharedStats.repos[repo], info: projectInfo[repo] });
+      } else {
+        showcase?.hide();
+        const page = PAGE_HASHES.indexOf(hash);
+        if (page >= 0 && page !== Math.round(targetZ)) flyTo(page);
+      }
+    }
+
+    // One history entry per visit to a panel, so Back and ESC both close it however many tabs were opened inside.
+    function openPanel(hash) {
+      history[showcase?.isOpen ? "replaceState" : "pushState"]({ panel: true }, "", hash);
+      route();
+    }
+    function closePanel() {
+      if (history.state?.panel) { history.back(); return; }
+      showcase.hide();
+      syncHash();
+    }
+    window.addEventListener("popstate", route);
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest?.('a[href^="#"]');
+      if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      openPanel(link.getAttribute("href"));
+    });
+
+    async function startRouting(live) {
+      try {
+        const { createShowcase } = await import("/bio/showcase.js");
+        showcase = createShowcase({
+          overlay: document.getElementById("ov-show"), box: document.getElementById("show-box"),
+          behind: document.querySelectorAll(".s24-nav, .stage-3d, .chapter-rail, .film-dock"),
+          accents: ACCENTS, getAccent: () => curAccent, pickAccent, logo: cardLogo, toast: showToast, close: closePanel,
+        });
+      } catch (err) { console.error(err); }
+      const hash = currentHash();
+      if (!PAGE_HASHES.includes(hash) && !isDemo(hash) && !findProject(hash)) await live; // a repo newer than the built-in list
+      const project = findProject(hash), page = PAGE_HASHES.indexOf(hash);
+      const start = isDemo(hash) ? 5 : project ? (liveThemes.includes(project) ? 5 : 4) : Math.max(0, page);
+      if (start) {
+        if (window.innerWidth <= 780) planes[start].scrollIntoView({ block: "start" });
+        cameraZ = targetZ = start;
+      }
+      route();
+      routed = true;
+    }
+
+    // Phones scroll the page instead of flying the camera, so the menu, the link and the particles follow the scroll.
+    window.addEventListener("scroll", () => {
+      if (window.innerWidth > 780) return;
+      const line = window.innerHeight * 0.4, atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+      targetZ = atEnd ? MAX_Z : Math.max(0, planes.findLastIndex((pl) => pl.getBoundingClientRect().top <= line));
+    }, { passive: true });
+
     /* ---------- Seamless 3D Scroll Controls ---------- */
     function flyTo(z) {
       const clamped = Math.max(0, Math.min(MAX_Z, z));
       if (window.innerWidth <= 780) {
-        planes[Math.round(clamped)]?.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.scrollTo({ top: clamped < 0.5 ? 0 : planes[Math.round(clamped)].offsetTop + cameraRig.offsetTop + stage.offsetTop - 96, behavior: calm.matches ? "auto" : "smooth" });
         return;
       }
       if (Math.abs(clamped - targetZ) > 0.15) {
@@ -2904,7 +3083,7 @@
     window.addEventListener("wheel", (e) => {
       if (window.innerWidth <= 780) return;
       if (!enterScreen.classList.contains("hidden")) return;
-      if (driveOpen || ovCmd.classList.contains("open") || ovIntro.classList.contains("open")) return;
+      if (document.querySelector(".overlay.open")) return;
       e.preventDefault();
       filmPlaying = false;
       document.getElementById("btn-film").textContent = "▶ FILM";
@@ -2957,10 +3136,11 @@
     function getCmdItems() {
       return [
         ...PAGES.map((p, i) => ({ cat: p.txLabel, label: `[${p.num}] ${p.name}`, run: () => flyTo(i) })),
+        { cat: "Themes",  label: "Before / after theme demo", run: () => openPanel("#demo") },
         { cat: "3D Mode", label: "Launch system24 Cyber-Grid Mainframe", run: () => openDrive() },
         { cat: "Music",   label: "Shuffle Random Track from Angelcore", run: () => playRandomAngelcore(true) },
         { cat: "View",    label: "Toggle Clean Mode (click empty space to exit)", run: () => setCleanMode(!cleanMode) },
-        ...livePublicRepos.map((r) => ({ cat: "GitHub", label: `Open ${r.name} ↗`, run: () => r.url && openTab(r.url) })),
+        ...livePublicRepos.map((r) => ({ cat: "Project", label: `Open ${r.name}`, run: () => openPanel(`#${slugOf(r)}`) })),
         ...Object.keys(ACCENTS).map((k) => ({ cat: "Accent", label: `Switch system24 Accent → ${k.toUpperCase()}`, run: () => { applyAccent(k, true); localStorage.setItem("s24:bio:accent", k); } })),
       ];
     }
@@ -2968,7 +3148,7 @@
       const items = getCmdItems();
       const f = items.filter((it) => (it.label + " " + it.cat).toLowerCase().includes(q.toLowerCase()));
       cmdList.innerHTML = f.length ? f.map((it, idx) => `<button type="button" class="cmd-item ${idx === 0 ? "sel" : ""}" data-i="${idx}"><span>${it.label}</span><small>${it.cat}</small></button>`).join("") : `<div style="padding:14px;text-align:center;color:var(--dim);font-size:10.5px">NO MATCH</div>`;
-      cmdList.querySelectorAll(".cmd-item").forEach((b) => (b.onclick = () => { closeCmd(); f[+b.dataset.i].run(); }));
+      cmdList.querySelectorAll(".cmd-item").forEach((b) => (b.onclick = () => { closeCmd(); showcase?.hide(); syncHash(); f[+b.dataset.i].run(); }));
     }
     function openCmd() { ovCmd.classList.add("open"); cmdInput.value = ""; drawCmd(""); setTimeout(() => cmdInput.focus(), 20); }
     function closeCmd() { ovCmd.classList.remove("open"); }
@@ -2984,6 +3164,10 @@
         return;
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); ovCmd.classList.contains("open") ? closeCmd() : openCmd(); return; }
+      if (showcase?.isOpen) {
+        if (e.key === "Escape") ovCmd.classList.contains("open") ? closeCmd() : closePanel();
+        return;
+      }
       if (e.key === "Escape" && driveOpen && driveClean) { setDriveClean(false); return; }
       if (e.key === "Escape") { if (cleanMode) setCleanMode(false); closeCmd(); closeDrive(); closeIntro(); return; }
       if (document.activeElement && document.activeElement.tagName === "INPUT") return;
@@ -3090,7 +3274,7 @@
 
     function masterFrame(ts) {
       const dt = prevTs ? Math.min(0.05, (ts - prevTs) * 0.001) : 1 / 60;
-      prevTs = ts; const tSec = ts * 0.001; rot += dt * 0.55;
+      prevTs = ts; const tSec = calm.matches ? 0 : ts * 0.001; if (!calm.matches) rot += dt * 0.55;
       if (driveOpen) { drawDrive(dt); requestAnimationFrame(masterFrame); return; } // it covers the whole page
 
       if (filmPlaying) {
@@ -3107,7 +3291,8 @@
       const prevCam = cameraZ;
       cameraZ += (targetZ - cameraZ) * (1 - Math.exp(-dt * 7.8));
       if (Math.abs(targetZ - cameraZ) < 0.0005) cameraZ = targetZ;
-      const velZ = (cameraZ - prevCam) / Math.max(0.004, dt);
+      if (calm.matches) { cameraZ = Math.round(targetZ); targetTiltX = targetTiltY = 0; } // pages switch without the flight
+      const velZ = calm.matches ? 0 : (cameraZ - prevCam) / Math.max(0.004, dt);
 
       tiltX += (targetTiltX - tiltX) * 0.08;
       tiltY += (targetTiltY - tiltY) * 0.08;
@@ -3125,8 +3310,10 @@
         railBtns.forEach((b, i) => b.classList.toggle("active", i === nearest));
         filmTicks.forEach((t, i) => t.classList.toggle("passed", i <= nearest));
         formationPill.textContent = `${PAGES[nearest].num} // ${PAGES[nearest].txLabel}`;
-        triggerLockSheen(nearest);
+        if (!calm.matches) triggerLockSheen(nearest);
+        if (window.innerWidth <= 780) navLinks[nearest].parentElement.scrollTo({ left: navLinks[nearest].offsetLeft - VW / 2 + navLinks[nearest].offsetWidth / 2 });
       }
+      if (nearest === Math.round(targetZ)) syncHash();
 
       // Morphing 3D background particles
       pCtx.clearRect(0, 0, VW, VH);
@@ -3175,7 +3362,7 @@
           starTip.style.display = "block";
           starTip.style.left = `${Math.min(VW - 200, Math.max(12, or.left + hit.sx - 88))}px`;
           starTip.style.top = `${Math.max(54, or.top + hit.sy - 58)}px`;
-          starTip.innerHTML = `<b>✦ ${hit.repo.name}</b><span>${hit.repo.lang || "Code"} · ★ ${hit.repo.stars ?? 0} · Click to open ↗</span>`;
+          starTip.innerHTML = `<b>✦ ${hit.repo.name}</b><span>${hit.repo.lang || "Code"} · ★ ${hit.repo.stars ?? 0} · Click to view →</span>`;
           document.getElementById("orb-hover-name").textContent = hit.repo.name.toUpperCase().slice(0, 18);
         } else if (omx > 0 || cameraZ >= 0.3) {
           starTip.style.display = "none";
@@ -3232,16 +3419,13 @@
       loadLivePlaylist();
       pollLanyard();
       setInterval(pollLanyard, 12000);
-      fetchLiveGitHub();
+      const live = fetchLiveGitHub();
       fetchRecentCommits();
-
-      try {
-        const res = await fetch("/bio/links.json?v=4");
-        if (res.ok) {
-          const cfg = await res.json();
-          renderLinksFromConfig(cfg);
-        }
-      } catch {}
+      const links = await dataReady;
+      if (links) renderLinksFromConfig(links);
+      renderApps();
+      renderThemes();
+      startRouting(live);
 
       updateMusicUI();
       requestAnimationFrame(masterFrame);

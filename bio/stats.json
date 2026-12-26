@@ -1,0 +1,210 @@
+{
+  "publicRepos": 12,
+  "totalStars": 17,
+  "totalDownloads": 190,
+  "totalBytes": 7177936,
+  "languages": [
+    {
+      "name": "Rust",
+      "pct": 64.3
+    },
+    {
+      "name": "JavaScript",
+      "pct": 17.3
+    },
+    {
+      "name": "CSS",
+      "pct": 10.8
+    },
+    {
+      "name": "GLSL",
+      "pct": 5
+    },
+    {
+      "name": "PowerShell",
+      "pct": 1
+    },
+    {
+      "name": "Other",
+      "pct": 1.5
+    }
+  ],
+  "repos": {
+    "CrackOrTrap": {
+      "stars": 4,
+      "lang": "Rust",
+      "bytes": 1368810,
+      "downloads": 13,
+      "version": "v5.2.0",
+      "released": "2026-12-23",
+      "file": {
+        "name": "CrackOrTrap-5.2.0-windows-x64.zip",
+        "bytes": 116974795,
+        "url": "https://github.com/ShadowGrey000/CrackOrTrap/releases/download/v5.2.0/CrackOrTrap-5.2.0-windows-x64.zip"
+      }
+    },
+    "Discord-system24-And-Vertical-Servers-Theme-For-Browser": {
+      "stars": 2,
+      "lang": "CSS",
+      "bytes": 208517,
+      "downloads": 32,
+      "version": "v1.3.1",
+      "released": "2026-12-25",
+      "file": {
+        "name": "Discord-system24-extension-1.3.1.zip",
+        "bytes": 95606,
+        "url": "https://github.com/ShadowGrey000/Discord-system24-And-Vertical-Servers-Theme-For-Browser/releases/download/v1.3.1/Discord-system24-extension-1.3.1.zip"
+      }
+    },
+    "Gmail-system24-Theme-For-Browser": {
+      "stars": 1,
+      "lang": "JavaScript",
+      "bytes": 67373,
+      "downloads": 12,
+      "version": "v1.1.2",
+      "released": "2026-12-24",
+      "file": {
+        "name": "Gmail-system24-1.1.2.zip",
+        "bytes": 90210,
+        "url": "https://github.com/ShadowGrey000/Gmail-system24-Theme-For-Browser/releases/download/v1.1.2/Gmail-system24-1.1.2.zip"
+      }
+    },
+    "Keep-system24-Theme-For-Browser": {
+      "stars": 1,
+      "lang": "JavaScript",
+      "bytes": 61355,
+      "downloads": 7,
+      "version": "v2.2.2",
+      "released": "2026-12-24",
+      "file": {
+        "name": "Keep-system24-2.2.2.zip",
+        "bytes": 92089,
+        "url": "https://github.com/ShadowGrey000/Keep-system24-Theme-For-Browser/releases/download/v2.2.2/Keep-system24-2.2.2.zip"
+      }
+    },
+    "NewTab-system24-Theme-For-Browser": {
+      "stars": 1,
+      "lang": "JavaScript",
+      "bytes": 133036,
+      "downloads": 3,
+      "version": "v1.5.0",
+      "released": "2026-12-24",
+      "file": {
+        "name": "NewTab-system24-1.5.0.zip",
+        "bytes": 320016,
+        "url": "https://github.com/ShadowGrey000/NewTab-system24-Theme-For-Browser/releases/download/v1.5.0/NewTab-system24-1.5.0.zip"
+      }
+    },
+    "Spotify-system24-Theme-For-Browser": {
+      "stars": 1,
+      "lang": "CSS",
+      "bytes": 90693,
+      "downloads": 10,
+      "version": "v1.4.1",
+      "released": "2026-12-26",
+      "file": {
+        "name": "Spotify-system24-1.4.1.zip",
+        "bytes": 91946,
+        "url": "https://github.com/ShadowGrey000/Spotify-system24-Theme-For-Browser/releases/download/v1.4.1/Spotify-system24-1.4.1.zip"
+      }
+    },
+    "T3-Code-system24-Theme": {
+      "stars": 1,
+      "lang": "CSS",
+      "bytes": 38037,
+      "downloads": 4,
+      "version": "v1.0.1",
+      "released": "2026-12-26",
+      "file": {
+        "name": "shadow-import.json",
+        "bytes": 20767,
+        "url": "https://github.com/ShadowGrey000/T3-Code-system24-Theme/releases/download/v1.0.1/shadow-import.json"
+      }
+    },
+    "T3-Model-Router": {
+      "stars": 2,
+      "lang": "Rust",
+      "bytes": 1305749,
+      "downloads": 62,
+      "version": "v1.9.2",
+      "released": "2026-12-26",
+      "file": {
+        "name": "T3-Model-Router-Windows-x64.zip",
+        "bytes": 9483773,
+        "url": "https://github.com/ShadowGrey000/T3-Model-Router/releases/download/v1.9.2/T3-Model-Router-Windows-x64.zip"
+      }
+    },
+    "Universal-system24-Theme-For-Browser": {
+      "stars": 1,
+      "lang": "JavaScript",
+      "bytes": 825534,
+      "downloads": 30,
+      "version": "v1.8.0",
+      "released": "2026-12-26",
+      "file": {
+        "name": "Universal-system24-1.8.0.zip",
+        "bytes": 396070,
+        "url": "https://github.com/ShadowGrey000/Universal-system24-Theme-For-Browser/releases/download/v1.8.0/Universal-system24-1.8.0.zip"
+      }
+    },
+    "wallpaper-creator": {
+      "stars": 1,
+      "lang": "Rust",
+      "bytes": 2325222,
+      "downloads": 3,
+      "version": "v1.0.0",
+      "released": "2026-12-23",
+      "file": {
+        "name": "Wallpaper-Creator-v1.0.0-windows-x64.zip",
+        "bytes": 23837158,
+        "url": "https://github.com/ShadowGrey000/wallpaper-creator/releases/download/v1.0.0/Wallpaper-Creator-v1.0.0-windows-x64.zip"
+      }
+    },
+    "yt-dlp-studio": {
+      "stars": 1,
+      "lang": "Rust",
+      "bytes": 602799,
+      "downloads": 4,
+      "version": "v4.1.0",
+      "released": "2026-12-14",
+      "file": {
+        "name": "yt-dlp-studio-v4.1.0-windows-x64-portable.zip",
+        "bytes": 155152582,
+        "url": "https://github.com/ShadowGrey000/yt-dlp-studio/releases/download/v4.1.0/yt-dlp-studio-v4.1.0-windows-x64-portable.zip"
+      }
+    },
+    "YTMusic-system24-Theme-For-Browser": {
+      "stars": 1,
+      "lang": "JavaScript",
+      "bytes": 150811,
+      "downloads": 10,
+      "version": "v2.2.3",
+      "released": "2026-12-25",
+      "file": {
+        "name": "YTMusic-system24-v2.2.3.zip",
+        "bytes": 27493,
+        "url": "https://github.com/ShadowGrey000/YTMusic-system24-Theme-For-Browser/releases/download/v2.2.3/YTMusic-system24-v2.2.3.zip"
+      }
+    }
+  },
+  "recentPushes": [
+    {
+      "date": "2026-12-26",
+      "repo": "T3-Model-Router",
+      "short": "T3-Model-Router",
+      "msg": "Intelligent AI model routing for T3 Code.…"
+    },
+    {
+      "date": "2026-12-26",
+      "repo": "T3-Code-system24-Theme",
+      "short": "T3-Code-system24",
+      "msg": "The system24 look for T3 Code: square labeled…"
+    },
+    {
+      "date": "2026-12-26",
+      "repo": "Spotify-system24-Theme-For-Browser",
+      "short": "Spotify-system24",
+      "msg": "Dark monospace system24 theme for the Spotify web…"
+    }
+  ]
+}

@@ -154,6 +154,34 @@
       "desc": "Dark monospace Spotify Web theme with Classic & HUD styles, 5 accents & a Media-only view.",
       "tags": ["system24", "spotify", "mv3"],
       "url": "https://github.com/ShadowGrey000/Spotify-system24-Theme-For-Browser"
+    },
+    {
+      "name": "Gmail-system24",
+      "category": "tui-theme",
+      "desc": "HUD-style Gmail with dark emails, a see-through background & five accent colors.",
+      "tags": ["system24", "gmail", "mv3"],
+      "url": "https://github.com/ShadowGrey000/Gmail-system24-Theme-For-Browser"
+    },
+    {
+      "name": "Keep-system24",
+      "category": "tui-theme",
+      "desc": "Dark monospace Google Keep with a title-only view, Classic & HUD styles & 5 accents.",
+      "tags": ["system24", "keep", "mv3"],
+      "url": "https://github.com/ShadowGrey000/Keep-system24-Theme-For-Browser"
+    },
+    {
+      "name": "NewTab-system24",
+      "category": "tui-theme",
+      "desc": "Terminal-style new tab page with bookmarks, tasks & notes, plus a matching browser theme.",
+      "tags": ["system24", "newtab", "mv3"],
+      "url": "https://github.com/ShadowGrey000/NewTab-system24-Theme-For-Browser"
+    },
+    {
+      "name": "T3-Code-system24",
+      "category": "tui-theme",
+      "desc": "The system24 look for T3 Code: square labeled frames and an accent color you choose.",
+      "tags": ["system24", "t3-code", "css"],
+      "url": "https://github.com/ShadowGrey000/T3-Code-system24-Theme"
     }
   ]
 }

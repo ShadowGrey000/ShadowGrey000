@@ -1,0 +1,178 @@
+{
+  "CrackOrTrap": {
+    "needs": "Windows 64-bit",
+    "shots": [
+      "Finished scan with the AI verdict",
+      "Scan in progress across all scanners",
+      "AI chat about a scan result"
+    ],
+    "steps": [
+      "Download the ZIP and extract it to a writable folder.",
+      "Open CrackOrTrap.exe. It isn't code-signed, so Windows may ask you to confirm."
+    ]
+  },
+  "T3-Model-Router": {
+    "needs": "Windows with T3 Code",
+    "shots": [
+      "Live view of running tasks and accounts",
+      "Routing settings, step by step",
+      "The router inside a T3 Code chat"
+    ],
+    "command": {
+      "windows": "irm https://github.com/ShadowGrey000/T3-Model-Router/releases/latest/download/install.ps1 | iex"
+    },
+    "steps": [
+      "Close T3 Code and paste the command into PowerShell.",
+      "Open T3 Code and turn on Router beside the paperclip.",
+      "Send a normal message."
+    ]
+  },
+  "wallpaper-creator": {
+    "needs": "Windows 10 or 11, Wallpaper Engine and FFmpeg",
+    "shots": [
+      "Start page with the built-in looks",
+      "Visual editor for a wallpaper",
+      "Twelve of the looks"
+    ],
+    "steps": [
+      "Install FFmpeg: winget install Gyan.FFmpeg",
+      "Download the ZIP and extract all of it. Keep the presets folder next to the app.",
+      "Open Wallpaper Creator.exe, pick a look and drop in a video.",
+      "Select Build wallpaper, then Apply wallpaper."
+    ]
+  },
+  "yt-dlp-studio": {
+    "needs": "Windows 64-bit",
+    "shots": [
+      "Desktop app",
+      "Chrome and Edge extension"
+    ],
+    "steps": [
+      "Download the portable ZIP and extract it.",
+      "Open yt-dlp-studio.exe."
+    ]
+  },
+  "Discord-system24-And-Vertical-Servers-Theme-For-Browser": {
+    "demo": "discord",
+    "needs": "Chrome, Edge or another Chromium browser. Also a theme file for Vencord and BetterDiscord",
+    "shots": [
+      "HUD style in cyan",
+      "HUD style in red"
+    ],
+    "steps": [
+      "Download the ZIP and extract it to a folder you will keep.",
+      "Open chrome://extensions (or edge://extensions) and turn on Developer mode.",
+      "Click Load unpacked and select the extension folder.",
+      "Refresh your Discord tab."
+    ]
+  },
+  "YTMusic-system24-Theme-For-Browser": {
+    "needs": "Chrome, Edge or another Chromium browser",
+    "shots": [
+      "Home page in the HUD style",
+      "Player in the HUD style",
+      "Home page in the Classic style"
+    ],
+    "steps": [
+      "Download the ZIP and extract it to a folder you will keep.",
+      "Open chrome://extensions (or edge://extensions) and turn on Developer mode.",
+      "Click Load unpacked and select the extracted folder.",
+      "Refresh your YouTube Music tab."
+    ]
+  },
+  "Universal-system24-Theme-For-Browser": {
+    "demo": "web",
+    "needs": "Chrome, Edge or another Chromium browser",
+    "shots": [
+      "GitHub",
+      "YouTube",
+      "Wikipedia"
+    ],
+    "command": {
+      "windows": "irm https://raw.githubusercontent.com/ShadowGrey000/Universal-system24-Theme-For-Browser/main/install.ps1 | iex",
+      "unix": "curl -fsSL https://raw.githubusercontent.com/ShadowGrey000/Universal-system24-Theme-For-Browser/main/install.sh | sh"
+    },
+    "steps": [
+      "Open chrome://extensions (or edge://extensions) and turn on Developer mode.",
+      "Click Load unpacked and select the Universal-system24 folder.",
+      "Refresh the tabs you already have open."
+    ]
+  },
+  "Spotify-system24-Theme-For-Browser": {
+    "demo": "spotify",
+    "needs": "Chrome, Edge or another Chromium browser",
+    "shots": [
+      "Album page in the HUD style",
+      "Search in the HUD style",
+      "Artist page in the Classic style"
+    ],
+    "command": {
+      "windows": "irm https://raw.githubusercontent.com/ShadowGrey000/Spotify-system24-Theme-For-Browser/main/install.ps1 | iex",
+      "unix": "curl -fsSL https://raw.githubusercontent.com/ShadowGrey000/Spotify-system24-Theme-For-Browser/main/install.sh | sh"
+    },
+    "steps": [
+      "Open chrome://extensions (or edge://extensions) and turn on Developer mode.",
+      "Click Load unpacked and select the Spotify-system24 folder.",
+      "Refresh your Spotify tab."
+    ]
+  },
+  "Gmail-system24-Theme-For-Browser": {
+    "demo": "gmail",
+    "needs": "Chrome, Edge or another Chromium browser",
+    "shots": [
+      "Inbox",
+      "Reading and writing mail"
+    ],
+    "command": {
+      "windows": "irm https://raw.githubusercontent.com/ShadowGrey000/Gmail-system24-Theme-For-Browser/main/install.ps1 | iex",
+      "unix": "curl -fsSL https://raw.githubusercontent.com/ShadowGrey000/Gmail-system24-Theme-For-Browser/main/install.sh | sh"
+    },
+    "steps": [
+      "Open chrome://extensions (or edge://extensions) and turn on Developer mode.",
+      "Click Load unpacked and select the Gmail-system24 folder.",
+      "Refresh your Gmail tab."
+    ]
+  },
+  "Keep-system24-Theme-For-Browser": {
+    "needs": "Chrome, Edge or another Chromium browser",
+    "shots": [
+      "Notes in the Classic style",
+      "Title-only view in the HUD style",
+      "An open note"
+    ],
+    "steps": [
+      "Download the ZIP and extract it to a folder you will keep.",
+      "Open chrome://extensions (or edge://extensions) and turn on Developer mode.",
+      "Click Load unpacked and select the Keep-system24 folder.",
+      "Refresh your Google Keep tab."
+    ]
+  },
+  "NewTab-system24-Theme-For-Browser": {
+    "needs": "Chrome",
+    "shots": [
+      "New tab page in the HUD style",
+      "New tab page in the Classic style"
+    ],
+    "steps": [
+      "Download the ZIP and extract it to a folder you will keep.",
+      "Open chrome://extensions and turn on Developer mode.",
+      "Click Load unpacked and pick the newtab folder. Do it again with the theme folder for the browser colors.",
+      "Open a new tab. If Chrome asks about the changed page, choose Keep it."
+    ]
+  },
+  "T3-Code-system24-Theme": {
+    "needs": "T3 Code on Windows, macOS or Linux",
+    "shots": [
+      "SHADOW theme",
+      "system24 theme"
+    ],
+    "command": {
+      "windows": "irm https://raw.githubusercontent.com/ShadowGrey000/T3-Code-system24-Theme/main/install.ps1 | iex",
+      "unix": "curl -fsSL https://raw.githubusercontent.com/ShadowGrey000/T3-Code-system24-Theme/main/install.sh | sh"
+    },
+    "steps": [
+      "Paste the command. T3 Code can stay open.",
+      "Choose a theme and an accent color when it asks."
+    ]
+  }
+}
