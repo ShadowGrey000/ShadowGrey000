@@ -21,6 +21,7 @@ const ALLOWED_PARTS = new Set([
   "repo-5",
   "repo-6",
   "repo-7",
+  "repo-8",
   "activity-header",
   "activity-log",
   "uplinks-header",

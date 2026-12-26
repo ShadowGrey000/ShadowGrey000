@@ -33,9 +33,9 @@
 
       <!-- Activity Strip -->
       <rect x="18" y="112" width="794" height="52" fill="#0c0c0c" stroke="#242424" stroke-width="1"/>
-      <text x="30" y="128" fill="#79c7d6" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="10.5" font-weight="700">AUDIO // SPOTIFY</text>
-      <text x="30" y="145" fill="#cecece" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="13" font-weight="700">Saccharine — VIOLENT VIRA</text>
-      <text x="30" y="158" fill="#888888" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="10.5">Lover Of A Ghost</text>
+      <text x="30" y="128" fill="#79c7d6" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="10.5" font-weight="700">SESSION // LIVE</text>
+      <text x="30" y="145" fill="#cecece" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="13" font-weight="700">No active app — Vibe Coding ^_^</text>
+      <text x="30" y="158" fill="#888888" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="10.5">github.com/ShadowGrey000 · moon</text>
       <g fill="#79c7d6">
         <rect x="726" y="132" width="6" height="20" class="e1"/>
         <rect x="737" y="125" width="6" height="27" class="e2"/>

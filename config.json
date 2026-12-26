@@ -67,6 +67,13 @@
       "category": "tui-theme",
       "desc": "Dark system24 look for every website + themes for Discord, Gmail, Keep, Spotify & YTMusic.",
       "tags": ["system24", "mv3", "themes"]
+    },
+    {
+      "name": "Spotify-system24-Theme-For-Browser",
+      "short": "Spotify-system24",
+      "category": "tui-theme",
+      "desc": "Dark monospace Spotify Web theme with Classic & HUD styles, 5 accents & a Media-only view.",
+      "tags": ["system24", "spotify", "mv3"]
     }
   ]
 }
