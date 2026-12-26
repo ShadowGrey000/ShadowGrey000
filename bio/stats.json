@@ -35,12 +35,12 @@
       "lang": "Rust",
       "bytes": 1370999,
       "downloads": 14,
-      "version": "v5.2.0",
-      "released": "2026-12-23",
+      "version": "v5.2.1",
+      "released": "2026-12-26",
       "file": {
-        "name": "CrackOrTrap-5.2.0-windows-x64.zip",
-        "bytes": 116974795,
-        "url": "https://github.com/ShadowGrey000/CrackOrTrap/releases/download/v5.2.0/CrackOrTrap-5.2.0-windows-x64.zip"
+        "name": "CrackOrTrap-5.2.1-windows-x64.zip",
+        "bytes": 116977407,
+        "url": "https://github.com/ShadowGrey000/CrackOrTrap/releases/download/v5.2.1/CrackOrTrap-5.2.1-windows-x64.zip"
       }
     },
     "Discord-system24-And-Vertical-Servers-Theme-For-Browser": {
@@ -190,15 +190,15 @@
   "recentPushes": [
     {
       "date": "2026-12-26",
-      "repo": "yt-dlp-studio",
-      "short": "yt-dlp-studio",
-      "msg": "Local, authenticated desktop UI and Chrome/Edge…"
-    },
-    {
-      "date": "2026-12-26",
       "repo": "CrackOrTrap",
       "short": "CrackOrTrap",
       "msg": "CrackOrTrap is a Windows desktop app that combines…"
+    },
+    {
+      "date": "2026-12-26",
+      "repo": "yt-dlp-studio",
+      "short": "yt-dlp-studio",
+      "msg": "Local, authenticated desktop UI and Chrome/Edge…"
     },
     {
       "date": "2026-12-26",
