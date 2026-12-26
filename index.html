@@ -778,6 +778,8 @@
     .log-row span { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .grid-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; transform-style: preserve-3d; }
+    /* 9+ theme cards: three columns keep the whole deck between the navbar and film dock */
+    @media (min-width: 781px) { #themes-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } #themes-grid .chip { white-space: nowrap; } }
     .item-card { padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; }
     .item-head { display: flex; justify-content: space-between; align-items: center; font-size: 8.8px; color: var(--accent); font-weight: 700; gap: 6px; }
     .item-card.soon .item-head { color: var(--muted); }
@@ -3020,7 +3022,7 @@
       cameraRig.style.transform = `rotateX(${(-tiltY * 3.6 - velZ * 1.9).toFixed(2)}deg) rotateY(${(tiltX * 4.4).toFixed(2)}deg)`;
       planes.forEach((pl, pIdx) => {
         const baseDz = pIdx - cameraZ;
-        if (baseDz < -1.15 || baseDz > 1.28) { pl.style.visibility = "hidden"; pl.style.pointerEvents = "none"; return; }
+        if (baseDz < -1.15 || baseDz > 1.28) { if (pl.style.visibility !== "hidden") (planeCardMeta[pIdx] || []).forEach((m) => { m.el.style.visibility = "hidden"; }); pl.style.visibility = "hidden"; pl.style.pointerEvents = "none"; return; }
         pl.style.visibility = "visible";
         const focusedPlane = Math.abs(baseDz) < 0.28;
         pl.style.zIndex = String(Math.round(50 - Math.abs(baseDz) * 15));
