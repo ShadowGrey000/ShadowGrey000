@@ -1088,7 +1088,7 @@
         <dl class="glance-grid">
           <div class="f-surface glance-cell free-card"><dt>BASED IN</dt><dd>moon · 0.67°N 23.47°E</dd></div>
           <div class="f-surface glance-cell free-card"><dt>APPS &amp; TOOLS</dt><dd class="acc" id="glance-apps">Live from GitHub</dd></div>
-          <div class="f-surface glance-cell free-card"><dt>THEME REPOS</dt><dd id="glance-themes">7 Public · 1 Suite</dd></div>
+          <div class="f-surface glance-cell free-card"><dt>THEME REPOS</dt><dd id="glance-themes">8 Public</dd></div>
           <div class="f-surface glance-cell free-card"><dt>IRT AUDIO</dt><dd class="acc" id="glance-audio">Spotify → Angelcore</dd></div>
         </dl>
       </section>
@@ -1433,20 +1433,10 @@
       { name:"yt-dlp-studio", status:"public", lang:"Rust", stars:1, cat:"MEDIA / EXT", desc:"Local authenticated desktop UI & Chrome/Edge extension for yt-dlp with on-demand background downloads.", tags:["rust","yt-dlp","mv3"], url:"https://github.com/ShadowGrey000/yt-dlp-studio" },
     ];
 
-    const PRIVATE_THEME_SUITE = [
-      {
-        name: "General // system24",
-        status: "soon",
-        lang: "MV3 Suite",
-        stars: null,
-        target: "UNIVERSAL SUITE",
-        desc: "All-in-one system24 terminal & HUD suite: universal website engine + built-in Discord, Gmail, Keep, Spotify & YTMusic.",
-        tags: ["universal","suite","soon"],
-        url: ""
-      }
-    ];
+    const PRIVATE_THEME_SUITE = [];
 
     const FALLBACK_THEME_REPOS = [
+      { name:"Universal-system24", status:"public", lang:"JavaScript", stars:1, target:"EVERY WEBSITE", desc:"Dark system24 look for every website, with hand-made Discord, Gmail, Keep, Spotify & YouTube Music themes + a new tab page.", tags:["universal","hud","mv3"], url:"https://github.com/ShadowGrey000/Universal-system24-Theme-For-Browser" },
       { name:"Discord-system24", status:"public", lang:"CSS", stars:2, target:"DISCORD WEB + VENCORD", desc:"Dark monospace system24 theme for Discord with top/vertical server bar (Browser extension + Vencord/BetterDiscord).", tags:["discord","mv3","vencord"], url:"https://github.com/ShadowGrey000/Discord-system24-And-Vertical-Servers-Theme-For-Browser" },
       { name:"YTMusic-system24", status:"public", lang:"JavaScript", stars:1, target:"YOUTUBE MUSIC", desc:"Terminal-inspired YouTube Music Chrome/Edge theme with Classic & animated HUD styles, sliders & Media-only view.", tags:["ytmusic","hud","mv3"], url:"https://github.com/ShadowGrey000/YTMusic-system24-Theme-For-Browser" },
       { name:"Gmail-system24", status:"public", lang:"JavaScript", stars:1, target:"GMAIL WEB", desc:"HUD-style system24 theme for Gmail with dark emails, see-through background & 5 accent colors.", tags:["gmail","hud","mv3"], url:"https://github.com/ShadowGrey000/Gmail-system24-Theme-For-Browser" },
@@ -1729,7 +1719,7 @@
           </${tag}>`;
       }).join("");
       const pubT = liveThemes.filter((t) => t.status === "public").length;
-      document.getElementById("glance-themes").textContent = `${pubT} Public · 1 Suite`;
+      document.getElementById("glance-themes").textContent = `${pubT} Public`;
       indexFreeCards();
     }
 
@@ -1852,6 +1842,7 @@
       if (n.includes("newtab")) return "CHROME NEW TAB";
       if (n.includes("spotify")) return "SPOTIFY WEB";
       if (n.includes("t3-code")) return "T3 CODE IDE";
+      if (n.includes("universal")) return "EVERY WEBSITE";
       return "SYSTEM24 THEME";
     }
 

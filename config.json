@@ -60,6 +60,13 @@
       "category": "tui-theme",
       "desc": "Terminal-inspired YouTube Music theme with shelf legends, sliders & Media-only view.",
       "tags": ["system24", "ytmusic", "tui"]
+    },
+    {
+      "name": "Universal-system24-Theme-For-Browser",
+      "short": "Universal-system24",
+      "category": "tui-theme",
+      "desc": "Dark system24 look for every website + themes for Discord, Gmail, Keep, Spotify & YTMusic.",
+      "tags": ["system24", "mv3", "themes"]
     }
   ]
 }
