@@ -1,11 +1,11 @@
 // Vercel Serverless Function — Instant <1s Live Accent Switcher via Upstash Redis!
 // Clicking any swatch writes the new accent to Redis and redirects right back to github.com/ShadowGrey000.
 
-import { ACCENTS, GH_USER, setActiveAccent } from "./_lib/theme.js";
+import { GH_USER, isAccent, setActiveAccent } from "./_lib/theme.js";
 
 export default async function handler(req, res) {
   const accent = String(req.query?.set || "cyan").trim().toLowerCase();
-  if (!ACCENTS[accent]) {
+  if (!isAccent(accent)) {
     res.redirect(302, `https://github.com/${GH_USER}`);
     return;
   }

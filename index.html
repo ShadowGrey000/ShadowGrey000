@@ -1535,6 +1535,8 @@
     let recentCommits = {}; // full repo name → commits in the last 30 days, empty until /api/commits answers
     const towerRepos = () => livePublicRepos.map((r) => ({ ...r, commits: recentCommits[r.url.split("/").pop()] }));
 
+    // For text from GitHub, Discord and the JSON files that goes into innerHTML.
+    const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
     const repoName = (item) => item.url.split("/").pop();
     const slugOf = (item) => repoName(item).replace(/(-And-Vertical-Servers)?-Theme(-For-Browser)?$/i, "").toLowerCase();
     let sharedStats = { repos: {} }; // bio/stats.json, the numbers the GitHub profile shows too
@@ -1685,7 +1687,7 @@
     /* ---------- 5 Original Accent Swatches ---------- */
     const swWrap = document.getElementById("swatches");
     function applyAccent(key, burst = true) {
-      if (!ACCENTS[key]) key = "cyan";
+      if (!Object.hasOwn(ACCENTS, key)) key = "cyan";
       curAccent = key;
       const a = ACCENTS[key];
       accentRgb = a.rgb;
@@ -1785,16 +1787,16 @@
       const grid = document.getElementById("apps-grid");
       grid.innerHTML = shown.map((a) => {
         const tag = a.url ? "a" : "div";
-        const href = a.url ? `href="#${slugOf(a)}"` : "";
+        const href = a.url ? `href="#${esc(slugOf(a))}"` : "";
         return `
           <${tag} ${href} class="f-surface item-card free-card ${a.status === "soon" ? "soon" : ""} ${a.name === "CrackOrTrap" ? "featured" : ""}">
             <div class="item-head">
-              <span>${a.cat} · ${a.lang || "Code"}</span>
-              <span class="chip ${a.status === "soon" ? "soon" : ""}">${cardChip(a)}</span>
+              <span>${esc(a.cat)} · ${esc(a.lang || "Code")}</span>
+              <span class="chip ${a.status === "soon" ? "soon" : ""}">${esc(cardChip(a))}</span>
             </div>
-            <div class="item-title">${cardLogo(a.name)}<h3>${a.name}</h3></div>
-            <p>${a.desc || "Open-source project on GitHub."}</p>
-            <div class="tag-list">${tagsOf(a).map((t) => `<span class="tag">${t}</span>`).join("")}</div>
+            <div class="item-title">${cardLogo(a.name)}<h3>${esc(a.name)}</h3></div>
+            <p>${esc(a.desc || "Open-source project on GitHub.")}</p>
+            <div class="tag-list">${tagsOf(a).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
           </${tag}>`;
       }).join("");
       const pubCount = liveApps.filter((a) => a.status === "public").length;
@@ -1814,16 +1816,16 @@
     function renderThemes() {
       document.getElementById("themes-grid").innerHTML = liveThemes.map((t) => {
         const tag = t.url ? "a" : "div";
-        const href = t.url ? `href="#${slugOf(t)}"` : "";
+        const href = t.url ? `href="#${esc(slugOf(t))}"` : "";
         return `
           <${tag} ${href} class="f-surface item-card free-card ${t.status === "soon" ? "soon" : ""} ${t.name.startsWith("Discord") ? "featured" : ""}">
             <div class="item-head">
-              <span>${t.target}</span>
-              <span class="chip ${t.status === "soon" ? "soon" : ""}">${cardChip(t)}</span>
+              <span>${esc(t.target)}</span>
+              <span class="chip ${t.status === "soon" ? "soon" : ""}">${esc(cardChip(t))}</span>
             </div>
-            <div class="item-title">${cardLogo(t.name)}<h3>${t.name}</h3></div>
-            <p>${t.desc}</p>
-            <div class="tag-list">${tagsOf(t).map((x) => `<span class="tag">${x}</span>`).join("")}</div>
+            <div class="item-title">${cardLogo(t.name)}<h3>${esc(t.name)}</h3></div>
+            <p>${esc(t.desc)}</p>
+            <div class="tag-list">${tagsOf(t).map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>
           </${tag}>`;
       }).join("") + `
           <a href="#demo-gmail" class="f-surface item-card demo-card free-card">
@@ -1840,7 +1842,7 @@
       if (p.id) document.getElementById("top-id").textContent = p.id;
       if (p.hubLabel) document.getElementById("top-hub").textContent = p.hubLabel;
       if (p.badges?.length) {
-        document.getElementById("hero-tags").innerHTML = p.badges.map((b) => `<span class="chip">[${b}]</span>`).join("");
+        document.getElementById("hero-tags").innerHTML = p.badges.map((b) => `<span class="chip">[${esc(b)}]</span>`).join("");
       }
       const ab = cfg.about || {};
       if (ab.kicker) document.getElementById("about-kicker").textContent = ab.kicker;
@@ -1849,9 +1851,9 @@
       if (ab.cards?.length) {
         document.getElementById("about-cards").innerHTML = ab.cards.slice(0, 2).map((c) => `
           <div class="f-surface focus-card free-card">
-            <div style="display:flex;justify-content:space-between"><span class="eyebrow">${c.kicker || "FOCUS"}</span><span class="chip">${c.badge || "LIVE"}</span></div>
-            <h4>${c.title || ""}</h4>
-            <p>${c.desc || ""}</p>
+            <div style="display:flex;justify-content:space-between"><span class="eyebrow">${esc(c.kicker || "FOCUS")}</span><span class="chip">${esc(c.badge || "LIVE")}</span></div>
+            <h4>${esc(c.title || "")}</h4>
+            <p>${esc(c.desc || "")}</p>
           </div>`).join("");
       }
 
@@ -1860,16 +1862,16 @@
       document.getElementById("content-grid").innerHTML = contentItems.map((lnk, i) => {
         const hasUrl = Boolean(lnk.url && lnk.url.trim());
         const tag = hasUrl ? "a" : "div";
-        const href = hasUrl ? `href="${lnk.url}" target="_blank" rel="noopener noreferrer"` : "";
+        const href = hasUrl ? `href="${esc(lnk.url)}" target="_blank" rel="noopener noreferrer"` : "";
         return `
           <${tag} ${href} class="f-surface c-card free-card ${hasUrl ? "" : "pending"}">
             <div class="c-head">
               <span class="c-kicker"><span class="c-icon">${ICONS[lnk.icon] || ICONS.web}</span>CONTENT // 0${i + 1}</span>
               <span class="chip ${hasUrl ? "" : "soon"}">${hasUrl ? "WATCH ↗" : "SOON"}</span>
             </div>
-            <h3 class="c-title">${lnk.label}</h3>
-            <div class="c-sub">${hasUrl ? (lnk.sub || "") : "coming soon"}</div>
-            <p class="c-desc">${lnk.detail || ""}</p>
+            <h3 class="c-title">${esc(lnk.label)}</h3>
+            <div class="c-sub">${hasUrl ? esc(lnk.sub) : "coming soon"}</div>
+            <p class="c-desc">${esc(lnk.detail)}</p>
           </${tag}>`;
       }).join("");
 
@@ -1890,9 +1892,9 @@
             <span class="c-kicker"><span class="c-icon">${ICONS[lnk.icon] || ICONS.web}</span>CONTACT // 0${i + 1}</span>
             <span class="c-slot">${hasUrl ? (lnk.copy ? "" : '<span class="chip">OPEN ↗</span>') : '<span class="chip soon">SOON</span>'}</span>
           </div>
-          <h3 class="c-title">${lnk.label}</h3>
-          <div class="c-sub">${hasUrl ? (lnk.sub || "") : "coming soon"}</div>
-          <p class="c-desc">${lnk.detail || ""}</p>`;
+          <h3 class="c-title">${esc(lnk.label)}</h3>
+          <div class="c-sub">${hasUrl ? esc(lnk.sub) : "coming soon"}</div>
+          <p class="c-desc">${esc(lnk.detail)}</p>`;
         if (hasUrl && lnk.copy) {
           const copyBtn = document.createElement("button");
           copyBtn.type = "button";
@@ -1993,19 +1995,19 @@
         document.getElementById("gh-downloads").textContent = sharedStats.totalDownloads.toLocaleString("en-US");
         document.getElementById("gh-size").textContent = `${(sharedStats.totalBytes / 1e6).toFixed(2)} MB`;
         document.getElementById("gh-top-lang").textContent = `${langs[0].name.toUpperCase()} ${langs[0].pct}%`;
-        document.getElementById("gh-lang-bar").innerHTML = langs.map((l) => `<div style="width:${l.pct}%;background:${l.color}"></div>`).join("");
-        document.getElementById("gh-lang-legend").innerHTML = langs.map((l) => `<span><i style="background:${l.color}"></i>${l.name} ${l.pct}%</span>`).join("");
+        document.getElementById("gh-lang-bar").innerHTML = langs.map((l) => `<div style="width:${Number(l.pct)}%;background:${l.color}"></div>`).join("");
+        document.getElementById("gh-lang-legend").innerHTML = langs.map((l) => `<span><i style="background:${l.color}"></i>${esc(l.name)} ${esc(l.pct)}%</span>`).join("");
       }
       const maxSz = Math.max(1, ...d.topRepos.map((r) => r.size || 100));
       document.getElementById("gh-repo-bars").innerHTML = d.topRepos.map((r) => `
         <div class="bar-row">
-          <div class="bar-row-top"><span>${r.name}</span><span>★ ${r.stars} · ${r.lang || "Code"}</span></div>
+          <div class="bar-row-top"><span>${esc(r.name)}</span><span>★ ${esc(r.stars)} · ${esc(r.lang || "Code")}</span></div>
           <div class="bar-bg"><div class="bar-fg" style="width:${Math.max(12, Math.round(((r.size || 100) / maxSz) * 100))}%"></div></div>
         </div>`).join("");
       document.getElementById("gh-events").innerHTML = d.events.slice(0, 3).map((ev) => `
         <div class="log-row">
-          <div style="display:flex;justify-content:space-between"><b>${ev.repo}</b><span style="color:var(--dim)">${ev.date}</span></div>
-          <span>${ev.msg}</span>
+          <div style="display:flex;justify-content:space-between"><b>${esc(ev.repo)}</b><span style="color:var(--dim)">${esc(ev.date)}</span></div>
+          <span>${esc(ev.msg)}</span>
         </div>`).join("");
     }
     paintGitHubStats(GH_FALLBACK, false);
@@ -2013,7 +2015,7 @@
     function rebuildConstellation() {
       const n = Math.max(1, livePublicRepos.length);
       document.getElementById("orb-repo-count").textContent = `${n} PUBLIC REPOS`;
-      const namesStr = livePublicRepos.map((r) => r.name).join(" <span>/</span> ");
+      const namesStr = livePublicRepos.map((r) => esc(r.name)).join(" <span>/</span> ");
       if (namesStr) document.getElementById("marquee-track").innerHTML = `${namesStr} <span>/</span> ${namesStr} <span>/</span> `;
       // Refresh hero orb stars
       orbPts.forEach((p) => (p.repo = null));
@@ -2340,7 +2342,7 @@
 
         const display = u.global_name || u.display_name || u.username || "SHADOW";
         const handle = u.username || ".grey_shadow.";
-        document.getElementById("d-name").innerHTML = `${display} <span>${handle}</span>`;
+        document.getElementById("d-name").innerHTML = `${esc(display)} <span>${esc(handle)}</span>`;
 
         const customAct = (d.activities || []).find((a) => a.type === 4);
         if (customAct?.state) {
@@ -3147,7 +3149,7 @@
     function drawCmd(q) {
       const items = getCmdItems();
       const f = items.filter((it) => (it.label + " " + it.cat).toLowerCase().includes(q.toLowerCase()));
-      cmdList.innerHTML = f.length ? f.map((it, idx) => `<button type="button" class="cmd-item ${idx === 0 ? "sel" : ""}" data-i="${idx}"><span>${it.label}</span><small>${it.cat}</small></button>`).join("") : `<div style="padding:14px;text-align:center;color:var(--dim);font-size:10.5px">NO MATCH</div>`;
+      cmdList.innerHTML = f.length ? f.map((it, idx) => `<button type="button" class="cmd-item ${idx === 0 ? "sel" : ""}" data-i="${idx}"><span>${esc(it.label)}</span><small>${esc(it.cat)}</small></button>`).join("") : `<div style="padding:14px;text-align:center;color:var(--dim);font-size:10.5px">NO MATCH</div>`;
       cmdList.querySelectorAll(".cmd-item").forEach((b) => (b.onclick = () => { closeCmd(); showcase?.hide(); syncHash(); f[+b.dataset.i].run(); }));
     }
     function openCmd() { ovCmd.classList.add("open"); cmdInput.value = ""; drawCmd(""); setTimeout(() => cmdInput.focus(), 20); }
@@ -3362,7 +3364,7 @@
           starTip.style.display = "block";
           starTip.style.left = `${Math.min(VW - 200, Math.max(12, or.left + hit.sx - 88))}px`;
           starTip.style.top = `${Math.max(54, or.top + hit.sy - 58)}px`;
-          starTip.innerHTML = `<b>✦ ${hit.repo.name}</b><span>${hit.repo.lang || "Code"} · ★ ${hit.repo.stars ?? 0} · Click to view →</span>`;
+          starTip.innerHTML = `<b>✦ ${esc(hit.repo.name)}</b><span>${esc(hit.repo.lang || "Code")} · ★ ${esc(hit.repo.stars ?? 0)} · Click to view →</span>`;
           document.getElementById("orb-hover-name").textContent = hit.repo.name.toUpperCase().slice(0, 18);
         } else if (omx > 0 || cameraZ >= 0.3) {
           starTip.style.display = "none";
@@ -3390,8 +3392,8 @@
     async function loadBioState() {
       const qsAccent = new URLSearchParams(location.search).get("accent");
       const savedLocal = localStorage.getItem("s24:bio:accent");
-      if (qsAccent && ACCENTS[qsAccent]) applyAccent(qsAccent, false);
-      else if (savedLocal && ACCENTS[savedLocal]) applyAccent(savedLocal, false);
+      if (qsAccent && Object.hasOwn(ACCENTS, qsAccent)) applyAccent(qsAccent, false);
+      else if (savedLocal && Object.hasOwn(ACCENTS, savedLocal)) applyAccent(savedLocal, false);
       else applyAccent("cyan", false);
 
       try {
@@ -3400,7 +3402,7 @@
         if (res.ok) {
           const data = await res.json();
           sessionStorage.setItem("s24:bio:hit", "1");
-          if (!qsAccent && !savedLocal && data.accent && ACCENTS[data.accent]) applyAccent(data.accent, false);
+          if (!qsAccent && !savedLocal && data.accent && Object.hasOwn(ACCENTS, data.accent)) applyAccent(data.accent, false);
           if (typeof data.views === "number") {
             document.getElementById("view-count").textContent = data.views.toLocaleString();
             return;

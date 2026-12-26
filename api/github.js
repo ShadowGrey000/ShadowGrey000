@@ -3,6 +3,7 @@
 
 const GH_USER = "ShadowGrey000";
 const CACHE_TTL_MS = 5 * 60 * 1000;
+const REFRESH_TTL_MS = 60 * 1000; // the SYNC button
 
 let memCache = null;
 let memCacheAt = 0;
@@ -21,9 +22,17 @@ export default async function handler(req, res) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Access-Control-Allow-Origin", "*");
 
-  const forceRefresh = String(req.query?.refresh || "") === "1";
+  res.setHeader("Cache-Control", "no-store");
+
+  // Every query string is a separate CDN entry, so any other one would skip the cache and spend the GitHub limit.
+  const query = new URLSearchParams(req.query).toString();
+  if (query && query !== "refresh=1") return res.status(400).json({ ok: false, error: "unknown_parameters" });
+  const ttl = query ? REFRESH_TTL_MS : CACHE_TTL_MS;
+  const cdnCache = `public, max-age=0, s-maxage=${ttl / 1000}`;
+
   const now = Date.now();
-  if (!forceRefresh && memCache && now - memCacheAt < CACHE_TTL_MS) {
+  if (memCache && now - memCacheAt < ttl) {
+    res.setHeader("Cache-Control", cdnCache);
     return res.status(200).json({ ...memCache, cached: true });
   }
 
@@ -79,6 +88,7 @@ export default async function handler(req, res) {
 
     memCache = payload;
     memCacheAt = now;
+    res.setHeader("Cache-Control", cdnCache);
     return res.status(200).json(payload);
   } catch (err) {
     if (memCache) return res.status(200).json({ ...memCache, stale: true });
