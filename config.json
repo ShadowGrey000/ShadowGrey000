@@ -12,11 +12,31 @@
   "vercelUrl": "https://shadowgrey000.vercel.app",
   "autoRotateDaily": false,
   "accents": {
-    "cyan":   { "hex": "#79c7d6", "bg": "#203338", "label": "cyan" },
-    "red":    { "hex": "#ff4545", "bg": "#351c1c", "label": "red" },
-    "green":  { "hex": "#50c878", "bg": "#183123", "label": "green" },
-    "purple": { "hex": "#b388ff", "bg": "#281f38", "label": "purple" },
-    "amber":  { "hex": "#ffab40", "bg": "#362614", "label": "amber" }
+    "cyan": {
+      "hex": "#79c7d6",
+      "bg": "#203338",
+      "label": "cyan"
+    },
+    "red": {
+      "hex": "#ff4545",
+      "bg": "#351c1c",
+      "label": "red"
+    },
+    "green": {
+      "hex": "#50c878",
+      "bg": "#183123",
+      "label": "green"
+    },
+    "purple": {
+      "hex": "#b388ff",
+      "bg": "#281f38",
+      "label": "purple"
+    },
+    "amber": {
+      "hex": "#ffab40",
+      "bg": "#362614",
+      "label": "amber"
+    }
   },
   "featuredRepos": [
     {
@@ -24,84 +44,132 @@
       "short": "CrackOrTrap",
       "category": "security",
       "desc": "Cloud + offline scanners (VT, YARA-X, FLOSS, DIE) + AI malware vs false-positive verdicts.",
-      "tags": ["egui", "yara-x", "ai-sec"]
+      "tags": [
+        "egui",
+        "yara-x",
+        "ai-sec"
+      ]
     },
     {
       "name": "T3-Model-Router",
       "short": "T3-Model-Router",
       "category": "ai-routing",
       "desc": "AI model routing for T3 Code: task splitting, token budgets, failover, GUI + CLI + MCP.",
-      "tags": ["mcp", "multi-agent", "rust"]
+      "tags": [
+        "mcp",
+        "multi-agent",
+        "rust"
+      ]
     },
     {
       "name": "wallpaper-creator",
       "short": "wallpaper-creator",
       "category": "media-gpu",
       "desc": "Video to editable Wallpaper Engine scenes with GLSL looks, clocks, weather & visualizer.",
-      "tags": ["egui", "glsl", "ffmpeg"]
+      "tags": [
+        "egui",
+        "glsl",
+        "ffmpeg"
+      ]
     },
     {
       "name": "yt-dlp-studio",
       "short": "yt-dlp-studio",
       "category": "media-ext",
       "desc": "Local authenticated desktop UI & Chrome/Edge MV3 extension for background yt-dlp downloads.",
-      "tags": ["yt-dlp", "mv3", "ffmpeg"]
+      "tags": [
+        "yt-dlp",
+        "mv3",
+        "ffmpeg"
+      ]
     },
     {
       "name": "Discord-system24-And-Vertical-Servers-Theme-For-Browser",
       "short": "Discord-system24",
       "category": "tui-theme",
       "desc": "Chrome/Edge extension bringing square TUI system24 + vertical servers to Discord Web.",
-      "tags": ["system24", "discord", "mv3"]
+      "tags": [
+        "system24",
+        "discord",
+        "mv3"
+      ]
     },
     {
       "name": "YTMusic-system24-Theme-For-Browser",
       "short": "YTMusic-system24",
       "category": "tui-theme",
       "desc": "Terminal-inspired YouTube Music theme with shelf legends, sliders & Media-only view.",
-      "tags": ["system24", "ytmusic", "tui"]
+      "tags": [
+        "system24",
+        "ytmusic",
+        "tui"
+      ]
     },
     {
       "name": "Universal-system24-Theme-For-Browser",
       "short": "Universal-system24",
       "category": "tui-theme",
       "desc": "Dark system24 look for every website + themes for Discord, Gmail, Keep, Spotify & YTMusic.",
-      "tags": ["system24", "mv3", "themes"]
+      "tags": [
+        "system24",
+        "mv3",
+        "themes"
+      ]
     },
     {
       "name": "Spotify-system24-Theme-For-Browser",
       "short": "Spotify-system24",
       "category": "tui-theme",
       "desc": "Dark monospace Spotify Web theme with Classic & HUD styles, 5 accents & a Media-only view.",
-      "tags": ["system24", "spotify", "mv3"]
+      "tags": [
+        "system24",
+        "spotify",
+        "mv3"
+      ]
     },
     {
       "name": "Gmail-system24-Theme-For-Browser",
       "short": "Gmail-system24",
       "category": "tui-theme",
       "desc": "HUD-style Gmail with dark emails, a see-through background & five accent colors.",
-      "tags": ["system24", "gmail", "mv3"]
+      "tags": [
+        "system24",
+        "gmail",
+        "mv3"
+      ]
     },
     {
       "name": "Keep-system24-Theme-For-Browser",
       "short": "Keep-system24",
       "category": "tui-theme",
       "desc": "Dark monospace Google Keep with a title-only view, Classic & HUD styles & 5 accents.",
-      "tags": ["system24", "keep", "mv3"]
+      "tags": [
+        "system24",
+        "keep",
+        "mv3"
+      ]
     },
     {
       "name": "NewTab-system24-Theme-For-Browser",
       "short": "NewTab-system24",
       "category": "tui-theme",
       "desc": "Terminal-style new tab page with bookmarks, tasks & notes, plus a matching browser theme.",
-      "tags": ["system24", "newtab", "mv3"]
+      "tags": [
+        "system24",
+        "newtab",
+        "mv3"
+      ]
     },
     {
       "name": "T3-Code-system24-Theme",
       "short": "T3-Code-system24",
       "category": "tui-theme",
       "desc": "The system24 look for T3 Code: square labeled frames and an accent color you choose.",
-      "tags": ["system24", "t3-code", "css"]
+      "tags": [
+        "system24",
+        "t3-code",
+        "css"
+      ]
     }
   ]
 }
