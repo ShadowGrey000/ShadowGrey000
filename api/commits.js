@@ -8,6 +8,8 @@ export default async function handler(req, res) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Cache-Control", "no-store");
+  // Every query string is a separate CDN entry, so an extra one would skip the cache and spend the GitHub limit.
+  if (Object.keys(req.query || {}).length) return res.status(400).json({ ok: false, error: "no_parameters" });
 
   const headers = { "Accept": "application/vnd.github+json", "User-Agent": "system24-hub" };
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;

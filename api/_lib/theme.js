@@ -1,5 +1,7 @@
 // Shared Upstash Redis + system24 accent helpers (zero external deps)
 
+import { createHash } from "node:crypto";
+
 export const GH_USER = "ShadowGrey000";
 export const DISCORD_ID = "534623987406340106";
 export const REDIS_KEY = "system24:accent";
@@ -12,6 +14,9 @@ export const ACCENTS = {
   purple: { key: "purple", hex: "#b388ff", bg: "#281f38", label: "purple" },
   amber:  { key: "amber",  hex: "#ffab40", bg: "#362614", label: "amber" },
 };
+
+// Own keys only: ACCENTS["constructor"] is truthy too, and would be saved as an accent without a color.
+export const isAccent = (key) => Object.hasOwn(ACCENTS, key);
 
 function getRedisCreds() {
   const url =
@@ -35,7 +40,7 @@ function getRedisCreds() {
 
 export async function getActiveAccent(queryOverride) {
   const q = String(queryOverride || "").trim().toLowerCase();
-  if (ACCENTS[q]) return ACCENTS[q];
+  if (isAccent(q)) return ACCENTS[q];
 
   const { url, readToken } = getRedisCreds();
   if (url && readToken) {
@@ -46,7 +51,7 @@ export async function getActiveAccent(queryOverride) {
       if (res.ok) {
         const json = await res.json();
         const val = String(json?.result || "").trim().toLowerCase();
-        if (ACCENTS[val]) return ACCENTS[val];
+        if (isAccent(val)) return ACCENTS[val];
       }
     } catch {
       // fall through to default cyan
@@ -57,7 +62,7 @@ export async function getActiveAccent(queryOverride) {
 
 export async function setActiveAccent(accentKey) {
   const k = String(accentKey || "").trim().toLowerCase();
-  if (!ACCENTS[k]) return { ok: false, reason: "invalid" };
+  if (!isAccent(k)) return { ok: false, reason: "invalid" };
 
   const { url, writeToken } = getRedisCreds();
   if (!url || !writeToken) return { ok: false, reason: "no_redis" };
@@ -70,6 +75,23 @@ export async function setActiveAccent(accentKey) {
     return { ok: res.ok, accent: ACCENTS[k] };
   } catch (err) {
     return { ok: false, reason: err.message };
+  }
+}
+
+// True once per visitor per half hour, so reloading or a script cannot run the view counter up.
+// Redis keeps only a keyed hash of the address, and drops it after that half hour.
+export async function isNewVisit(ip) {
+  const { url, writeToken } = getRedisCreds();
+  if (!url || !writeToken || !ip) return false;
+  const id = createHash("sha256").update(`${writeToken}:${ip}`).digest("hex").slice(0, 32);
+  try {
+    const res = await fetch(`${url}/set/${encodeURIComponent(`system24:bio:seen:${id}`)}/1/NX/EX/1800`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${writeToken}` },
+    });
+    return res.ok && (await res.json())?.result === "OK";
+  } catch {
+    return false;
   }
 }
 
