@@ -1,8 +1,8 @@
 {
   "publicRepos": 12,
   "totalStars": 17,
-  "totalDownloads": 190,
-  "totalBytes": 7177936,
+  "totalDownloads": 208,
+  "totalBytes": 7181577,
   "languages": [
     {
       "name": "Rust",
@@ -33,8 +33,8 @@
     "CrackOrTrap": {
       "stars": 4,
       "lang": "Rust",
-      "bytes": 1368810,
-      "downloads": 13,
+      "bytes": 1370999,
+      "downloads": 14,
       "version": "v5.2.0",
       "released": "2026-12-23",
       "file": {
@@ -59,8 +59,8 @@
     "Gmail-system24-Theme-For-Browser": {
       "stars": 1,
       "lang": "JavaScript",
-      "bytes": 67373,
-      "downloads": 12,
+      "bytes": 68152,
+      "downloads": 19,
       "version": "v1.1.2",
       "released": "2026-12-24",
       "file": {
@@ -137,8 +137,8 @@
     "Universal-system24-Theme-For-Browser": {
       "stars": 1,
       "lang": "JavaScript",
-      "bytes": 825534,
-      "downloads": 30,
+      "bytes": 826207,
+      "downloads": 37,
       "version": "v1.8.0",
       "released": "2026-12-26",
       "file": {
@@ -164,13 +164,13 @@
       "stars": 1,
       "lang": "Rust",
       "bytes": 602799,
-      "downloads": 4,
-      "version": "v4.1.0",
-      "released": "2026-12-14",
+      "downloads": 7,
+      "version": "v4.1.1",
+      "released": "2026-12-26",
       "file": {
-        "name": "yt-dlp-studio-v4.1.0-windows-x64-portable.zip",
-        "bytes": 155152582,
-        "url": "https://github.com/ShadowGrey000/yt-dlp-studio/releases/download/v4.1.0/yt-dlp-studio-v4.1.0-windows-x64-portable.zip"
+        "name": "yt-dlp-studio-v4.1.1-windows-x64-portable.zip",
+        "bytes": 156416365,
+        "url": "https://github.com/ShadowGrey000/yt-dlp-studio/releases/download/v4.1.1/yt-dlp-studio-v4.1.1-windows-x64-portable.zip"
       }
     },
     "YTMusic-system24-Theme-For-Browser": {
@@ -196,15 +196,15 @@
     },
     {
       "date": "2026-12-26",
-      "repo": "Universal-system24-Theme-For-Browser",
-      "short": "Universal-system24",
-      "msg": "Dark system24 terminal look for every website, with…"
+      "repo": "CrackOrTrap",
+      "short": "CrackOrTrap",
+      "msg": "CrackOrTrap is a Windows desktop app that combines…"
     },
     {
       "date": "2026-12-26",
-      "repo": "Gmail-system24-Theme-For-Browser",
-      "short": "Gmail-system24",
-      "msg": "HUD-style system24 theme for Gmail with dark…"
+      "repo": "wallpaper-creator",
+      "short": "wallpaper-creator",
+      "msg": "Turn any video into an editable Wallpaper Engine…"
     }
   ]
 }

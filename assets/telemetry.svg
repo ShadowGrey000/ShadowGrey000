@@ -37,7 +37,7 @@
       <text x="392" y="111" text-anchor="end" fill="#cecece" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="12" font-weight="700">7.18 MB · 12 repos · 17 ★</text>
       <line x1="16" y1="118" x2="392" y2="118" stroke="#242424" stroke-dasharray="2 3"/>
       <text x="16" y="133" fill="#969696" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="12">downloads</text>
-      <text x="392" y="133" text-anchor="end" fill="#cecece" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="12" font-weight="700">190 from releases</text>
+      <text x="392" y="133" text-anchor="end" fill="#cecece" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="12" font-weight="700">208 from releases</text>
       <line x1="16" y1="140" x2="392" y2="140" stroke="#242424" stroke-dasharray="2 3"/>
       <text x="16" y="155" fill="#969696" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="12">status</text>
       <text x="392" y="155" text-anchor="end" fill="#79c7d6" font-family="'Cascadia Mono','DM Mono',Consolas,monospace" font-size="12" font-weight="700">● Vibe Coding ^_^ / Hireable</text>
