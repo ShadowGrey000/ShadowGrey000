@@ -587,6 +587,17 @@ function makeRepoCards(gh) {
 
 const FONT = `font-family="'Cascadia Mono','DM Mono',Consolas,monospace"`;
 
+// The website's card icons. Their list stays in index.html, so the profile and the website always match.
+const SITE_LOGOS = [...fs.readFileSync(path.join(ROOT, "index.html"), "utf8").matchAll(/^\s*\[\/(.+?)\/i,\s*'(<.+>)'\],$/gm)]
+  .map(([, name, shapes]) => [new RegExp(name, "i"), shapes]);
+
+function appIcon(repo, x, y, size) {
+  const shapes = SITE_LOGOS.find(([re]) => re.test(repo.name))?.[1];
+  if (!shapes) throw new Error(`No icon for ${repo.name}: add one to LOGOS in index.html`);
+  const pad = size * 0.14;
+  return `<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="${COLORS.accent}" fill-opacity="0.08" stroke="${COLORS.accent}" stroke-opacity="0.38"/><g transform="translate(${x + pad} ${y + pad}) scale(${(size - pad * 2) / 24})" fill="none" stroke="${COLORS.accent}" stroke-width="1.9" stroke-linecap="square">${shapes.replaceAll('class="s"', `fill="${COLORS.accent}" stroke="none"`)}</g>`;
+}
+
 function themeTile(repo, live) {
   const thumb = thumbUri(repo);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="166" viewBox="0 0 200 166">
@@ -594,7 +605,8 @@ function themeTile(repo, live) {
     ${thumb ? `<image href="${thumb}" x="1" y="1" width="198" height="111.4" preserveAspectRatio="xMidYMid slice"/>` : `<rect x="1" y="1" width="198" height="111" fill="${COLORS.panel}"/>`}
     <rect x="0.75" y="0.75" width="198.5" height="164.5" fill="none" stroke="${COLORS.line}" stroke-width="1.4"/>
     <rect x="0.75" y="112" width="198.5" height="2" fill="${COLORS.accent}"/>
-    <text x="11" y="134" fill="${COLORS.text}" ${FONT} font-size="13" font-weight="800">${esc(repo.short)}</text>
+    ${appIcon(repo, 11, 119.5, 20)}
+    <text x="38" y="134" fill="${COLORS.text}" ${FONT} font-size="13" font-weight="800">${esc(repo.short)}</text>
     <text x="11" y="153" fill="${COLORS.accent}" ${FONT} font-size="11" font-weight="700">★ ${live.stars}  ↓ ${live.downloads}</text>
     <text x="189" y="153" text-anchor="end" fill="${COLORS.muted}" ${FONT} font-size="11">${esc(live.version || "")}</text>
   </svg>`;
@@ -617,7 +629,8 @@ function appCard(repo, live, idx) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="408" height="116" viewBox="0 0 408 116">
     <rect x="0.75" y="0.75" width="406.5" height="114.5" fill="${COLORS.bg}" stroke="${COLORS.line}" stroke-width="1.4"/>
     <rect x="0.75" y="0.75" width="3" height="114.5" fill="${COLORS.accent}"/>
-    <text x="14" y="26" fill="${COLORS.text}" ${FONT} font-size="13.5" font-weight="800">${num}/ ${esc(repo.short)}</text>
+    ${appIcon(repo, 14, 9.5, 24)}
+    <text x="47" y="26" fill="${COLORS.text}" ${FONT} font-size="13.5" font-weight="800">${num}/ ${esc(repo.short)}</text>
     <rect x="${394 - countW}" y="11" width="${countW}" height="21" fill="${COLORS.accentBg}" stroke="${COLORS.accent}" stroke-width="1"/>
     <text x="${394 - countW / 2}" y="25" text-anchor="middle" fill="${COLORS.accent}" ${FONT} font-size="10.5" font-weight="700">${esc(counts)}</text>
     <text x="14" y="51" fill="${COLORS.muted}" ${FONT} font-size="11">${esc(lines[0] || "")}</text>
@@ -859,7 +872,7 @@ async function main() {
   makeRepoCards(gh);
   makeActivityLogSvg(gh);
   makeUplinksAndStatusline(gh);
-  makePhonePanels({ config, gh, accentKey: activeKey, COLORS, esc, wrapText, isTheme, thumbUri, writeSvg });
+  makePhonePanels({ config, gh, accentKey: activeKey, COLORS, esc, wrapText, isTheme, thumbUri, appIcon, writeSvg });
   buildReadme();
   console.log(`Done! Generated assets/ and README.md with accent=${activeKey}.`);
 }

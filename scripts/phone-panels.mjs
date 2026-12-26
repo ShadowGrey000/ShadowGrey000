@@ -4,7 +4,7 @@
 const W = 340;
 const FONT = `font-family="'Cascadia Mono','DM Mono',Consolas,monospace"`;
 
-export function makePhonePanels({ config, gh, accentKey, COLORS: C, esc, wrapText, isTheme, thumbUri, writeSvg }) {
+export function makePhonePanels({ config, gh, accentKey, COLORS: C, esc, wrapText, isTheme, thumbUri, appIcon, writeSvg }) {
   const text = (x, y, str, { size = 13, fill = C.text, weight = 400, end = false } = {}) =>
     `<text x="${x}" y="${y}" fill="${fill}" ${FONT} font-size="${size}" font-weight="${weight}"${end ? ' text-anchor="end"' : ""}>${str}</text>`;
   const panel = (h, { y = 0.75, fill = C.panel } = {}) =>
@@ -71,7 +71,8 @@ export function makePhonePanels({ config, gh, accentKey, COLORS: C, esc, wrapTex
       write(`repo-${idx + 1}`, 78, `<rect width="${W}" height="78" fill="${C.bg}"/>${panel(78, { fill: C.bg })}
         ${thumb ? `<image href="${thumb}" x="1.5" y="1.5" width="133" height="75" preserveAspectRatio="xMidYMid slice"/>` : `<rect x="1.5" y="1.5" width="133" height="75" fill="${C.panel}"/>`}
         <rect x="134" y="1.5" width="2.5" height="75" fill="${C.accent}"/>
-        ${text(147, 29, esc(cut(repo.short, 21)), { size: 14.5, weight: 800 })}
+        ${appIcon(repo, 147, 13.5, 21)}
+        ${text(175, 29, esc(cut(repo.short, 19)), { size: 13.5, weight: 800 })}
         ${text(147, 54, counts, { fill: C.accent, weight: 700 })}${text(W - 12, 54, esc(live.version || ""), { fill: C.muted, end: true })}`);
       return;
     }
@@ -79,7 +80,8 @@ export function makePhonePanels({ config, gh, accentKey, COLORS: C, esc, wrapTex
     const h = 74 + lines.length * 19;
     write(`repo-${idx + 1}`, h, `<rect width="${W}" height="${h}" fill="${C.bg}"/>${panel(h, { fill: C.bg })}
       <rect x="0.75" y="0.75" width="3" height="${h - 1.5}" fill="${C.accent}"/>
-      ${text(16, 28, esc(repo.short), { size: 17, weight: 800 })}
+      ${appIcon(repo, 16, 9, 26)}
+      ${text(51, 28, esc(repo.short), { size: 17, weight: 800 })}
       ${lines.map((line, i) => text(16, 51 + i * 19, esc(line), { fill: C.muted, size: 13.5 })).join("")}
       ${text(16, h - 15, `${counts}  ${esc(live.lang || "")}`, { fill: C.accent, weight: 700 })}${text(W - 14, h - 15, esc(live.version || ""), { fill: C.muted, end: true })}`);
   });
